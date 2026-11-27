@@ -1,0 +1,9 @@
+{
+  "_help": "Add video classes and teacher notes here. Chapter ids: phy-1-1 ... phy-1-10, phy-2-1 ... phy-2-10, chem-1-1 ... chem-1-5, chem-2-1 ... chem-2-5. A video is {\"title\": \"...\", \"url\": \"https://youtu.be/...\"} or, for a file you put in the videos folder, {\"title\": \"...\", \"src\": \"videos/name.mp4\"}. After editing, upload this file to GitHub again.",
+  "chapters": {
+    "phy-1-1": {
+      "videos": [],
+      "note": ""
+    }
+  }
+}

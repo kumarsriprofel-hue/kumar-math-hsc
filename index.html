@@ -1,0 +1,1114 @@
+<!doctype html>
+<html lang="bn">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kumar Math HSC</title>
+<meta name="description" content="এইচএসসি পদার্থবিজ্ঞান ও রসায়ন: লেকচার শিট, ভিডিও ক্লাস, MCQ অনুশীলন ও ৩০ দিনের রুটিন।">
+<meta name="theme-color" content="#23255E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<style>
+/* Base reset (the claude.ai viewer supplied this before) */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font-size:14px;-webkit-tap-highlight-color:transparent}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: single-column app shell, max 760px, sticky brand bar, views swap in place */
+:root{
+  --bg:#F6F7FB; --surface:#FFFFFF; --ink:#1B1D45; --muted:#55587A; --line:#D9DBEA;
+  --navy:#23255E; --accent:#C2410C; --accent-fill:#FF7A1A; --on-accent:#FFFFFF;
+  --good:#15803D; --good-bg:#E7F6EC; --bad:#B91C1C; --bad-bg:#FDECEC; --soft:#EEF0F8;
+  --font-body:'Hind Siliguri',system-ui,sans-serif; --font-display:'Space Grotesk','Hind Siliguri',sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12132B; --surface:#1C1E3E; --ink:#ECEDF7; --muted:#A9ABCB; --line:#33365F;
+  --navy:#C9CBF5; --accent:#FF9A52; --accent-fill:#FF7A1A; --on-accent:#1B1D45;
+  --good:#5BD38A; --good-bg:#173A2A; --bad:#FF8A8A; --bad-bg:#3D1C24; --soft:#25284D; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12132B; --surface:#1C1E3E; --ink:#ECEDF7; --muted:#A9ABCB; --line:#33365F;
+  --navy:#C9CBF5; --accent:#FF9A52; --accent-fill:#FF7A1A; --on-accent:#1B1D45;
+  --good:#5BD38A; --good-bg:#173A2A; --bad:#FF8A8A; --bad-bg:#3D1C24; --soft:#25284D; color-scheme:dark}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent-fill);outline-offset:2px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--surface);border-bottom:3px solid var(--accent-fill);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px}
+.logo{display:flex;align-items:center;font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--navy);letter-spacing:-.04em;line-height:1}
+.logo svg{margin:0 -5px}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:var(--font-display);font-size:13px;letter-spacing:.25em;color:var(--navy)}
+.brand span{font-size:12px;color:var(--muted)}
+.acct{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent-fill);background:var(--soft);color:var(--navy);font-weight:700;font-family:var(--font-display);display:grid;place-items:center;padding:0;overflow:hidden}
+.acct img{width:100%;height:100%;object-fit:cover}
+#backBtn[hidden]+.acct{margin-left:auto}
+.back{margin-left:auto;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+main{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{margin:0;text-wrap:balance;color:var(--navy)}
+h1{font-size:26px;line-height:1.25}
+h2{font-size:19px}
+h3{font-size:16px}
+.muted{color:var(--muted)}
+.eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.today{display:flex;flex-direction:column;gap:12px}
+.today-row{display:flex;gap:10px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--soft);color:var(--navy)}
+.pill.exam{background:var(--accent-fill);color:#FFFFFF}
+.task{flex:1 1 240px;min-width:0;display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.task .code{font-family:var(--font-display);font-weight:700;color:var(--accent)}
+.btn{border:0;border-radius:10px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--navy);color:var(--surface)}
+.btn.alt{background:var(--soft);color:var(--navy);border:1px solid var(--line)}
+.btn.hot{background:var(--accent-fill);color:#FFFFFF}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:1fr}}
+.subj{text-align:left;display:flex;flex-direction:column;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;min-height:44px}
+.subj:hover{border-color:var(--navy)}
+.subj .big{font-size:20px;font-weight:700;color:var(--navy)}
+.meter{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent-fill);border-radius:99px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.stat b{display:block;font-family:var(--font-display);font-size:24px;color:var(--navy)}
+.stat span{font-size:13px;color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 16px;min-height:44px;font-weight:600}
+.tab[aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
+.chlist{display:flex;flex-direction:column;gap:8px}
+.ch{display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px}
+.ch:hover{border-color:var(--navy)}
+.ch .code{font-family:var(--font-display);font-weight:700;color:var(--accent);font-size:17px}
+.ch .nm{font-weight:600;color:var(--ink)}
+.ch .sc{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.timer{font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums;color:var(--accent)}
+.qtext{font-size:19px;font-weight:600;color:var(--ink)}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px;min-height:48px}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--navy);font-weight:700}
+.opt.picked{border-color:var(--navy);background:var(--soft)}
+.opt.right{border-color:var(--good);background:var(--good-bg)}
+.opt.right .k{background:var(--good);color:var(--surface)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+.opt.wrong .k{background:var(--bad);color:var(--surface)}
+.opt:disabled{cursor:default}
+.explain{border-radius:12px;padding:12px 14px;background:var(--soft);font-size:15px}
+.explain b{color:var(--navy)}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots i.cur{background:var(--navy)}
+.dots i.ok{background:var(--good)}
+.dots i.no{background:var(--bad)}
+.dots i.ans{background:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.big-score{font-family:var(--font-display);font-size:56px;font-weight:700;color:var(--navy);line-height:1}
+.rev-item{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:12px}
+.rev-item .ok{color:var(--good);font-weight:700}
+.rev-item .no{color:var(--bad);font-weight:700}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+table.rt{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+.rt th{background:var(--navy);color:var(--surface);text-align:left;padding:8px 10px;font-weight:600}
+.rt td{border-bottom:1px solid var(--line);padding:6px 10px;vertical-align:middle}
+.rt td.d{font-family:var(--font-display);font-weight:700;text-align:center;color:var(--navy);width:48px}
+.rt tr.ex td{background:var(--bad-bg)}
+.rt tr.isToday td{outline:2px solid var(--accent-fill);outline-offset:-2px}
+.rt .code{font-family:var(--font-display);font-weight:700;color:var(--accent);margin-right:6px}
+.chk{width:22px;height:22px;accent-color:var(--accent-fill)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--surface);color:var(--ink)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.empty{text-align:center;padding:28px 18px}
+@media (prefers-reduced-motion:no-preference){.opt,.ch,.subj{transition:border-color .15s,background .15s}}
+
+/* Chapter page: lecture, video, practice */
+.lec{display:flex;flex-direction:column;gap:14px}
+.lec .lead{margin:0;font-size:17px;color:var(--ink)}
+.lec ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.fx{list-style:none;padding:0 !important;display:grid !important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px !important}
+.fx li{background:var(--soft);border-radius:10px;padding:8px 12px;font-family:var(--font-display),var(--font-body);font-weight:500;color:var(--navy);min-width:0;overflow-wrap:anywhere}
+.tip{border-radius:12px;padding:12px 14px;background:var(--bad-bg);color:var(--ink)}
+.tip b{color:var(--accent)}
+.tnote{white-space:pre-wrap;border:1px dashed var(--accent-fill);border-radius:12px;padding:12px 14px}
+.vlist{display:flex;flex-direction:column;gap:12px}
+.vitem{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--bg)}
+.vitem video{width:100%;max-width:100%;border-radius:10px;background:#000;aspect-ratio:16/9}
+.vrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.vrow b{color:var(--navy);min-width:0;overflow-wrap:anywhere}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.tutor{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.field textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface);color:var(--ink);min-height:110px;resize:vertical}
+.msg{font-size:14px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:var(--accent)}
+.note{display:flex;flex-direction:column;gap:12px}
+.pg{width:100%;background:#FFFFFF;border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
+.pg canvas{display:block;width:100%;height:auto}
+.pg .pn{position:absolute;right:8px;bottom:6px;font-size:12px;color:#55587A;background:#FFFFFFCC;padding:0 6px;border-radius:6px}
+details.card>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:17px;min-height:28px}
+details.card[open]>summary{margin-bottom:4px}
+
+/* Logo animation: intro splash + header gear turn */
+.splash{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;border:0;width:100%;cursor:pointer;padding:0}
+.splash.out{opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s .45s}
+.sp-mark{display:flex;align-items:center}
+.sp-letter{font-family:var(--font-display);font-weight:700;font-size:clamp(88px,22vw,150px);line-height:.74;letter-spacing:-.04em;color:var(--navy)}
+.sp-mark svg{width:clamp(84px,21vw,144px);height:auto;margin:0 calc(clamp(84px,21vw,144px) * -0.25);position:relative;z-index:1}
+.sp-name{font-family:var(--font-display);font-weight:700;font-size:clamp(20px,5vw,30px);letter-spacing:.42em;margin-right:-.42em;color:var(--navy)}
+.sp-tag{display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--muted);font-family:var(--font-display)}
+.sp-tag i{width:7px;height:7px;border-radius:50%;background:var(--accent-fill)}
+.sp-skip{font-size:13px;color:var(--muted);margin-top:8px}
+.gear{transform-origin:100px 100px}
+@media (prefers-reduced-motion:no-preference){
+  .splash .gear{animation:gearIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+  .splash .pi{animation:pop .5s .75s cubic-bezier(.3,1.6,.5,1) both;transform-origin:100px 96px}
+  .splash .sp-k{animation:fromL .7s .35s cubic-bezier(.2,.8,.2,1) both}
+  .splash .sp-m{animation:fromR .7s .35s cubic-bezier(.2,.8,.2,1) both}
+  .splash .sp-name{animation:spread .8s 1s cubic-bezier(.2,.8,.2,1) both}
+  .splash .sp-tag{animation:fade .6s 1.5s both}
+  .splash .sp-skip{animation:fade .6s 1.9s both}
+  .logo .gear.turn{animation:turn .8s cubic-bezier(.3,.7,.3,1)}
+  .logo:hover .gear{animation:spin 2.4s linear infinite}
+}
+@keyframes gearIn{from{transform:rotate(-270deg) scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes pop{from{transform:scale(0);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fromR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes spread{from{letter-spacing:0;margin-right:0;opacity:0}to{letter-spacing:.42em;margin-right:-.42em;opacity:1}}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes turn{from{transform:rotate(0)}to{transform:rotate(108deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="kmGear"><rect x="87" y="4" width="26" height="36" rx="6"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(36 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(72 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(108 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(144 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(180 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(216 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(252 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(288 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(324 100 100)"/><circle cx="100" cy="100" r="74"/></g></defs></svg>
+
+<button class="splash" id="splash" aria-label="Kumar Math, শুরু করতে চাপ দাও">
+  <span class="sp-mark" aria-hidden="true">
+    <span class="sp-letter sp-k">K</span>
+    <svg viewBox="-10 -10 220 220"><g class="gear"><use href="#kmGear" fill="var(--bg)" stroke="var(--bg)" stroke-width="18" stroke-linejoin="round"/><use href="#kmGear" fill="#FF7A1A"/></g><circle cx="100" cy="100" r="54" fill="var(--bg)"/><text class="pi" x="100" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="88" fill="var(--navy)">π</text></svg>
+    <span class="sp-letter sp-m">M</span>
+  </span>
+  <span class="sp-name">KUMAR MATH</span>
+  <span class="sp-tag"><span>BE RATIONAL!</span><i></i><span>GET REAL!</span></span>
+  <span class="sp-skip">চাপ দিয়ে শুরু করো</span>
+</button>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="logo" aria-label="Kumar Math">K<svg viewBox="-10 -10 220 220" width="30" height="30" aria-hidden="true"><g class="gear" id="hdrGear"><use href="#kmGear" fill="#FF7A1A"/></g><circle cx="100" cy="100" r="54" fill="var(--surface)"/><text x="100" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="88" fill="var(--navy)">π</text></svg>M</div>
+    <div class="brand"><b>KUMAR MATH</b><span>এইচএসসি পদার্থ ও রসায়ন</span></div>
+    <button class="back" id="backBtn" hidden>← ফিরে যাও</button>
+    <button class="acct" id="acctBtn" hidden aria-label="আমার প্রোফাইল"><span id="acctInit">?</span></button>
+  </div>
+</header>
+<main id="app" aria-live="polite"></main>
+
+<!-- Student login (Firebase). Fill in firebase-config.js to turn it on; without it the app runs with no login. -->
+<script src="firebase-config.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="account.js"></script>
+
+<script>
+/* ---------- Syllabus ---------- */
+const SUBJECTS = {
+  phy:{name:'পদার্থবিজ্ঞান', papers:{
+    1:['ভৌত জগৎ ও পরিমাপ','ভেক্টর','গতিবিদ্যা','নিউটনিয়ান বলবিদ্যা','কাজ, শক্তি ও ক্ষমতা','মহাকর্ষ ও অভিকর্ষ','পদার্থের গাঠনিক ধর্ম','পর্যাবৃত্ত গতি','তরঙ্গ','আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব'],
+    2:['তাপগতিবিদ্যা','স্থির তড়িৎ','চল তড়িৎ','চৌম্বক ক্রিয়া ও চৌম্বকত্ব','তাড়িতচৌম্বক আবেশ ও পরিবর্তী প্রবাহ','জ্যামিতিক আলোকবিজ্ঞান','ভৌত আলোকবিজ্ঞান','আধুনিক পদার্থবিজ্ঞানের সূচনা','পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান','সেমিকন্ডাক্টর ও ইলেকট্রনিক্স']}},
+  chem:{name:'রসায়ন', papers:{
+    1:['ল্যাবরেটরির নিরাপদ ব্যবহার','গুণগত রসায়ন','মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন','রাসায়নিক পরিবর্তন','কর্মমুখী রসায়ন'],
+    2:['পরিবেশ রসায়ন','জৈব রসায়ন','পরিমাণগত রসায়ন','তড়িৎ রসায়ন','অর্থনৈতিক রসায়ন']}}
+};
+
+/* ---------- Question bank: [question, [ক,খ,গ,ঘ], correctIndex, explanation] ---------- */
+const Q = {
+'phy-1-1':[
+ ['মৌলিক রাশি কয়টি?',['৫টি','৬টি','৭টি','৯টি'],2,'SI পদ্ধতিতে মৌলিক রাশি ৭টি: দৈর্ঘ্য, ভর, সময়, তাপমাত্রা, তড়িৎ প্রবাহ, দীপন তীব্রতা ও পদার্থের পরিমাণ।'],
+ ['কোনটি মৌলিক একক নয়?',['মিটার','কেলভিন','নিউটন','অ্যাম্পিয়ার'],2,'নিউটন = kg m s⁻², তাই এটি লব্ধ একক।'],
+ ['দীপন তীব্রতার SI একক কী?',['লুমেন','ক্যান্ডেলা','লাক্স','ওয়াট'],1,'দীপন তীব্রতার মৌলিক একক ক্যান্ডেলা (cd)।'],
+ ['স্ক্রু গজের লঘিষ্ঠ গণন =',['পিচ × বৃত্তাকার স্কেলের ভাগ সংখ্যা','পিচ ÷ বৃত্তাকার স্কেলের ভাগ সংখ্যা','রৈখিক স্কেলের পাঠ ÷ পিচ','বৃত্তাকার স্কেলের পাঠ × পিচ'],1,'লঘিষ্ঠ গণন = পিচ / বৃত্তাকার স্কেলের মোট ভাগ সংখ্যা।'],
+ ['বলের মাত্রা কোনটি?',['MLT⁻¹','ML²T⁻²','MLT⁻²','ML⁻¹T⁻²'],2,'F = ma, তাই মাত্রা M × LT⁻² = MLT⁻²।']],
+'phy-1-2':[
+ ['দুটি ভেক্টরের ডট গুণফল শূন্য হলে তাদের মধ্যবর্তী কোণ কত?',['0°','45°','90°','180°'],2,'A·B = AB cosθ = 0 হলে cosθ = 0, অর্থাৎ θ = 90°।'],
+ ['î × î = ?',['1','0','ĵ','k̂'],1,'একই দিকের দুটি ভেক্টরের ক্রস গুণফল শূন্য, কারণ sin0° = 0।'],
+ ['সমান মানের দুটি ভেক্টরের লব্ধির মান যেকোনো একটির সমান হলে মধ্যবর্তী কোণ কত?',['60°','90°','120°','150°'],2,'R² = 2P²(1 + cosθ) = P² হলে cosθ = −½, তাই θ = 120°।'],
+ ['কোনটি ভেক্টর রাশি?',['দ্রুতি','কাজ','সরণ','শক্তি'],2,'সরণের মান ও দিক দুটোই আছে, তাই এটি ভেক্টর।'],
+ ['কোনো ভেক্টর ক্ষেত্রের ডাইভারজেন্স শূন্য হলে ক্ষেত্রটিকে কী বলে?',['অঘূর্ণনশীল','সলিনয়ডাল','সংরক্ষণশীল','স্কেলার'],1,'∇·A = 0 হলে ক্ষেত্রটি সলিনয়ডাল; ∇×A = 0 হলে অঘূর্ণনশীল।']],
+'phy-1-3':[
+ ['প্রক্ষেপকের অনুভূমিক পাল্লা সর্বোচ্চ হয় কোন নিক্ষেপ কোণে?',['30°','45°','60°','90°'],1,'R = u² sin2θ / g; sin2θ = 1 হলে R সর্বোচ্চ, অর্থাৎ θ = 45°।'],
+ ['প্রক্ষেপকের সর্বোচ্চ উচ্চতায় কোনটি শূন্য?',['বেগের অনুভূমিক উপাংশ','বেগের উল্লম্ব উপাংশ','ত্বরণ','ভরবেগ'],1,'সর্বোচ্চ বিন্দুতে উল্লম্ব বেগ শূন্য; অনুভূমিক বেগ ও g থেকেই যায়।'],
+ ['সমত্বরণে চলমান বস্তুর ক্ষেত্রে কোনটি সঠিক?',['v = u − at','v² = u² + 2as','s = ut + at²','v = u + as'],1,'গতির সমীকরণ: v² = u² + 2as।'],
+ ['স্থির অবস্থান থেকে মুক্তভাবে পড়ন্ত বস্তু ২ s-এ কত দূরত্ব অতিক্রম করে? (g = 9.8 m s⁻²)',['9.8 m','19.6 m','4.9 m','39.2 m'],1,'h = ½gt² = ½ × 9.8 × 4 = 19.6 m।'],
+ ['সমবেগে চলমান বস্তুর ত্বরণ কত?',['শূন্য','ধ্রুব কিন্তু অশূন্য','ক্রমবর্ধমান','g'],0,'বেগ পরিবর্তন না হলে ত্বরণ শূন্য।']],
+'phy-1-4':[
+ ['ভরবেগের পরিবর্তনের হার কিসের সমান?',['কাজ','ক্ষমতা','প্রযুক্ত বল','ঘাত'],2,'নিউটনের ২য় সূত্র: F = dp/dt।'],
+ ['জড়তার ভ্রামকের SI একক কী?',['kg m','kg m²','kg m s⁻¹','N m'],1,'I = Σmr², তাই একক kg m²।'],
+ ['কৌণিক ভরবেগ কখন সংরক্ষিত থাকে?',['বাহ্যিক বল শূন্য হলে','বাহ্যিক টর্ক শূন্য হলে','কৌণিক বেগ ধ্রুব হলে','ভর ধ্রুব হলে'],1,'τ = dL/dt; τ = 0 হলে L ধ্রুব থাকে।'],
+ ['কেন্দ্রমুখী বলের রাশিমালা কোনটি?',['mv/r','mv²/r','mr/v²','mv²r'],1,'F = mv²/r = mω²r।'],
+ ['রকেটের ঊর্ধ্বগতি কোন নীতির উপর প্রতিষ্ঠিত?',['শক্তির সংরক্ষণ','ভরবেগের সংরক্ষণ','ভরের সংরক্ষণ','কৌণিক ভরবেগের সংরক্ষণ'],1,'নির্গত গ্যাসের ভরবেগের বিপরীতে রকেট সমান ভরবেগ পায় (নিউটনের ৩য় সূত্র)।']],
+'phy-1-5':[
+ ['1 kWh = কত জুল?',['3.6 × 10³ J','3.6 × 10⁵ J','3.6 × 10⁶ J','36 × 10⁶ J'],2,'1 kWh = 1000 W × 3600 s = 3.6 × 10⁶ J।'],
+ ['কোনটি সংরক্ষণশীল বল?',['ঘর্ষণ বল','সান্দ্র বল','অভিকর্ষজ বল','বাতাসের বাধা'],2,'অভিকর্ষ বলের কাজ পথের উপর নির্ভর করে না, তাই এটি সংরক্ষণশীল।'],
+ ['কোনো বস্তুর বেগ দ্বিগুণ করলে গতিশক্তি কত গুণ হবে?',['২ গুণ','৪ গুণ','৮ গুণ','অর্ধেক'],1,'Eₖ = ½mv², তাই v দ্বিগুণ হলে Eₖ ৪ গুণ।'],
+ ['1 অশ্বক্ষমতা (HP) = কত ওয়াট?',['746 W','1000 W','550 W','736 W'],0,'1 HP = 746 W।'],
+ ['বল ও সরণ পরস্পর লম্ব হলে কৃতকাজ কত?',['সর্বোচ্চ','শূন্য','ঋণাত্মক','Fs'],1,'W = Fs cos90° = 0।']],
+'phy-1-6':[
+ ['মহাকর্ষীয় ধ্রুবক G-এর মান কত?',['6.673 × 10⁻¹¹ N m² kg⁻²','9.8 N kg⁻¹','6.673 × 10¹¹ N m² kg⁻²','6.023 × 10²³'],0,'G = 6.673 × 10⁻¹¹ N m² kg⁻²।'],
+ ['পৃথিবীপৃষ্ঠ থেকে মুক্তিবেগ প্রায় কত?',['7.9 km s⁻¹','11.2 km s⁻¹','9.8 km s⁻¹','3 × 10⁸ m s⁻¹'],1,'vₑ = √(2gR) ≈ 11.2 km s⁻¹।'],
+ ['কেপলারের তৃতীয় সূত্র অনুযায়ী—',['T ∝ r','T² ∝ r³','T³ ∝ r²','T ∝ r²'],1,'গ্রহের পর্যায়কালের বর্গ কক্ষপথের অর্ধ-পরাক্ষের ঘনের সমানুপাতিক।'],
+ ['পৃথিবীর কেন্দ্রে অভিকর্ষজ ত্বরণ কত?',['9.8 m s⁻²','সর্বোচ্চ','শূন্য','অসীম'],2,'গভীরতায় g = g₀(1 − d/R); d = R হলে g = 0।'],
+ ['ভূ-স্থির উপগ্রহের পর্যায়কাল কত?',['১২ ঘণ্টা','২৪ ঘণ্টা','৩০ দিন','৩৬৫ দিন'],1,'পৃথিবীর আহ্নিক গতির সমান, অর্থাৎ ২৪ ঘণ্টা।']],
+'phy-1-7':[
+ ['কোনটির কোনো একক নেই?',['ইয়ং গুণাঙ্ক','পয়সনের অনুপাত','পৃষ্ঠটান','সান্দ্রতাঙ্ক'],1,'পয়সনের অনুপাত দুটি বিকৃতির অনুপাত, তাই এককহীন।'],
+ ['পৃষ্ঠটানের SI একক কী?',['N m','N m⁻¹','N m⁻²','J m'],1,'পৃষ্ঠটান = বল / দৈর্ঘ্য, একক N m⁻¹।'],
+ ['তাপমাত্রা বাড়লে তরলের সান্দ্রতা—',['বাড়ে','কমে','অপরিবর্তিত থাকে','প্রথমে বাড়ে পরে কমে'],1,'তাপে আন্তঃআণবিক আকর্ষণ কমে, ফলে তরলের সান্দ্রতা কমে।'],
+ ['স্টোকসের সূত্র কোনটি?',['F = 6πηrv','F = 6πηr²v','F = ηAv/x','F = 4πηrv'],0,'সান্দ্র মাধ্যমে গোলকের উপর বাধাদানকারী বল F = 6πηrv।'],
+ ['ইয়ং গুণাঙ্ক = ?',['পীড়ন × বিকৃতি','দৈর্ঘ্য পীড়ন / দৈর্ঘ্য বিকৃতি','আয়তন পীড়ন / আয়তন বিকৃতি','কৃন্তন পীড়ন / কৃন্তন বিকৃতি'],1,'Y = দৈর্ঘ্য পীড়ন / দৈর্ঘ্য বিকৃতি।']],
+'phy-1-8':[
+ ['সরল দোলকের পর্যায়কাল কোনটি?',['T = 2π√(g/L)','T = 2π√(L/g)','T = π√(L/g)','T = 2πLg'],1,'T = 2π√(L/g)।'],
+ ['সেকেন্ড দোলকের পর্যায়কাল কত?',['১ s','২ s','০.৫ s','৪ s'],1,'সেকেন্ড দোলক এক দিকে যেতে ১ s নেয়, পূর্ণ দোলনে ২ s।'],
+ ['সরল ছন্দিত স্পন্দনে সাম্যাবস্থানে কোনটি সর্বোচ্চ?',['ত্বরণ','বিভব শক্তি','বেগ','সরণ'],2,'সাম্যাবস্থানে বেগ ও গতিশক্তি সর্বোচ্চ, ত্বরণ শূন্য।'],
+ ['স্প্রিং-ভর সিস্টেমের পর্যায়কাল কোনটি?',['2π√(k/m)','2π√(m/k)','2π√(mk)','√(m/k)'],1,'T = 2π√(m/k)।'],
+ ['সরল ছন্দিত স্পন্দনে ত্বরণ ও সরণের সম্পর্ক কী?',['a ∝ x','a ∝ −x','a ∝ x²','a ∝ 1/x'],1,'a = −ω²x, ত্বরণ সরণের সমানুপাতিক ও বিপরীতমুখী।']],
+'phy-1-9':[
+ ['বায়ুতে শব্দ কোন ধরনের তরঙ্গ?',['তির্যক','অনুদৈর্ঘ্য','তাড়িতচৌম্বক','স্থির'],1,'বায়ুতে শব্দ সংকোচন-প্রসারণের মাধ্যমে চলে, তাই অনুদৈর্ঘ্য।'],
+ ['তরঙ্গবেগ, কম্পাঙ্ক ও তরঙ্গদৈর্ঘ্যের সম্পর্ক কোনটি?',['v = f/λ','v = fλ','v = λ/f','v = f²λ'],1,'v = fλ।'],
+ ['মানুষের শ্রাব্যতার সীমা কত?',['2 Hz – 2000 Hz','20 Hz – 20,000 Hz','200 Hz – 200,000 Hz','20 kHz – 200 kHz'],1,'সাধারণত ২০ Hz থেকে ২০,০০০ Hz।'],
+ ['স্থির তরঙ্গে পরপর দুটি নিস্পন্দ বিন্দুর দূরত্ব কত?',['λ','λ/2','λ/4','2λ'],1,'পাশাপাশি দুটি নিস্পন্দ বা সুস্পন্দ বিন্দুর দূরত্ব λ/2।'],
+ ['শব্দের তীব্রতা লেভেলের একক কী?',['হার্জ','ডেসিবেল','ওয়াট','ফোন'],1,'তীব্রতা লেভেল β = 10 log(I/I₀) ডেসিবেলে মাপা হয়।']],
+'phy-1-10':[
+ ['মোলার গ্যাস ধ্রুবক R-এর মান কত?',['8.314 J mol⁻¹ K⁻¹','1.38 × 10⁻²³ J K⁻¹','6.022 × 10²³ mol⁻¹','0.0821 J mol⁻¹ K⁻¹'],0,'R = 8.314 J mol⁻¹ K⁻¹ (০.০৮২১ L atm mol⁻¹ K⁻¹)।'],
+ ['আদর্শ গ্যাসের একটি অণুর গড় গতিশক্তি কত?',['½kT','(3/2)kT','3kT','(3/2)RT'],1,'E = (3/2)kT, শুধু তাপমাত্রার উপর নির্ভরশীল।'],
+ ['গ্যাস অণুর মূল গড় বর্গবেগ (rms) কিসের সমানুপাতিক?',['T','√T','T²','1/T'],1,'c_rms = √(3RT/M), তাই c_rms ∝ √T।'],
+ ['বোল্টজম্যান ধ্রুবকের মান কত?',['1.38 × 10⁻²³ J K⁻¹','8.314 J K⁻¹','1.6 × 10⁻¹⁹ J','6.63 × 10⁻³⁴ J s'],0,'k = R/Nₐ = 1.38 × 10⁻²³ J K⁻¹।'],
+ ['যে তাপমাত্রায় বায়ু তার জলীয় বাষ্প দ্বারা সম্পৃক্ত হয় তাকে কী বলে?',['স্ফুটনাঙ্ক','শিশিরাঙ্ক','গলনাঙ্ক','সংকট তাপমাত্রা'],1,'শিশিরাঙ্কে আপেক্ষিক আর্দ্রতা ১০০%।']],
+'phy-2-1':[
+ ['রুদ্ধতাপীয় প্রক্রিয়ায় কোনটি শূন্য?',['কাজ','অন্তঃস্থ শক্তির পরিবর্তন','তাপের আদান-প্রদান','চাপের পরিবর্তন'],2,'রুদ্ধতাপীয় প্রক্রিয়ায় dQ = 0।'],
+ ['কার্নো ইঞ্জিনের দক্ষতা কোনটি?',['1 − T₁/T₂','1 − T₂/T₁','T₂/T₁','1 + T₂/T₁'],1,'η = 1 − T₂/T₁, যেখানে T₁ উৎসের ও T₂ তাপগ্রাহকের তাপমাত্রা।'],
+ ['এনট্রপির SI একক কী?',['J','J K⁻¹','K J⁻¹','J kg⁻¹'],1,'dS = dQ/T, একক J K⁻¹।'],
+ ['আদর্শ গ্যাসের সমোষ্ণ প্রক্রিয়ায় কোনটি শূন্য?',['কাজ','তাপ','অন্তঃস্থ শক্তির পরিবর্তন','আয়তনের পরিবর্তন'],2,'তাপমাত্রা ধ্রুব, তাই আদর্শ গ্যাসের ΔU = 0।'],
+ ['তাপগতিবিদ্যার প্রথম সূত্র কোন নীতির রূপ?',['ভরের সংরক্ষণ','শক্তির সংরক্ষণ','ভরবেগের সংরক্ষণ','আধানের সংরক্ষণ'],1,'dQ = dU + dW, শক্তির সংরক্ষণ নীতি।']],
+'phy-2-2':[
+ ['কুলম্বের ধ্রুবক 1/(4πε₀)-এর মান কত?',['9 × 10⁹ N m² C⁻²','8.85 × 10⁻¹² N m² C⁻²','9 × 10⁻⁹ N m² C⁻²','6.67 × 10⁻¹¹ N m² C⁻²'],0,'1/(4πε₀) = 9 × 10⁹ N m² C⁻²।'],
+ ['ধারকত্বের SI একক কী?',['হেনরি','ফ্যারাড','কুলম্ব','টেসলা'],1,'C = Q/V, একক ফ্যারাড (F)।'],
+ ['তড়িৎ ক্ষেত্র প্রাবল্যের একক কোনটি?',['N C⁻¹','C N⁻¹','J C⁻¹','V m'],0,'E = F/q, একক N C⁻¹ বা V m⁻¹।'],
+ ['আহিত পরিবাহীর অভ্যন্তরে তড়িৎ ক্ষেত্র কত?',['সর্বোচ্চ','শূন্য','পৃষ্ঠের সমান','অসীম'],1,'স্থির অবস্থায় আধান পৃষ্ঠে থাকে, ভিতরে E = 0।'],
+ ['সমান্তরাল পাত ধারকের ধারকত্ব কোনটি?',['ε₀d/A','ε₀A/d','A/(ε₀d)','ε₀Ad'],1,'C = ε₀A/d।']],
+'phy-2-3':[
+ ['কির্শফের প্রথম সূত্র কোন নীতির উপর প্রতিষ্ঠিত?',['শক্তির সংরক্ষণ','আধানের সংরক্ষণ','ভরবেগের সংরক্ষণ','ভরের সংরক্ষণ'],1,'কোনো সংযোগ বিন্দুতে মোট প্রবাহ শূন্য, অর্থাৎ আধান সংরক্ষিত।'],
+ ['হুইটস্টোন ব্রিজের সাম্যাবস্থার শর্ত কোনটি?',['P/Q = S/R','P/Q = R/S','PQ = RS','P + Q = R + S'],1,'সাম্যাবস্থায় P/Q = R/S।'],
+ ['তাপমাত্রা বাড়লে ধাতব পরিবাহীর রোধ—',['কমে','বাড়ে','অপরিবর্তিত থাকে','শূন্য হয়'],1,'R = R₀(1 + αθ), ধাতুর α ধনাত্মক।'],
+ ['2 Ω ও 3 Ω রোধ শ্রেণী সংযোগে থাকলে তুল্য রোধ কত?',['1.2 Ω','5 Ω','6 Ω','1 Ω'],1,'শ্রেণী সংযোগে R = R₁ + R₂ = 5 Ω।'],
+ ['রোধকত্বের SI একক কী?',['Ω','Ω m','Ω m⁻¹','S'],1,'ρ = RA/L, একক Ω m।']],
+'phy-2-4':[
+ ['চৌম্বক ক্ষেত্রের SI একক কী?',['ওয়েবার','টেসলা','হেনরি','গাউস'],1,'B-এর একক টেসলা (T) = Wb m⁻²।'],
+ ['চৌম্বক ক্ষেত্রে গতিশীল আধানের উপর বল কোনটি?',['F = qvB cosθ','F = qvB sinθ','F = qB/v','F = qE'],1,'F = qvB sinθ (লরেঞ্জ বলের চৌম্বক অংশ)।'],
+ ['শূন্যস্থানের চৌম্বক প্রবেশ্যতা μ₀ কত?',['4π × 10⁻⁷ H m⁻¹','8.85 × 10⁻¹² F m⁻¹','9 × 10⁹ H m⁻¹','4π × 10⁷ H m⁻¹'],0,'μ₀ = 4π × 10⁻⁷ H m⁻¹ (T m A⁻¹)।'],
+ ['আধান চৌম্বক ক্ষেত্রের সমান্তরালে চললে তার উপর বল কত?',['qvB','শূন্য','সর্বোচ্চ','qvB/2'],1,'θ = 0° হলে sinθ = 0, তাই F = 0।'],
+ ['দীর্ঘ সোজা তারের নিকটে চৌম্বক ক্ষেত্র নির্ণয়ে কোন সূত্র ব্যবহৃত হয়?',['কুলম্বের সূত্র','অ্যাম্পিয়ারের সূত্র','লেঞ্জের সূত্র','ওহমের সূত্র'],1,'অ্যাম্পিয়ারের সূত্র থেকে B = μ₀I/(2πr)।']],
+'phy-2-5':[
+ ['লেঞ্জের সূত্র কোন নীতি মেনে চলে?',['আধানের সংরক্ষণ','শক্তির সংরক্ষণ','ভরবেগের সংরক্ষণ','ভরের সংরক্ষণ'],1,'আবিষ্ট প্রবাহ তার কারণকে বাধা দেয়, তাই শক্তি সংরক্ষিত থাকে।'],
+ ['স্বকীয় আবেশাঙ্কের একক কী?',['ফ্যারাড','হেনরি','টেসলা','ওয়েবার'],1,'আবেশাঙ্কের একক হেনরি (H)।'],
+ ['পরিবর্তী প্রবাহের শীর্ষমান I₀ হলে মূল গড় বর্গমান কত?',['I₀/2','I₀/√2','√2 I₀','2I₀'],1,'I_rms = I₀/√2 ≈ 0.707 I₀।'],
+ ['ট্রান্সফর্মার কোন প্রবাহে কাজ করে না?',['পরিবর্তী প্রবাহ','একমুখী (DC) প্রবাহ','উচ্চ কম্পাঙ্কের প্রবাহ','নিম্ন কম্পাঙ্কের প্রবাহ'],1,'DC-তে চৌম্বক ফ্লাক্স পরিবর্তিত হয় না, তাই আবেশ হয় না।'],
+ ['বাংলাদেশে সরবরাহকৃত AC-এর কম্পাঙ্ক কত?',['50 Hz','60 Hz','100 Hz','220 Hz'],0,'বাংলাদেশে 220 V, 50 Hz।']],
+'phy-2-6':[
+ ['পূর্ণ অভ্যন্তরীণ প্রতিফলনের শর্ত কোনটি?',['আলো হালকা থেকে ঘন মাধ্যমে যাবে','আপতন কোণ সংকট কোণের চেয়ে বড় হবে','আপতন কোণ শূন্য হবে','প্রতিসরণ কোণ ৪৫° হবে'],1,'আলো ঘন থেকে হালকা মাধ্যমে যাবে এবং আপতন কোণ সংকট কোণের চেয়ে বড় হবে।'],
+ ['লেন্সের ক্ষমতার একক কী?',['মিটার','ডায়অপ্টার','ওয়াট','লাক্স'],1,'P = 1/f (মিটারে), একক ডায়অপ্টার (D)।'],
+ ['প্রতিসরণাঙ্ক n = ?',['v/c','c/v','cv','c²/v'],1,'n = শূন্যস্থানে আলোর বেগ / মাধ্যমে আলোর বেগ।'],
+ ['অপটিক্যাল ফাইবার কোন নীতিতে কাজ করে?',['ব্যতিচার','অপবর্তন','পূর্ণ অভ্যন্তরীণ প্রতিফলন','সমবর্তন'],2,'বারবার পূর্ণ অভ্যন্তরীণ প্রতিফলনে আলো ফাইবারের ভিতর দিয়ে চলে।'],
+ ['কোন লেন্স সর্বদা অসদ্, সোজা ও ছোট বিম্ব গঠন করে?',['উত্তল','অবতল','সমতল-উত্তল','কোনোটিই নয়'],1,'অবতল লেন্স বাস্তব বস্তুর জন্য সর্বদা অসদ্, সোজা ও খর্বিত বিম্ব দেয়।']],
+'phy-2-7':[
+ ['ইয়ং-এর দ্বি-চিড় পরীক্ষা কোন ঘটনা প্রমাণ করে?',['প্রতিফলন','ব্যতিচার','সমবর্তন','বিচ্ছুরণ'],1,'দুটি সুসংগত উৎসের তরঙ্গের উপরিপাতনে উজ্জ্বল ও অন্ধকার ডোরা তৈরি হয়।'],
+ ['আলো যে তির্যক তরঙ্গ তা কোন ঘটনা প্রমাণ করে?',['ব্যতিচার','অপবর্তন','সমবর্তন','প্রতিসরণ'],2,'শুধু তির্যক তরঙ্গের সমবর্তন সম্ভব।'],
+ ['দ্বি-চিড় পরীক্ষায় ডোরার প্রস্থ কোনটি?',['β = λd/D','β = λD/d','β = dD/λ','β = D/(λd)'],1,'β = λD/d।'],
+ ['আলোর তরঙ্গ তত্ত্বের প্রবক্তা কে?',['নিউটন','হাইগেনস','প্ল্যাঙ্ক','আইনস্টাইন'],1,'হাইগেনস ১৬৭৮ সালে তরঙ্গ তত্ত্ব দেন।'],
+ ['ব্রুস্টারের সূত্র কোনটি?',['sin θp = μ','tan θp = μ','cos θp = μ','tan θp = 1/μ'],1,'সমবর্তন কোণ θp-তে tan θp = μ।']],
+'phy-2-8':[
+ ['আইনস্টাইনের ভর-শক্তি সমীকরণ কোনটি?',['E = mc','E = mc²','E = ½mc²','E = m²c'],1,'E = mc²।'],
+ ['ফটোতড়িৎ ক্রিয়ার সফল ব্যাখ্যা দেন কে?',['প্ল্যাঙ্ক','আইনস্টাইন','বোর','রাদারফোর্ড'],1,'আইনস্টাইন (১৯০৫) ফোটন ধারণা দিয়ে ব্যাখ্যা করেন।'],
+ ['প্ল্যাঙ্কের ধ্রুবক h-এর মান কত?',['6.63 × 10⁻³⁴ J s','6.63 × 10³⁴ J s','1.6 × 10⁻¹⁹ J s','9.1 × 10⁻³¹ J s'],0,'h = 6.63 × 10⁻³⁴ J s।'],
+ ['ডি ব্রগলি তরঙ্গদৈর্ঘ্য কোনটি?',['λ = p/h','λ = h/p','λ = hp','λ = h/m'],1,'λ = h/p = h/(mv)।'],
+ ['বিশেষ আপেক্ষিক তত্ত্বের একটি স্বীকার্য হলো শূন্যস্থানে আলোর বেগ—',['উৎসের বেগের উপর নির্ভর করে','সব জড় প্রসঙ্গ কাঠামোতে সমান','পর্যবেক্ষকের উপর নির্ভর করে','মাধ্যম অনুযায়ী বাড়ে'],1,'সব জড় কাঠামোতে c ধ্রুব।']],
+'phy-2-9':[
+ ['আলফা কণা আসলে কী?',['ইলেকট্রন','প্রোটন','হিলিয়াম নিউক্লিয়াস','নিউট্রন'],2,'α কণা = ²He⁴ নিউক্লিয়াস (২টি প্রোটন + ২টি নিউট্রন)।'],
+ ['বোরের পরমাণু মডেল অনুযায়ী ইলেকট্রনের কৌণিক ভরবেগ কত?',['nh','nh/2π','h/2πn','2πnh'],1,'L = mvr = nh/2π।'],
+ ['তেজস্ক্রিয়তার SI একক কী?',['কুরি','বেকেরেল','রাদারফোর্ড','গ্রে'],1,'1 Bq = প্রতি সেকেন্ডে ১টি ভাঙন।'],
+ ['1 amu-এর সমতুল্য শক্তি কত?',['931.5 MeV','1.6 MeV','9.315 MeV','93.15 MeV'],0,'1 u ≈ 931.5 MeV।'],
+ ['ভারী নিউক্লিয়াস ভেঙে হালকা নিউক্লিয়াসে পরিণত হওয়াকে কী বলে?',['ফিউশন','ফিশন','তেজস্ক্রিয় ক্ষয়','আয়নায়ন'],1,'নিউক্লিয়ার ফিশন, যেমন U-235।']],
+'phy-2-10':[
+ ['p-টাইপ অর্ধপরিবাহী তৈরিতে কোন অপদ্রব্য মেশানো হয়?',['ফসফরাস','আর্সেনিক','বোরন','অ্যান্টিমনি'],2,'ত্রিযোজী অপদ্রব্য (বোরন, গ্যালিয়াম) হোল তৈরি করে।'],
+ ['p-n জংশন ডায়োডের প্রধান ব্যবহার কী?',['বিবর্ধন','একমুখীকরণ (রেক্টিফিকেশন)','দোলন সৃষ্টি','ধারক'],1,'ডায়োড একদিকে প্রবাহ চলতে দেয়, তাই AC কে DC করে।'],
+ ['সার্বজনীন লজিক গেট কোনটি?',['AND','OR','NAND','XOR'],2,'NAND ও NOR দিয়ে যেকোনো গেট বানানো যায়।'],
+ ['বাইনারি সংখ্যা (1011)₂-এর দশমিক মান কত?',['9','10','11','13'],2,'8 + 0 + 2 + 1 = 11।'],
+ ['সিলিকনের নিষিদ্ধ শক্তি ব্যবধান প্রায় কত?',['0.3 eV','0.7 eV','1.1 eV','5 eV'],2,'Si ≈ 1.1 eV, Ge ≈ 0.7 eV।']],
+'chem-1-1':[
+ ['এসিড পাতলা করার সঠিক নিয়ম কোনটি?',['এসিডে পানি ঢালা','পানিতে ধীরে ধীরে এসিড ঢালা','একসাথে দুটি ঢালা','গরম এসিডে পানি ঢালা'],1,'এসিডে পানি ঢাললে প্রচণ্ড তাপে ছিটকে যেতে পারে, তাই পানিতে এসিড ঢালতে হয়।'],
+ ['নির্দিষ্ট আয়তনের তরল নির্ভুলভাবে স্থানান্তরে কোনটি ব্যবহৃত হয়?',['বিকার','পিপেট','কনিক্যাল ফ্লাস্ক','টেস্টটিউব'],1,'পিপেট নির্দিষ্ট আয়তনের তরল মাপার জন্য।'],
+ ['বৈদ্যুতিক আগুন নেভাতে কোনটি উপযুক্ত?',['পানি','CO₂ অগ্নিনির্বাপক','ফোম ও পানি','বালু ভেজা কাপড়'],1,'CO₂ বিদ্যুৎ পরিবহন করে না, তাই বৈদ্যুতিক আগুনে নিরাপদ।'],
+ ['MSDS-এর পূর্ণরূপ কী?',['Material Safety Data Sheet','Main Safety Data System','Material Standard Data Sheet','Mixed Safety Data Sheet'],0,'রাসায়নিকের বিপদ ও নিরাপদ ব্যবহারের তথ্যপত্র।'],
+ ['চোখে এসিড পড়লে প্রথমে কী করা উচিত?',['চোখ ঘষা','প্রচুর পরিষ্কার পানি দিয়ে ধোয়া','ক্ষার দেওয়া','চোখ বন্ধ রাখা'],1,'কমপক্ষে ১৫ মিনিট প্রবাহমান পানিতে ধুতে হয়, তারপর চিকিৎসকের কাছে।']],
+'chem-1-2':[
+ ['s অরবিটালের আকৃতি কেমন?',['ডাম্বেল','গোলাকার','ক্লোভার পাতা','রৈখিক'],1,'s অরবিটাল গোলাকার, p অরবিটাল ডাম্বেল আকৃতির।'],
+ ['p উপস্তরে সর্বোচ্চ কয়টি ইলেকট্রন থাকতে পারে?',['২','৬','১০','১৪'],1,'p উপস্তরে ৩টি অরবিটাল × ২ = ৬টি।'],
+ ['প্রধান কোয়ান্টাম সংখ্যা n = 2 হলে সর্বোচ্চ ইলেকট্রন কয়টি?',['২','৮','১৮','৩২'],1,'সর্বোচ্চ ইলেকট্রন = 2n² = 8।'],
+ ['আউফবাউ নীতি অনুযায়ী কোনটি আগে পূর্ণ হয়?',['3d','4s','4p','3d ও 4p একসাথে'],1,'(n + l) মান 4s-এর ৪, 3d-এর ৫, তাই 4s আগে।'],
+ ['Cr (Z = 24)-এর ইলেকট্রন বিন্যাস কোনটি?',['[Ar] 3d⁴ 4s²','[Ar] 3d⁵ 4s¹','[Ar] 3d⁶','[Ar] 4s² 4p⁴'],1,'অর্ধপূর্ণ d উপস্তর বেশি স্থিতিশীল, তাই 3d⁵ 4s¹।']],
+'chem-1-3':[
+ ['সবচেয়ে তড়িৎঋণাত্মক মৌল কোনটি?',['অক্সিজেন','ক্লোরিন','ফ্লোরিন','নাইট্রোজেন'],2,'পলিং স্কেলে F-এর মান ৪.০, সর্বোচ্চ।'],
+ ['CH₄ অণুতে কার্বনের সংকরণ কী?',['sp','sp²','sp³','dsp²'],2,'চারটি সমতুল্য বন্ধন, চতুস্তলকীয়, কোণ 109.5°।'],
+ ['NH₃ অণুর বন্ধন কোণ কত?',['109.5°','107°','104.5°','120°'],1,'একটি নিঃসঙ্গ ইলেকট্রন যুগলের বিকর্ষণে কোণ কমে 107° হয়।'],
+ ['H₂O অণুর বন্ধন কোণ কত?',['104.5°','107°','109.5°','180°'],0,'দুটি নিঃসঙ্গ যুগলের কারণে কোণ 104.5°।'],
+ ['আধুনিক পর্যায় সারণি কিসের ভিত্তিতে সাজানো?',['পারমাণবিক ভর','পারমাণবিক সংখ্যা','নিউট্রন সংখ্যা','যোজনী'],1,'মোজলের আবিষ্কারের পর পারমাণবিক সংখ্যা ভিত্তি।']],
+'chem-1-4':[
+ ['25°C তাপমাত্রায় নিরপেক্ষ দ্রবণের pH কত?',['০','৭','১৪','১'],1,'[H⁺] = 10⁻⁷ M, তাই pH = 7।'],
+ ['প্রভাবক বিক্রিয়ার হার বাড়ায় কীভাবে?',['সাম্যধ্রুবক বাড়িয়ে','সক্রিয়ণ শক্তি কমিয়ে','তাপমাত্রা বাড়িয়ে','উৎপাদের পরিমাণ বাড়িয়ে'],1,'প্রভাবক কম সক্রিয়ণ শক্তির বিকল্প পথ দেয়।'],
+ ['Kp ও Kc-এর সম্পর্ক কোনটি?',['Kp = Kc(RT)^Δn','Kc = Kp(RT)^Δn','Kp = Kc/RT','Kp = Kc + RT'],0,'Kp = Kc(RT)^Δn, Δn = গ্যাসীয় উৎপাদ ও বিক্রিয়কের মোল সংখ্যার পার্থক্য।'],
+ ['কোনটি অম্লীয় বাফার দ্রবণ?',['HCl + NaCl','CH₃COOH + CH₃COONa','NaOH + NaCl','NH₄Cl + HCl'],1,'দুর্বল এসিড ও তার লবণের মিশ্রণ অম্লীয় বাফার।'],
+ ['সাম্যাবস্থায় থাকা সিস্টেমের শর্ত পরিবর্তনের প্রভাব কোন নীতিতে ব্যাখ্যা করা হয়?',['আউফবাউ নীতি','লা-শাতেলিয়ের নীতি','হুন্ডের নিয়ম','পাউলির নীতি'],1,'সিস্টেম পরিবর্তনের প্রভাব কমানোর দিকে সরে যায়।']],
+'chem-1-5':[
+ ['ভিনেগারের প্রধান উপাদান কোনটি?',['সাইট্রিক এসিড','এসিটিক এসিড','ল্যাকটিক এসিড','ফরমিক এসিড'],1,'ভিনেগার মূলত এসিটিক এসিডের লঘু জলীয় দ্রবণ।'],
+ ['সাবান রাসায়নিকভাবে কী?',['উচ্চতর ফ্যাটি এসিডের সোডিয়াম বা পটাশিয়াম লবণ','অ্যালকোহলের এস্টার','সালফিউরিক এসিডের লবণ','গ্লিসারিন'],0,'তেল-চর্বির সাবানায়নে ফ্যাটি এসিডের সোডিয়াম লবণ তৈরি হয়।'],
+ ['ফরমালিন কী?',['মিথানলের দ্রবণ','প্রায় ৪০% ফরমালডিহাইডের জলীয় দ্রবণ','ইথানলের দ্রবণ','এসিটোন'],1,'ফরমালিন খাদ্যে ব্যবহার নিষিদ্ধ ও ক্ষতিকর।'],
+ ['খাদ্য সংরক্ষক হিসেবে অনুমোদিত কোনটি?',['ফরমালিন','সোডিয়াম বেনজোয়েট','কার্বাইড','DDT'],1,'নির্দিষ্ট মাত্রায় সোডিয়াম বেনজোয়েট খাদ্য সংরক্ষণে ব্যবহৃত হয়।'],
+ ['ব্লিচিং পাউডারের বিরঞ্জন ক্ষমতার জন্য দায়ী কোনটি?',['সক্রিয় ক্লোরিন','ক্যালসিয়াম','অক্সিজেন অণু','কার্বন'],0,'ব্লিচিং পাউডার থেকে মুক্ত সক্রিয় ক্লোরিন জারণের মাধ্যমে বিরঞ্জন করে।']],
+'chem-2-1':[
+ ['ওজোন স্তর ক্ষয়ের প্রধান কারণ কোনটি?',['CO₂','CFC','N₂','O₂'],1,'CFC থেকে মুক্ত Cl মূলক O₃ ভেঙে ফেলে।'],
+ ['এসিড বৃষ্টির জন্য প্রধানত দায়ী কোন গ্যাস?',['CO ও CH₄','SO₂ ও NOₓ','O₃ ও N₂','H₂ ও He'],1,'SO₂ ও NOₓ পানিতে দ্রবীভূত হয়ে H₂SO₄ ও HNO₃ তৈরি করে।'],
+ ['পানির খরতার জন্য দায়ী কোন আয়ন?',['Na⁺ ও K⁺','Ca²⁺ ও Mg²⁺','Cl⁻ ও Br⁻','H⁺ ও OH⁻'],1,'Ca²⁺ ও Mg²⁺-এর লবণ পানিকে খর করে।'],
+ ['STP-তে 1 mol আদর্শ গ্যাসের আয়তন কত?',['11.2 L','22.4 L','24.8 L','1 L'],1,'STP-তে মোলার আয়তন 22.4 L।'],
+ ['প্রধান গ্রিনহাউস গ্যাস কোনটি?',['O₂','N₂','CO₂','Ar'],2,'CO₂ পৃথিবী থেকে বিকিরিত অবলোহিত রশ্মি শোষণ করে।']],
+'chem-2-2':[
+ ['বেনজিনের কার্বন পরমাণুর সংকরণ কী?',['sp','sp²','sp³','sp³d'],1,'বেনজিন সমতলীয়, প্রতিটি C sp² সংকরিত।'],
+ ['অ্যালকিনের সাধারণ সংকেত কোনটি?',['CₙH₂ₙ₊₂','CₙH₂ₙ','CₙH₂ₙ₋₂','CₙHₙ'],1,'অ্যালকিনে একটি দ্বিবন্ধন থাকে: CₙH₂ₙ।'],
+ ['−COOH মূলকটি কোন যৌগের কার্যকরী মূলক?',['অ্যালডিহাইড','কিটোন','কার্বক্সিলিক এসিড','এস্টার'],2,'−COOH কার্বক্সিল মূলক।'],
+ ['টলেন বিকারক কোন যৌগ শনাক্ত করে?',['কিটোন','অ্যালডিহাইড','অ্যালকোহল','অ্যালকেন'],1,'অ্যালডিহাইড টলেন বিকারকের সাথে রুপালি দর্পণ তৈরি করে।'],
+ ['আলোক সমাণুতার জন্য অণুতে কী থাকা প্রয়োজন?',['দ্বিবন্ধন','কাইরাল কার্বন','বেনজিন বলয়','হাইড্রোজেন বন্ধন'],1,'চারটি ভিন্ন মূলকযুক্ত কাইরাল কার্বন আলোক সক্রিয়তা দেয়।']],
+'chem-2-3':[
+ ['অ্যাভোগেড্রো সংখ্যার মান কত?',['6.022 × 10²³','6.022 × 10⁻²³','1.6 × 10⁻¹⁹','9.1 × 10⁻³¹'],0,'Nₐ = 6.022 × 10²³ mol⁻¹।'],
+ ['1 L দ্রবণে 4 g NaOH থাকলে মোলারিটি কত?',['0.01 M','0.1 M','1 M','4 M'],1,'NaOH-এর মোলার ভর 40 g; 4/40 = 0.1 mol, তাই 0.1 M।'],
+ ['18 g পানিতে কত মোল পানি আছে?',['০.৫ mol','১ mol','২ mol','১৮ mol'],1,'H₂O-এর মোলার ভর 18 g mol⁻¹।'],
+ ['মোলারিটির একক কোনটি?',['mol kg⁻¹','mol L⁻¹','g L⁻¹','g mol⁻¹'],1,'মোলারিটি = দ্রবের মোল / দ্রবণের লিটার।'],
+ ['প্রাইমারি স্ট্যান্ডার্ড পদার্থ কোনটি?',['NaOH','HCl','Na₂CO₃','KMnO₄'],2,'বিশুদ্ধ, স্থিতিশীল ও আর্দ্রতা শোষণ করে না বলে Na₂CO₃ প্রাইমারি স্ট্যান্ডার্ড।']],
+'chem-2-4':[
+ ['ফ্যারাডে ধ্রুবকের মান কত?',['96500 C mol⁻¹','9650 C mol⁻¹','1.6 × 10⁻¹⁹ C','6.022 × 10²³ C'],0,'1 F = 96500 C (১ মোল ইলেকট্রনের আধান)।'],
+ ['তড়িৎ রাসায়নিক কোষের অ্যানোডে কী ঘটে?',['বিজারণ','জারণ','প্রশমন','অধঃক্ষেপণ'],1,'অ্যানোডে জারণ, ক্যাথোডে বিজারণ।'],
+ ['প্রমাণ হাইড্রোজেন তড়িৎদ্বারের বিভব কত ধরা হয়?',['১ V','০ V','−০.৭৬ V','+০.৩৪ V'],1,'SHE-এর বিভব প্রথাগতভাবে ০.০০ V।'],
+ ['গ্যালভানিক কোষে শক্তির রূপান্তর কোনটি?',['বৈদ্যুতিক → রাসায়নিক','রাসায়নিক → বৈদ্যুতিক','তাপ → বৈদ্যুতিক','আলো → রাসায়নিক'],1,'স্বতঃস্ফূর্ত রেডক্স বিক্রিয়া থেকে বিদ্যুৎ উৎপন্ন হয়।'],
+ ['লবণ সেতুর কাজ কী?',['ইলেকট্রন পরিবহন','দুটি অর্ধকোষের আয়নিক সংযোগ ও তড়িৎ নিরপেক্ষতা রক্ষা','বিভব বাড়ানো','তাপ শোষণ'],1,'লবণ সেতু আয়ন চলাচলে বর্তনী পূর্ণ করে ও আধানের ভারসাম্য রাখে।']],
+'chem-2-5':[
+ ['হেবার পদ্ধতিতে কী উৎপাদন করা হয়?',['H₂SO₄','NH₃','HNO₃','ইউরিয়া'],1,'N₂ + 3H₂ ⇌ 2NH₃, প্রভাবক Fe।'],
+ ['স্পর্শ পদ্ধতিতে H₂SO₄ উৎপাদনে প্রভাবক কোনটি?',['Fe','Ni','V₂O₅','Pt-Rh'],2,'SO₂ থেকে SO₃ তৈরিতে V₂O₅ প্রভাবক।'],
+ ['ইউরিয়াতে নাইট্রোজেনের শতকরা পরিমাণ প্রায় কত?',['২১%','৩৫%','৪৬%','৮২%'],2,'CO(NH₂)₂: 28/60 × 100 ≈ 46.7%।'],
+ ['সিমেন্ট তৈরির প্রধান কাঁচামাল কোনটি?',['বালু','চুনাপাথর ও কাদামাটি','লোহা','গন্ধক'],1,'চুনাপাথর (CaCO₃) ও কাদামাটি পুড়িয়ে ক্লিংকার তৈরি হয়।'],
+ ['কাগজ তৈরির মূল উপাদান কী?',['স্টার্চ','সেলুলোজ','প্রোটিন','লিগনিন'],1,'কাঠ বা বাঁশের সেলুলোজ তন্তু থেকে কাগজ তৈরি হয়।']]
+};
+
+/* ---------- Class lectures: o = overview, p = key ideas, f = formulas (fl = custom label), t = exam tip ---------- */
+const LECTURES = {
+'phy-1-1':{o:'পদার্থবিজ্ঞানের পরিধি, রাশি ও একক, মাত্রা এবং পরিমাপের যন্ত্র ও ত্রুটি নিয়ে এই অধ্যায়।',
+ p:['মৌলিক রাশি ৭টি: দৈর্ঘ্য (m), ভর (kg), সময় (s), তাপমাত্রা (K), তড়িৎ প্রবাহ (A), দীপন তীব্রতা (cd), পদার্থের পরিমাণ (mol)।','লব্ধ রাশি মৌলিক রাশি থেকে আসে, যেমন বেগ, বল, চাপ।','মাত্রা সমীকরণ দিয়ে কোনো সমীকরণ শুদ্ধ কিনা যাচাই করা যায় এবং এক পদ্ধতির একক অন্য পদ্ধতিতে রূপান্তর করা যায়।','ভার্নিয়ার স্কেল ও স্ক্রু গজ দিয়ে সূক্ষ্ম দৈর্ঘ্য মাপা হয়।','ত্রুটির ধরন: যান্ত্রিক (শূন্য ত্রুটি), ব্যক্তিগত ও এলোমেলো ত্রুটি। তাৎপর্যপূর্ণ অঙ্ক মেনে ফল লিখতে হয়।'],
+ f:['ভার্নিয়ার ধ্রুবক VC = প্রধান স্কেলের ক্ষুদ্রতম ভাগ ÷ ভার্নিয়ার ভাগ সংখ্যা','ভার্নিয়ার পাঠ = M + V × VC','স্ক্রু গজের লঘিষ্ঠ গণন LC = পিচ ÷ বৃত্তাকার স্কেলের ভাগ সংখ্যা','স্ক্রু গজের পাঠ = L + C × LC','আপেক্ষিক ত্রুটি = Δx ÷ x'],
+ t:'মাত্রা নির্ণয়ের অঙ্ক প্রায় প্রতিবছর আসে। পাঠ থেকে শূন্য ত্রুটি বিয়োগ করতে ভুলবে না।'},
+'phy-1-2':{o:'স্কেলার ও ভেক্টর রাশি, ভেক্টরের যোজন, গুণন এবং ভেক্টর ক্যালকুলাসের প্রাথমিক ধারণা।',
+ p:['স্কেলারের শুধু মান আছে, ভেক্টরের মান ও দিক দুটোই আছে।','ভেক্টর যোগ করা যায় ত্রিভুজ সূত্র ও সামান্তরিক সূত্রে।','î, ĵ, k̂ হলো x, y, z অক্ষ বরাবর একক ভেক্টর।','ডট গুণফল একটি স্কেলার, ক্রস গুণফল একটি ভেক্টর (দিক: ডানহাতি স্ক্রু নিয়ম)।','নদী-নৌকা ও বৃষ্টি-ছাতা সমস্যা আপেক্ষিক বেগের প্রয়োগ।','গ্রেডিয়েন্ট (∇φ), ডাইভারজেন্স (∇·A) ও কার্ল (∇×A)।'],
+ f:['লব্ধি R = √(P² + Q² + 2PQ cosα)','tanθ = Q sinα ÷ (P + Q cosα)','A·B = AB cosθ = AₓBₓ + AᵧBᵧ + A_zB_z','|A × B| = AB sinθ','সবচেয়ে কম সময়ে নদী পার হতে নৌকা স্রোতের লম্বভাবে চালাতে হয়: t = d ÷ v'],
+ t:'দুটি ভেক্টর লম্ব হলে ডট গুণফল শূন্য, সমান্তরাল হলে ক্রস গুণফল শূন্য।'},
+'phy-1-3':{o:'সরলরৈখিক গতি, পড়ন্ত বস্তু, প্রক্ষেপক এবং বৃত্তাকার গতি।',
+ p:['সরণ, বেগ ও ত্বরণ ভেক্টর রাশি; দূরত্ব ও দ্রুতি স্কেলার।','অবস্থান-সময় লেখচিত্রের ঢাল বেগ দেয়; বেগ-সময় লেখচিত্রের ঢাল ত্বরণ এবং ক্ষেত্রফল সরণ দেয়।','মুক্তভাবে পড়ন্ত সব বস্তুর ত্বরণ g (বায়ুর বাধা না থাকলে)।','প্রক্ষেপক গতিতে অনুভূমিক বেগ ধ্রুব থাকে, উল্লম্ব দিকে ত্বরণ −g।','সুষম বৃত্তাকার গতিতে দ্রুতি ধ্রুব, কিন্তু কেন্দ্রমুখী ত্বরণ থাকে।'],
+ f:['v = u + at','s = ut + ½at²','v² = u² + 2as','n-তম সেকেন্ডে সরণ = u + ½a(2n − 1)','সর্বোচ্চ উচ্চতা H = u² sin²θ ÷ 2g','পাল্লা R = u² sin2θ ÷ g','উড্ডয়ন কাল T = 2u sinθ ÷ g','v = ωr, a = v²/r = ω²r'],
+ t:'θ এবং (90° − θ) নিক্ষেপ কোণে পাল্লা সমান হয়।'},
+'phy-1-4':{o:'নিউটনের গতিসূত্র, ভরবেগের সংরক্ষণ, ঘূর্ণন গতি ও কেন্দ্রমুখী বল।',
+ p:['১ম সূত্র জড়তা, ২য় সূত্র বলের পরিমাপ, ৩য় সূত্র ক্রিয়া-প্রতিক্রিয়া বোঝায়।','ঘাত হলো ভরবেগের পরিবর্তন।','বাহ্যিক বল না থাকলে মোট ভরবেগ সংরক্ষিত থাকে: সংঘর্ষ, বন্দুকের পশ্চাৎবেগ, রকেট।','জড়তার ভ্রামক ঘূর্ণন গতির ভরের মতো; চক্রগতির ব্যাসার্ধ K।','টর্ক ঘূর্ণন ঘটায়; বাহ্যিক টর্ক না থাকলে কৌণিক ভরবেগ সংরক্ষিত থাকে।','বাঁকা রাস্তা ঢালু (ব্যাংকিং) করা হয় যাতে কেন্দ্রমুখী বল পাওয়া যায়।'],
+ f:['F = ma = dp/dt','ঘাত J = Ft = Δp','m₁u₁ + m₂u₂ = m₁v₁ + m₂v₂','I = Σmr² = MK²','τ = Iα, L = Iω','ঘূর্ণন গতিশক্তি = ½Iω²','ব্যাংকিং: tanθ = v² ÷ rg','ঘর্ষণ F = μR'],
+ t:'সমান্তরাল অক্ষ উপপাদ্য I = I_G + Mh² এবং লম্ব অক্ষ উপপাদ্য I_z = Iₓ + Iᵧ গাণিতিক প্রশ্নে খুব কাজে লাগে।'},
+'phy-1-5':{o:'কাজ, গতিশক্তি, বিভব শক্তি, শক্তির সংরক্ষণ এবং ক্ষমতা।',
+ p:['কাজ হলো বল ও সরণের ডট গুণফল; ধনাত্মক, ঋণাত্মক বা শূন্য হতে পারে।','কাজ-শক্তি উপপাদ্য: মোট কাজ = গতিশক্তির পরিবর্তন।','সংরক্ষণশীল বলের (অভিকর্ষ, স্প্রিং) কাজ পথের উপর নির্ভর করে না; ঘর্ষণ অসংরক্ষণশীল।','শুধু সংরক্ষণশীল বল থাকলে যান্ত্রিক শক্তি ধ্রুব থাকে।','ক্ষমতা হলো কাজ করার হার; কর্মদক্ষতা লভ্য ও প্রদত্ত শক্তির অনুপাত।'],
+ f:['W = Fs cosθ','Eₖ = ½mv² = p² ÷ 2m','Eₚ = mgh','স্প্রিংয়ের বিভব শক্তি = ½kx²','W = ΔEₖ','P = W ÷ t = Fv','η = (লভ্য কাজ ÷ প্রদত্ত শক্তি) × 100%'],
+ t:'একই ভরবেগে হালকা বস্তুর গতিশক্তি বেশি। 1 kWh = 3.6 × 10⁶ J মনে রাখো।'},
+'phy-1-6':{o:'মহাকর্ষ সূত্র, অভিকর্ষজ ত্বরণ, কেপলারের সূত্র এবং কৃত্রিম উপগ্রহ।',
+ p:['মহাবিশ্বের যেকোনো দুটি বস্তু পরস্পরকে আকর্ষণ করে।','G সর্বজনীন ধ্রুবক, কিন্তু g স্থানভেদে বদলায়।','উচ্চতা ও গভীরতা বাড়লে g কমে; মেরুতে g সর্বোচ্চ, বিষুবরেখায় সর্বনিম্ন।','মহাকর্ষীয় বিভব সর্বদা ঋণাত্মক।','কেপলারের তিন সূত্র: উপবৃত্তাকার কক্ষপথ, সমান সময়ে সমান ক্ষেত্রফল, T² ∝ r³।','ভূ-স্থির উপগ্রহ পৃথিবীর সাথে ২৪ ঘণ্টায় একবার ঘোরে।'],
+ f:['F = Gm₁m₂ ÷ r²','g = GM ÷ R²','উচ্চতায়: g_h = g(R ÷ (R + h))² ≈ g(1 − 2h/R)','গভীরতায়: g_d = g(1 − d/R)','V = −GM ÷ r','কক্ষীয় বেগ v = √(GM/r)','মুক্তিবেগ vₑ = √(2gR) = √(2GM/R)'],
+ t:'ভূপৃষ্ঠের কাছে কক্ষীয় বেগ ও মুক্তিবেগের অনুপাত 1 : √2।'},
+'phy-1-7':{o:'স্থিতিস্থাপকতা, পৃষ্ঠটান, সান্দ্রতা এবং প্রবাহী পদার্থের ধর্ম।',
+ p:['হুকের সূত্র: স্থিতিস্থাপক সীমার মধ্যে পীড়ন বিকৃতির সমানুপাতিক।','স্থিতিস্থাপক গুণাঙ্ক তিনটি: ইয়ং, আয়তন ও দৃঢ়তার গুণাঙ্ক।','পয়সনের অনুপাত এককহীন।','পৃষ্ঠটানের জন্য তরলের পৃষ্ঠ টানা পর্দার মতো আচরণ করে; কৈশিকতা এর ফল।','সান্দ্রতা হলো প্রবাহী পদার্থের অভ্যন্তরীণ ঘর্ষণ; পড়ন্ত গোলক প্রান্তিক বেগে পৌঁছায়।','ধারাবাহিকতার সমীকরণ: সরু অংশে প্রবাহের বেগ বেশি।'],
+ f:['Y = FL ÷ (Al)','বিকৃতি শক্তি W = ½Fl','কৈশিক উত্থান h = 2T cosθ ÷ (rρg)','স্টোকসের সূত্র F = 6πηrv','প্রান্তিক বেগ v = 2r²(ρ − σ)g ÷ 9η','A₁v₁ = A₂v₂'],
+ t:'সাবানের বুদবুদের দুটি পৃষ্ঠ থাকে, তাই ভিতরের অতিরিক্ত চাপ 4T/r।'},
+'phy-1-8':{o:'পর্যাবৃত্ত গতি, সরল ছন্দিত স্পন্দন, দোলক ও স্প্রিং।',
+ p:['সরল ছন্দিত স্পন্দনে ত্বরণ সরণের সমানুপাতিক এবং সাম্যাবস্থানের দিকে।','বিস্তার, পর্যায়কাল, কম্পাঙ্ক ও দশা দিয়ে স্পন্দন বর্ণনা করা হয়।','সাম্যাবস্থানে বেগ সর্বোচ্চ, প্রান্তে ত্বরণ সর্বোচ্চ।','মোট শক্তি ধ্রুব থাকে; গতিশক্তি ও বিভব শক্তি পরস্পরে রূপান্তরিত হয়।','অবমন্দিত, আরোপিত স্পন্দন ও অনুনাদ।'],
+ f:['x = A sin(ωt + δ)','v = ω√(A² − x²)','a = −ω²x','T = 2π ÷ ω, f = 1 ÷ T','E = ½kA² = ½mω²A²','সরল দোলক T = 2π√(L/g)','স্প্রিং T = 2π√(m/k)'],
+ t:'সরল দোলকের পর্যায়কাল ভরের উপর নির্ভর করে না। চাঁদে g কম, তাই T বাড়ে।'},
+'phy-1-9':{o:'তরঙ্গের প্রকার, তরঙ্গের সমীকরণ, উপরিপাতন, স্থির তরঙ্গ, বীট ও শব্দের তীব্রতা।',
+ p:['তির্যক তরঙ্গে কণা তরঙ্গের লম্বভাবে, অনুদৈর্ঘ্য তরঙ্গে সমান্তরালে কাঁপে।','দশা পার্থক্য ও পথ পার্থক্যের সম্পর্ক: δ = (2π/λ)x।','দুটি তরঙ্গের উপরিপাতনে স্থির তরঙ্গ ও বীট তৈরি হয়।','টানা তারের কম্পাঙ্ক টান, দৈর্ঘ্য ও রৈখিক ঘনত্বের উপর নির্ভর করে।','তীব্রতা লেভেল ডেসিবেলে মাপা হয়।'],
+ f:['v = fλ','y = A sin(2π/λ)(vt − x)','বীট সংখ্যা = |f₁ − f₂|','টানা তার: f = (1/2L)√(T/μ)','β = 10 log(I/I₀) dB, I₀ = 10⁻¹² W m⁻²'],
+ t:'শব্দের বেগ মাধ্যমের উপর নির্ভর করে, উৎসের কম্পাঙ্কের উপর নয়।'},
+'phy-1-10':{o:'গ্যাসের সূত্র, আদর্শ গ্যাস সমীকরণ, গতিতত্ত্ব এবং আর্দ্রতা।',
+ p:['বয়েল, চার্লস ও চাপের সূত্র মিলে আদর্শ গ্যাস সমীকরণ।','গতিতত্ত্বের স্বীকার্য: অণুগুলো বিন্দুসম, স্থিতিস্থাপক সংঘর্ষ, আন্তঃআণবিক বল নেই।','অণুর গড় গতিশক্তি পরম তাপমাত্রার সমানুপাতিক।','শক্তির সমবিভাজন: প্রতি স্বাধীনতার মাত্রায় ½kT শক্তি।','শিশিরাঙ্ক ও আপেক্ষিক আর্দ্রতা আবহাওয়া বুঝতে কাজে লাগে।'],
+ f:['PV = nRT','P = ⅓ρc̄²','c_rms = √(3RT/M)','গড় গতিশক্তি E = (3/2)kT','আপেক্ষিক আর্দ্রতা = (f ÷ F) × 100%'],
+ t:'k = R ÷ Nₐ। rms বেগের অনুপাতের অঙ্কে √(T/M) ব্যবহার করো।'},
+'phy-2-1':{o:'তাপগতিবিদ্যার সূত্র, বিভিন্ন প্রক্রিয়া, তাপ ইঞ্জিন এবং এনট্রপি।',
+ p:['শূন্যতম সূত্র তাপমাত্রার ধারণা দেয়।','প্রথম সূত্র শক্তির সংরক্ষণ: প্রদত্ত তাপ = অভ্যন্তরীণ শক্তির বৃদ্ধি + কৃতকাজ।','প্রক্রিয়া: সমোষ্ণ (T ধ্রুব), রুদ্ধতাপীয় (Q = 0), সমচাপ, সমআয়তন।','দ্বিতীয় সূত্র: কোনো ইঞ্জিন সব তাপকে কাজে রূপান্তর করতে পারে না।','কার্নো ইঞ্জিনের দক্ষতা সবচেয়ে বেশি; এনট্রপি বিশৃঙ্খলার মাপ।'],
+ f:['dQ = dU + dW','W = PΔV','সমোষ্ণ: W = nRT ln(V₂/V₁)','রুদ্ধতাপীয়: PV^γ = ধ্রুবক, TV^(γ−1) = ধ্রুবক','Cₚ − Cᵥ = R, γ = Cₚ/Cᵥ','η = 1 − T₂/T₁','ΔS = dQ ÷ T'],
+ t:'রেফ্রিজারেটরের কার্যসম্পাদন সহগ K = T₂ ÷ (T₁ − T₂)। তাপমাত্রা অবশ্যই কেলভিনে নেবে।'},
+'phy-2-2':{o:'আধান, কুলম্বের সূত্র, তড়িৎ ক্ষেত্র, বিভব, গাউসের সূত্র এবং ধারক।',
+ p:['সমধর্মী আধান বিকর্ষণ, বিপরীতধর্মী আকর্ষণ করে।','তড়িৎ বলরেখা ধনাত্মক আধান থেকে বের হয়ে ঋণাত্মকে শেষ হয়; কখনো পরস্পরকে ছেদ করে না।','বিভব একটি স্কেলার; ক্ষেত্র হলো বিভবের ঋণাত্মক গ্রেডিয়েন্ট।','গাউসের সূত্র: বদ্ধতলের মোট ফ্লাক্স = আবদ্ধ আধান ÷ ε₀।','ধারক আধান ও শক্তি সঞ্চয় করে; পরাবৈদ্যুতিক দিলে ধারকত্ব K গুণ হয়।'],
+ f:['F = q₁q₂ ÷ (4πε₀r²)','E = q ÷ (4πε₀r²)','V = q ÷ (4πε₀r)','φ = q ÷ ε₀','C = Q/V = ε₀A/d','শ্রেণি: 1/C = 1/C₁ + 1/C₂ + …','সমান্তরাল: C = C₁ + C₂ + …','U = ½CV² = Q² ÷ 2C'],
+ t:'ধারকের শ্রেণি ও সমান্তরাল সূত্র রোধের ঠিক উল্টো।'},
+'phy-2-3':{o:'তড়িৎ প্রবাহ, ওহমের সূত্র, রোধ, কির্শফের সূত্র এবং তড়িৎ পরিমাপের যন্ত্র।',
+ p:['প্রবাহ হলো আধান প্রবাহের হার; ইলেকট্রন ড্রিফট বেগে চলে।','রোধ দৈর্ঘ্যের সমানুপাতিক ও প্রস্থচ্ছেদের ব্যস্তানুপাতিক।','কির্শফের ১ম সূত্র আধানের, ২য় সূত্র শক্তির সংরক্ষণ।','হুইটস্টোন ব্রিজ, মিটার ব্রিজ ও পটেনশিওমিটার দিয়ে রোধ ও তড়িচ্চালক বল মাপা হয়।','শান্ট দিয়ে গ্যালভানোমিটারকে অ্যামিটার বানানো হয়।'],
+ f:['I = nAve','V = IR','R = ρL ÷ A','R_θ = R₀(1 + αθ)','I = E ÷ (R + r)','P = VI = I²R = V²/R','H = I²Rt','শান্ট S = I_g G ÷ (I − I_g)'],
+ t:'পটেনশিওমিটার তড়িচ্চালক বল সঠিক মাপে, কারণ সাম্যাবস্থায় কোষ থেকে কোনো প্রবাহ নেয় না।'},
+'phy-2-4':{o:'প্রবাহের চৌম্বক ক্রিয়া, লরেঞ্জ বল, গ্যালভানোমিটার ও চৌম্বক পদার্থ।',
+ p:['ওরস্টেড দেখান তড়িৎ প্রবাহ চৌম্বক ক্ষেত্র তৈরি করে।','বায়ো-স্যাভার্ট ও অ্যাম্পিয়ারের সূত্র দিয়ে চৌম্বক ক্ষেত্র হিসাব করা হয়।','চৌম্বক ক্ষেত্রে গতিশীল আধান ও তড়িৎবাহী তারে বল কাজ করে।','একমুখী প্রবাহের দুটি সমান্তরাল তার আকর্ষণ করে, বিপরীতমুখী হলে বিকর্ষণ।','চৌম্বক পদার্থ: ডায়া, প্যারা ও ফেরোচৌম্বক।'],
+ f:['সোজা তার: B = μ₀I ÷ 2πr','বৃত্তাকার কুণ্ডলীর কেন্দ্রে: B = μ₀NI ÷ 2r','সলিনয়েড: B = μ₀nI','F = qvB sinθ','F = BIL sinθ','F/L = μ₀I₁I₂ ÷ 2πd','বৃত্তপথ: r = mv ÷ qB','টর্ক τ = NIAB sinθ'],
+ t:'বলের দিক ফ্লেমিংয়ের বামহস্ত নিয়মে বের করো।'},
+'phy-2-5':{o:'তাড়িতচৌম্বক আবেশ, ফ্যারাডে ও লেঞ্জের সূত্র, ট্রান্সফর্মার এবং পরিবর্তী প্রবাহ।',
+ p:['চৌম্বক ফ্লাক্সের পরিবর্তনে তড়িচ্চালক বল আবিষ্ট হয়।','লেঞ্জের সূত্র: আবিষ্ট প্রবাহ তার সৃষ্টির কারণকে বাধা দেয়।','স্বকীয় ও পারস্পরিক আবেশ।','জেনারেটর যান্ত্রিক শক্তিকে, মোটর তড়িৎ শক্তিকে রূপান্তর করে।','ট্রান্সফর্মার শুধু AC-তে কাজ করে।','AC-এর শীর্ষ, গড় ও rms মান।'],
+ f:['φ = BA cosθ','ε = −N dφ/dt','ε = −L dI/dt','গতিশীল তারে ε = BLv','I = I₀ sinωt, I_rms = I₀ ÷ √2','Vₛ/Vₚ = Nₛ/Nₚ = Iₚ/Iₛ','X_L = 2πfL, X_C = 1 ÷ 2πfC'],
+ t:'আবিষ্ট প্রবাহের দিক ফ্লেমিংয়ের ডানহস্ত নিয়মে বের করো।'},
+'phy-2-6':{o:'প্রতিফলন, প্রতিসরণ, প্রিজম, লেন্স এবং আলোক যন্ত্র।',
+ p:['স্নেলের সূত্র প্রতিসরণ ব্যাখ্যা করে।','ঘন থেকে হালকা মাধ্যমে আপতন কোণ সংকট কোণের বেশি হলে পূর্ণ অভ্যন্তরীণ প্রতিফলন হয়; অপটিক্যাল ফাইবার এর উদাহরণ।','প্রিজমে ন্যূনতম বিচ্যুতি থেকে প্রতিসরণাঙ্ক বের করা যায়; সাদা আলো বিচ্ছুরিত হয়।','উত্তল লেন্স অভিসারী, অবতল লেন্স অপসারী।','চোখের ত্রুটি: হ্রস্বদৃষ্টি (অবতল লেন্স), দীর্ঘদৃষ্টি (উত্তল লেন্স)।','অণুবীক্ষণ ও দূরবীক্ষণ যন্ত্রের বিবর্ধন।'],
+ f:['n = sin i ÷ sin r = c ÷ v','sin θc = 1 ÷ n','n = sin((A + δm)/2) ÷ sin(A/2)','1/u + 1/v = 1/f','P = 1/f (মিটারে), একক ডায়অপ্টার','1/f = (n − 1)(1/r₁ − 1/r₂)','বিবর্ধন m = v/u','দূরবীক্ষণ m = f₀ ÷ fₑ'],
+ t:'সংস্পর্শে থাকা লেন্সের মোট ক্ষমতা P = P₁ + P₂। পাঠ্যবইয়ের চিহ্ন প্রথা মেনে অঙ্ক করো।'},
+'phy-2-7':{o:'আলোর তরঙ্গ ধর্ম: ব্যতিচার, অপবর্তন ও সমবর্তন।',
+ p:['হাইগেনসের নীতি: তরঙ্গমুখের প্রতিটি বিন্দু নতুন তরঙ্গের উৎস।','ব্যতিচারের জন্য সুসংগত উৎস দরকার।','ইয়ং-এর দ্বিচিড় পরীক্ষায় উজ্জ্বল ও অন্ধকার ডোরা তৈরি হয়।','অপবর্তন: বাধার কিনারায় আলো বেঁকে যাওয়া; একক চিড় ও গ্রেটিং।','সমবর্তন প্রমাণ করে আলো তির্যক তরঙ্গ।'],
+ f:['উজ্জ্বল ডোরা: x = nλD ÷ d','অন্ধকার ডোরা: x = (2n + 1)λD ÷ 2d','ডোরার প্রস্থ β = λD ÷ d','একক চিড়ে অবম: a sinθ = nλ','গ্রেটিং: d sinθ = nλ','ব্রুস্টার: tan θp = μ'],
+ t:'সাদা আলো ব্যবহার করলে কেন্দ্রীয় ডোরা সাদা, বাকিগুলো রঙিন হয়।'},
+'phy-2-8':{o:'বিশেষ আপেক্ষিকতা, কোয়ান্টাম তত্ত্ব, ফটোতড়িৎ ক্রিয়া এবং কণা-তরঙ্গ দ্বৈততা।',
+ p:['জড় প্রসঙ্গ কাঠামোতে নিউটনের সূত্র খাটে।','বিশেষ আপেক্ষিকতার স্বীকার্য: সব জড় কাঠামোতে পদার্থবিজ্ঞানের সূত্র ও আলোর বেগ একই।','দ্রুতগামী বস্তুর দৈর্ঘ্য সংকুচিত হয়, সময় দীর্ঘায়িত হয়, ভর বাড়ে।','প্ল্যাঙ্ক: শক্তি কোয়ান্টা আকারে নির্গত হয়।','ফটোতড়িৎ ক্রিয়ায় সূচন কম্পাঙ্কের চেয়ে কম কম্পাঙ্কে ইলেকট্রন নির্গত হয় না।','ডি ব্রগলি: গতিশীল কণারও তরঙ্গ ধর্ম আছে।'],
+ f:['L = L₀√(1 − v²/c²)','t = t₀ ÷ √(1 − v²/c²)','m = m₀ ÷ √(1 − v²/c²)','E = mc², E = hf','hf = W₀ + ½mv²max, W₀ = hf₀','λ = h ÷ p','Δx · Δp ≥ h ÷ 4π'],
+ t:'ফটোইলেকট্রনের গতিশক্তি আলোর কম্পাঙ্কের উপর নির্ভর করে; তীব্রতা বাড়লে শুধু ইলেকট্রনের সংখ্যা বাড়ে।'},
+'phy-2-9':{o:'পরমাণু মডেল, হাইড্রোজেন বর্ণালি, নিউক্লিয়াস, তেজস্ক্রিয়তা এবং নিউক্লিয়ার বিক্রিয়া।',
+ p:['রাদারফোর্ডের মডেল পরমাণুর স্থায়িত্ব ব্যাখ্যা করতে পারেনি।','বোরের স্বীকার্য: নির্দিষ্ট কক্ষপথ, কৌণিক ভরবেগ কোয়ান্টায়িত।','হাইড্রোজেন বর্ণালি: লাইমান (অতিবেগুনি), বামার (দৃশ্যমান), পাশ্চেন (অবলোহিত)।','ভর ত্রুটি থেকে নিউক্লিয়াসের বন্ধন শক্তি পাওয়া যায়।','α, β, γ রশ্মি; অর্ধায়ু ও গড় আয়ু।','ফিশন ভারী নিউক্লিয়াস ভাঙে, ফিউশন হালকা নিউক্লিয়াস জোড়া লাগায়।'],
+ f:['mvr = nh ÷ 2π','Eₙ = −13.6 ÷ n² eV','rₙ ∝ n²','hf = E₂ − E₁','1/λ = R(1/n₁² − 1/n₂²)','N = N₀e^(−λt)','T½ = 0.693 ÷ λ, τ = 1 ÷ λ','ΔE = Δm × 931.5 MeV'],
+ t:'n সংখ্যক অর্ধায়ু পরে অবশিষ্ট থাকে N = N₀ ÷ 2ⁿ।'},
+'phy-2-10':{o:'অর্ধপরিবাহী, ডায়োড, ট্রানজিস্টর, সংখ্যা পদ্ধতি ও লজিক গেট।',
+ p:['শক্তি ব্যান্ড অনুযায়ী পরিবাহী, অপরিবাহী ও অর্ধপরিবাহী।','পঞ্চযোজী অপদ্রব্যে n-টাইপ, ত্রিযোজী অপদ্রব্যে p-টাইপ।','p-n জংশন সম্মুখী ঝোঁকে প্রবাহ চলতে দেয়, বিমুখী ঝোঁকে দেয় না; তাই রেক্টিফায়ার।','জেনার ডায়োড ভোল্টেজ নিয়ন্ত্রক।','ট্রানজিস্টর বিবর্ধক ও সুইচ হিসেবে কাজ করে।','বাইনারি, অক্টাল, হেক্সাডেসিমাল রূপান্তর; লজিক গেট ও বুলিয়ান বীজগণিত।'],
+ f:['Iₑ = I_b + I_c','α = I_c ÷ Iₑ, β = I_c ÷ I_b','β = α ÷ (1 − α)','ডি মরগান: (A + B)′ = A′·B′','(A·B)′ = A′ + B′'],
+ t:'ট্রুথ টেবিল ও সংখ্যা রূপান্তরের প্রশ্ন সহজে পুরো নম্বর দেয়। NAND ও NOR সার্বজনীন গেট।'},
+'chem-1-1':{o:'রসায়ন ল্যাবে নিরাপদে কাজ করা, যন্ত্রপাতির ব্যবহার, বিপদ চিহ্ন ও প্রাথমিক চিকিৎসা।',
+ p:['ল্যাবে অ্যাপ্রন, গ্লাভস ও সেফটি গগলস পরতে হয়।','GHS বিপদ চিহ্ন: দাহ্য, বিষাক্ত, ক্ষয়কারী, বিস্ফোরক, জারক, পরিবেশের জন্য ক্ষতিকর।','বুরেট, পিপেট ও ভলিউমেট্রিক ফ্লাস্ক নির্ভুল আয়তন মাপে; বিকার ও কনিক্যাল ফ্লাস্ক নয়।','রাসায়নিক বর্জ্য সরাসরি বেসিনে ফেলা যাবে না।','MSDS থেকে রাসায়নিকের বিপদ ও নিরাপদ ব্যবহার জানা যায়।'],
+ fl:'মনে রাখো',f:['পানিতে ধীরে ধীরে এসিড ঢালো, এসিডে পানি নয়','বুরেট পাঠ নেওয়ার সময় চোখ মেনিস্কাসের নিচের তল বরাবর রাখো','ভলিউমেট্রিক ফ্লাস্কে নির্দিষ্ট ঘনমাত্রার দ্রবণ তৈরি করা হয়','বৈদ্যুতিক আগুনে পানি নয়, CO₂ নির্বাপক','চোখে রাসায়নিক পড়লে কমপক্ষে ১৫ মিনিট পানি দিয়ে ধোও'],
+ t:'বিপদ চিহ্ন চিনে নাম বলা এবং যন্ত্রের ব্যবহার থেকে MCQ আসে।'},
+'chem-1-2':{o:'পরমাণুর গঠন, কোয়ান্টাম সংখ্যা, ইলেকট্রন বিন্যাস, বর্ণালি, দ্রাব্যতা ও আয়ন শনাক্তকরণ।',
+ p:['চারটি কোয়ান্টাম সংখ্যা: প্রধান (n), সহকারী (l), চৌম্বক (m), ঘূর্ণন (s)।','অরবিটালের আকৃতি: s গোলাকার, p ডাম্বেল।','আউফবাউ নীতি, পাউলির বর্জন নীতি ও হুন্ডের নিয়ম মেনে ইলেকট্রন বসে।','ব্যতিক্রম: Cr ও Cu-এ অর্ধপূর্ণ বা পূর্ণ d উপস্তর বেশি স্থিতিশীল।','দ্রাব্যতা গুণফল (Ksp) থেকে অধঃক্ষেপ পড়বে কিনা বোঝা যায়।','শিখা পরীক্ষা ও ক্রোমাটোগ্রাফি দিয়ে আয়ন ও উপাদান শনাক্ত করা হয়।'],
+ f:['উপস্তরে সর্বোচ্চ ইলেকট্রন = 2(2l + 1)','স্তরে সর্বোচ্চ ইলেকট্রন = 2n²','AB লবণে Ksp = s²; AB₂ লবণে Ksp = 4s³','আয়নিক গুণফল > Ksp হলে অধঃক্ষেপ পড়ে','E = hc ÷ λ'],
+ t:'Cu = [Ar] 3d¹⁰ 4s¹। শিখা পরীক্ষায় Na সোনালি হলুদ, K বেগুনি, Ca ইটলাল রং দেয়।'},
+'chem-1-3':{o:'পর্যায় সারণি, পর্যায়বৃত্ত ধর্ম এবং রাসায়নিক বন্ধন ও অণুর আকৃতি।',
+ p:['আধুনিক পর্যায় সূত্র পারমাণবিক সংখ্যার উপর প্রতিষ্ঠিত।','s, p, d ও f ব্লক মৌল।','পর্যায়ে বাম থেকে ডানে পারমাণবিক আকার কমে, আয়নিকরণ শক্তি ও তড়িৎঋণাত্মকতা বাড়ে।','বন্ধন: আয়নিক, সমযোজী, সন্নিবেশ ও ধাতব।','VSEPR তত্ত্ব ও সংকরণ দিয়ে অণুর আকৃতি বোঝা যায়।','হাইড্রোজেন বন্ধনের জন্য পানির স্ফুটনাঙ্ক বেশি।'],
+ fl:'সংকরণ ও আকৃতি',f:['sp: 180°, রৈখিক (BeCl₂)','sp²: 120°, ত্রিকোণাকার (BF₃)','sp³: 109.5°, চতুস্তলকীয় (CH₄)','NH₃: 107°, পিরামিড; H₂O: 104.5°, কৌণিক','sp³d: PCl₅ (ত্রিকোণীয় দ্বিপিরামিড); sp³d²: SF₆ (অষ্টতলকীয়)'],
+ t:'ফাজানের নিয়ম দিয়ে আয়নিক যৌগের সমযোজী বৈশিষ্ট্য তুলনার প্রশ্ন প্রায়ই আসে।'},
+'chem-1-4':{o:'বিক্রিয়ার হার, রাসায়নিক সাম্যাবস্থা, এসিড-ক্ষারক, pH, বাফার এবং তাপ রসায়ন।',
+ p:['ঘনমাত্রা, তাপমাত্রা, প্রভাবক ও পৃষ্ঠের ক্ষেত্রফল বিক্রিয়ার হার প্রভাবিত করে।','সাম্যাবস্থায় সম্মুখ ও পশ্চাৎ বিক্রিয়ার হার সমান।','লা-শাতেলিয়ের নীতি: সাম্যাবস্থা পরিবর্তনের প্রভাব কমানোর দিকে সরে।','এসিড-ক্ষারক তত্ত্ব: আরহেনিয়াস, ব্রনস্টেড-লাউরি ও লুইস।','বাফার দ্রবণ pH পরিবর্তনে বাধা দেয়।','হেসের সূত্র: বিক্রিয়ার তাপ পথের উপর নির্ভর করে না।'],
+ f:['হার = k[A]ᵐ[B]ⁿ','১ম ক্রম: t½ = 0.693 ÷ k','Kp = Kc(RT)^Δn','pH = −log[H⁺], pH + pOH = 14','বাফার: pH = pKa + log([লবণ] ÷ [এসিড])','ΔH = ΣH(উৎপাদ) − ΣH(বিক্রিয়ক)'],
+ t:'প্রভাবক সাম্যাবস্থা সরায় না, শুধু দ্রুত সাম্যে পৌঁছাতে সাহায্য করে।'},
+'chem-1-5':{o:'দৈনন্দিন জীবনে রসায়ন: খাদ্য সংরক্ষণ, ভেজাল, ভিনেগার, সাবান-ডিটারজেন্ট ও প্রসাধনী।',
+ p:['খাদ্য সংরক্ষণে লবণ, চিনি, ভিনেগার ও অনুমোদিত সংরক্ষক ব্যবহার হয়।','ফরমালিন, কার্বাইড ও কাপড়ের রং খাদ্যে মেশানো স্বাস্থ্যের জন্য মারাত্মক।','ভিনেগার মূলত এসিটিক এসিডের লঘু দ্রবণ।','সাবান হলো ফ্যাটি এসিডের সোডিয়াম লবণ; ডিটারজেন্ট খর পানিতেও কাজ করে।','টয়লেট্রিজ ও প্রসাধনী: শ্যাম্পু, টুথপেস্ট, পারফিউম; পরিষ্কারক: ব্লিচিং পাউডার, গ্লাস ক্লিনার।'],
+ fl:'গুরুত্বপূর্ণ বিক্রিয়া',f:['সাবানায়ন: তেল/চর্বি + NaOH → সাবান + গ্লিসারিন','ব্লিচিং পাউডার: Ca(OH)₂ + Cl₂ → CaOCl₂ + H₂O','ভিনেগার: ইথানল জারিত হয়ে এসিটিক এসিড (Acetobacter ব্যাকটেরিয়া)'],
+ t:'সাবান ও ডিটারজেন্টের পার্থক্য এবং খাদ্যে ভেজালের ক্ষতিকর প্রভাব থেকে সৃজনশীল প্রশ্ন আসে।'},
+'chem-2-1':{o:'বায়ুমণ্ডল, গ্যাসের সূত্র, দূষণ এবং পানির গুণমান।',
+ p:['বয়েল, চার্লস ও অ্যাভোগেড্রোর সূত্র মিলে আদর্শ গ্যাস সমীকরণ।','ডাল্টনের আংশিক চাপ সূত্র ও গ্রাহামের ব্যাপন সূত্র।','বাস্তব গ্যাস উচ্চ চাপ ও নিম্ন তাপমাত্রায় আদর্শ আচরণ থেকে বিচ্যুত হয়।','গ্রিনহাউস প্রভাব (CO₂, CH₄), ওজোন স্তর ক্ষয় (CFC), এসিড বৃষ্টি (SO₂, NOₓ)।','পানির খরতা Ca²⁺ ও Mg²⁺ আয়নের জন্য; BOD ও COD দিয়ে দূষণ মাপা হয়।'],
+ f:['PV = nRT','P_মোট = P₁ + P₂ + …','r₁/r₂ = √(M₂/M₁)','(P + an²/V²)(V − nb) = nRT','STP-তে 1 mol গ্যাস = 22.4 L'],
+ t:'R-এর মান এককের সাথে মিলিয়ে নাও: 8.314 J mol⁻¹ K⁻¹ বা 0.0821 L atm mol⁻¹ K⁻¹।'},
+'chem-2-2':{o:'জৈব যৌগের শ্রেণিবিভাগ, নামকরণ, সমাণুতা, বিক্রিয়া কৌশল ও বিভিন্ন জৈব যৌগের ধর্ম।',
+ p:['কার্যকরী মূলক যৌগের রাসায়নিক ধর্ম নির্ধারণ করে।','IUPAC পদ্ধতিতে দীর্ঘতম শিকল ও কার্যকরী মূলকের অবস্থান থেকে নামকরণ।','সমাণুতা: গাঠনিক, জ্যামিতিক (cis-trans) ও আলোক।','বিক্রিয়ার ধরন: প্রতিস্থাপন, যুত ও অপসারণ; নিউক্লিওফাইল ও ইলেকট্রোফাইল।','বেনজিন অ্যারোমেটিক; ইলেকট্রোফিলিক প্রতিস্থাপন বিক্রিয়া দেয়।','অ্যালকোহল, অ্যালডিহাইড, কিটোন ও কার্বক্সিলিক এসিডের প্রস্তুতি ও শনাক্তকরণ।'],
+ f:['অ্যালকেন CₙH₂ₙ₊₂, অ্যালকিন CₙH₂ₙ, অ্যালকাইন CₙH₂ₙ₋₂','মারকনিকভ নিয়ম: যুত বিক্রিয়ায় H যায় বেশি H-যুক্ত কার্বনে','বেনজিনের নাইট্রেশন: HNO₃ + গাঢ় H₂SO₄','হুকেলের নিয়ম: (4n + 2) π ইলেকট্রন হলে অ্যারোমেটিক'],
+ t:'অ্যালডিহাইড শনাক্ত করতে টলেন বা ফেলিং দ্রবণ, মিথাইল কিটোনের জন্য আয়োডোফর্ম পরীক্ষা।'},
+'chem-2-3':{o:'মোল ধারণা, দ্রবণের ঘনমাত্রা, টাইট্রেশন এবং জারণ-বিজারণ হিসাব।',
+ p:['১ মোল পদার্থে অ্যাভোগেড্রো সংখ্যক কণা থাকে।','স্থূল সংকেত থেকে আণবিক সংকেত বের করা।','ঘনমাত্রার একক: মোলারিটি, মোলালিটি, শতকরা ও ppm।','এসিড-ক্ষার এবং জারণ-বিজারণ টাইট্রেশন (KMnO₄, K₂Cr₂O₇)।','লিমিটিং বিক্রিয়ক উৎপাদের পরিমাণ নির্ধারণ করে।'],
+ f:['n = m ÷ M = N ÷ Nₐ','মোলারিটি = মোল ÷ আয়তন (L)','V₁S₁ = V₂S₂','শতকরা = (দ্রবের ভর ÷ দ্রবণের ভর) × 100','ppm = (দ্রবের ভর ÷ দ্রবণের ভর) × 10⁶','প্রমাণ দ্রবণ তৈরিতে দ্রবের ভর w = SMV ÷ 1000'],
+ t:'KMnO₄ টাইট্রেশনে আলাদা নির্দেশক লাগে না; এটি নিজেই নির্দেশক।'},
+'chem-2-4':{o:'তড়িৎবিশ্লেষণ, তড়িৎদ্বার বিভব, তড়িৎ রাসায়নিক কোষ এবং ব্যাটারি।',
+ p:['তড়িৎবিশ্লেষ্য দ্রবণে আয়ন চলাচলে বিদ্যুৎ পরিবহন হয়।','ফ্যারাডের সূত্র: জমা হওয়া পদার্থের ভর প্রবাহিত চার্জের সমানুপাতিক।','অ্যানোডে জারণ, ক্যাথোডে বিজারণ।','প্রমাণ হাইড্রোজেন তড়িৎদ্বারের বিভব শূন্য ধরা হয়।','গ্যালভানিক কোষে রাসায়নিক শক্তি বিদ্যুতে রূপান্তরিত হয়; লবণ সেতু বর্তনী পূর্ণ করে।','ব্যাটারি: শুষ্ক কোষ, লেড স্টোরেজ, লিথিয়াম আয়ন; ধাতুর ক্ষয় ও প্রতিরোধ।'],
+ f:['W = ZIt','W = (M ÷ nF) × It','F = 96500 C mol⁻¹','E°কোষ = E°ক্যাথোড − E°অ্যানোড','নার্নস্ট: E = E° − (0.0591 ÷ n) log Q (25°C)','ΔG = −nFE'],
+ t:'E°কোষ ধনাত্মক হলে বিক্রিয়া স্বতঃস্ফূর্ত।'},
+'chem-2-5':{o:'রাসায়নিক শিল্প: অ্যামোনিয়া, ইউরিয়া, সালফিউরিক এসিড, সিমেন্ট, কাগজ ও চামড়া।',
+ p:['শিল্পে কাঁচামাল, শর্ত ও প্রভাবক বেছে নেওয়া হয় খরচ ও উৎপাদন বিবেচনায়।','হেবার-বস পদ্ধতিতে অ্যামোনিয়া, তা থেকে ইউরিয়া সার।','স্পর্শ পদ্ধতিতে সালফিউরিক এসিড।','সিমেন্ট তৈরিতে চুনাপাথর ও কাদামাটি পুড়িয়ে ক্লিংকার।','কাগজ সেলুলোজ থেকে, চামড়া ট্যানিং প্রক্রিয়ায় তৈরি হয়।','শিল্পবর্জ্য পরিশোধন না করলে পরিবেশ দূষিত হয়।'],
+ fl:'গুরুত্বপূর্ণ বিক্রিয়া',f:['N₂ + 3H₂ ⇌ 2NH₃ (Fe প্রভাবক, 450–500°C, 200 atm)','2NH₃ + CO₂ → NH₂COONH₄ → CO(NH₂)₂ + H₂O','2SO₂ + O₂ ⇌ 2SO₃ (V₂O₅ প্রভাবক)','SO₃ + H₂SO₄ → H₂S₂O₇ (ওলিয়াম); H₂S₂O₇ + H₂O → 2H₂SO₄'],
+ t:'SO₃ সরাসরি পানিতে দেওয়া হয় না, কারণ এসিডের কুয়াশা তৈরি হয়; তাই আগে ওলিয়াম বানানো হয়।'}
+};
+
+/* ---------- Routine (matches the 30-day class routine) ---------- */
+const EXAMS = {
+  6:{title:'পরীক্ষা ১', parts:[['phy',1,[1,2,3,4,5]],['chem',1,[1,2]]]},
+  12:{title:'পরীক্ষা ২', parts:[['phy',1,[6,7,8,9,10]],['chem',1,[3,4,5]]]},
+  18:{title:'পরীক্ষা ৩', parts:[['phy',2,[1,2,3,4,5]],['chem',2,[1,2]]]},
+  24:{title:'পরীক্ষা ৪', parts:[['phy',2,[6,7,8,9,10]],['chem',2,[3,4,5]]]},
+  27:{title:'চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ১ম পত্র', parts:[['phy',1,[1,2,3,4,5,6,7,8,9,10]]]},
+  28:{title:'চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ২য় পত্র', parts:[['phy',2,[1,2,3,4,5,6,7,8,9,10]]]},
+  29:{title:'চূড়ান্ত পরীক্ষা: রসায়ন ১ম পত্র', parts:[['chem',1,[1,2,3,4,5]]]},
+  30:{title:'চূড়ান্ত পরীক্ষা: রসায়ন ২য় পত্র', parts:[['chem',2,[1,2,3,4,5]]]}
+};
+const REVISION = {25:'পদার্থবিজ্ঞান ১ম ও ২য় পত্র: কঠিন অধ্যায় ও সূত্র', 26:'রসায়ন ১ম ও ২য় পত্র: কঠিন অধ্যায় ও বিক্রিয়া'};
+const ROUTINE = (()=>{
+  const phy=[], chem=[];
+  [1,2].forEach(p=>SUBJECTS.phy.papers[p].forEach((_,i)=>phy.push(`phy-${p}-${i+1}`)));
+  [1,2].forEach(p=>SUBJECTS.chem.papers[p].forEach((_,i)=>{chem.push([`chem-${p}-${i+1}`,1]);chem.push([`chem-${p}-${i+1}`,2]);}));
+  const days={}; let k=0;
+  for(let d=1; d<=24; d++){ if(EXAMS[d]) continue; days[d]={phy:phy[k], chem:chem[k]}; k++; }
+  return days;
+})();
+
+/* ---------- Helpers ---------- */
+const BN='০১২৩৪৫৬৭৮৯';
+const bn = n => String(n).replace(/\d/g,d=>BN[d]);
+const KEYS=['ক','খ','গ','ঘ'];
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chName = id => { const [s,p,c]=id.split('-'); return SUBJECTS[s].papers[p][c-1]; };
+const chCode = id => { const [,p,c]=id.split('-'); return bn(p)+'.'+bn(c); };
+const subjOf = id => SUBJECTS[id.split('-')[0]].name;
+const paperName = p => p==1?'১ম পত্র':'২য় পত্র';
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+const allQ = id => (Q[id]||[]).map((q,i)=>({id:`${id}#${i}`, ch:id, q:q[0], o:q[1], a:q[2], e:q[3]}));
+
+/* ---------- Saved progress (this browser only) ---------- */
+let STORE='kumarmath-hsc-v1';   /* account.js switches this to one key per student */
+let S = {last:{}, done:{}, start:'', history:[]};
+try{ const raw=localStorage.getItem(STORE); if(raw) S=Object.assign(S, JSON.parse(raw)); }catch(e){}
+const save = () => {
+  S.updatedAt = Date.now();
+  try{ localStorage.setItem(STORE, JSON.stringify(S)); }catch(e){}
+  if(window.KM_ACCOUNT) KM_ACCOUNT.queueSync();
+};
+
+function chStats(id){
+  const qs=allQ(id); let right=0, tried=0;
+  qs.forEach(q=>{ if(q.id in S.last){ tried++; if(S.last[q.id]) right++; } });
+  return {total:qs.length, right, tried, pct: qs.length? Math.round(right/qs.length*100):0};
+}
+function groupStats(ids){
+  let total=0,right=0,tried=0; ids.forEach(id=>{const s=chStats(id); total+=s.total; right+=s.right; tried+=s.tried;});
+  return {total,right,tried,pct: total?Math.round(right/total*100):0};
+}
+const chaptersOf = (s,p) => SUBJECTS[s].papers[p].map((_,i)=>`${s}-${p}-${i+1}`);
+const subjChapters = s => [...chaptersOf(s,1), ...chaptersOf(s,2)];
+function todayDay(){
+  if(!S.start) return null;
+  const st=new Date(S.start+'T00:00:00'), now=new Date(); now.setHours(0,0,0,0);
+  const d=Math.floor((now-st)/86400000)+1;
+  return d>=1 && d<=30 ? d : (d>30?31:0);
+}
+const wrongIds = () => Object.keys(S.last).filter(k=>S.last[k]===false);
+
+/* ---------- Views ---------- */
+const app=document.getElementById('app'), backBtn=document.getElementById('backBtn');
+let stack=[]; let quiz=null; let timerId=null;
+function go(view, arg, push=true){
+  if(timerId){clearInterval(timerId); timerId=null;}
+  if(push && cur) stack.push(cur);
+  cur={view,arg};
+  backBtn.hidden = view==='home' || view==='login' || view==='setup';
+  VIEWS[view](arg);
+  window.scrollTo(0,0);
+  const g=document.getElementById('hdrGear'); g.classList.remove('turn'); void g.getBBox(); g.classList.add('turn');
+}
+let cur=null;
+backBtn.onclick=()=>{ const prev=stack.pop()||{view:'home'}; go(prev.view, prev.arg, false); };
+
+const VIEWS = {
+home(){
+  stack=[];
+  const td=todayDay();
+  const ps=groupStats(subjChapters('phy')), cs=groupStats(subjChapters('chem'));
+  const totalQ=ps.total+cs.total, solved=Object.keys(S.last).length, wrong=wrongIds().length;
+  app.innerHTML = `
+  <section style="display:flex;flex-direction:column;gap:6px">
+    <div class="eyebrow">এইচএসসি বিজ্ঞান বিভাগ</div>
+    <h1>আজ কী পড়বে, কোথায় দুর্বল, সব এক জায়গায়</h1>
+  </section>
+  ${todayCard(td)}
+  <div class="grid2">
+    ${subjCard('phy',ps)}
+    ${subjCard('chem',cs)}
+  </div>
+  <section class="card" style="display:flex;flex-direction:column;gap:14px">
+    <h2>তোমার অগ্রগতি</h2>
+    <div class="stats">
+      <div class="stat"><b>${bn(solved)}/${bn(totalQ)}</b><span>প্রশ্ন চেষ্টা করেছ</span></div>
+      <div class="stat"><b>${bn(Object.values(S.last).filter(Boolean).length)}</b><span>সঠিক</span></div>
+      <div class="stat"><b>${bn(wrong)}</b><span>ভুল প্রশ্ন বাকি</span></div>
+      <div class="stat"><b>${bn(Object.keys(S.done).length)}/৩০</b><span>রুটিনের দিন শেষ</span></div>
+    </div>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn hot" id="mixBtn">মিশ্র অনুশীলন (১০টি)</button>
+      <button class="btn alt" id="wrongBtn" ${wrong?'':'disabled'}>ভুলগুলো আবার করো</button>
+      <button class="btn alt" id="routineBtn">৩০ দিনের রুটিন</button>
+    </div>
+  </section>`;
+  app.querySelectorAll('[data-subj]').forEach(b=>b.onclick=()=>go('subject',{s:b.dataset.subj,p:1}));
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chapter',{id:b.dataset.ch, tab:'lecture'}));
+  app.querySelectorAll('[data-exam]').forEach(b=>b.onclick=()=>startExam(+b.dataset.exam));
+  document.getElementById('mixBtn').onclick=()=>startQuiz({title:'মিশ্র অনুশীলন', ids:[...subjChapters('phy'),...subjChapters('chem')], limit:10});
+  document.getElementById('wrongBtn').onclick=()=>startQuiz({title:'ভুল প্রশ্নের পুনরাবৃত্তি', only:wrongIds()});
+  document.getElementById('routineBtn').onclick=()=>go('routine');
+  const sb=document.getElementById('startSet'); if(sb) sb.onclick=()=>go('routine');
+},
+subject({s,p}){
+  const chs=chaptersOf(s,p), gs=groupStats(chs);
+  app.innerHTML = `
+  <section style="display:flex;flex-direction:column;gap:6px">
+    <div class="eyebrow">${SUBJECTS[s].name}</div>
+    <h1>${SUBJECTS[s].name} ${paperName(p)}</h1>
+    <div class="muted">${bn(chs.length)}টি অধ্যায় · ${bn(gs.total)}টি প্রশ্ন · দক্ষতা ${bn(gs.pct)}%</div>
+  </section>
+  <div class="tabs" role="group" aria-label="পত্র বাছাই">
+    <button class="tab" aria-pressed="${p==1}" data-p="1">১ম পত্র</button>
+    <button class="tab" aria-pressed="${p==2}" data-p="2">২য় পত্র</button>
+  </div>
+  <div class="chlist">
+    ${chs.map(id=>{const st=chStats(id), nv=videosOf(id).length; return `
+    <button class="ch" data-ch="${id}">
+      <span class="code">${chCode(id)}</span>
+      <span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="nm">${chName(id)}${nv?` <span class="badge">▶ ${bn(nv)}টি ভিডিও</span>`:''}</span><span class="meter"><i style="width:${st.pct}%"></i></span></span>
+      <span class="sc">${bn(st.right)}/${bn(st.total)}</span>
+    </button>`;}).join('')}
+  </div>
+  <div class="actions" style="justify-content:flex-start">
+    <button class="btn hot" id="paperQuiz">পুরো ${paperName(p)}ের পরীক্ষা দাও</button>
+  </div>`;
+  app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur.arg={s,p:+b.dataset.p}; VIEWS.subject(cur.arg);});
+  app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chapter',{id:b.dataset.ch, tab:'lecture'}));
+  document.getElementById('paperQuiz').onclick=()=>startQuiz({title:`${SUBJECTS[s].name} ${paperName(p)}: পূর্ণ পরীক্ষা`, ids:chs, exam:true});
+},
+quiz(){ renderQuiz(); },
+result(){ renderResult(); },
+routine(){
+  const td=todayDay();
+  let rows='';
+  for(let d=1; d<=30; d++){
+    let cells;
+    if(EXAMS[d]){
+      const ex=EXAMS[d];
+      cells=`<td colspan="2"><span class="pill exam">${ex.title.split(':')[0]}</span> ${examDesc(d)} <button class="btn alt" style="min-height:36px;padding:4px 12px;margin-left:6px" data-exam="${d}">শুরু</button></td>`;
+    }else if(REVISION[d]){
+      cells=`<td colspan="2"><span class="pill">রিভিশন</span> ${REVISION[d]}</td>`;
+    }else{
+      const r=ROUTINE[d];
+      cells=`<td><span class="code">${chCode(r.phy)}</span>${chName(r.phy)}</td><td><span class="code">${chCode(r.chem[0])}</span>${chName(r.chem[0])} <span class="muted">(${r.chem[1]==1?'১ম':'২য়'} ভাগ)</span></td>`;
+    }
+    rows+=`<tr class="${EXAMS[d]?'ex':''} ${td===d?'isToday':''}"><td class="d">${bn(String(d).padStart(2,'0'))}</td>${cells}<td style="text-align:center"><input type="checkbox" class="chk" id="day${d}" data-day="${d}" ${S.done[d]?'checked':''} aria-label="দিন ${bn(d)} শেষ"></td></tr>`;
+  }
+  app.innerHTML = `
+  <section style="display:flex;flex-direction:column;gap:6px">
+    <div class="eyebrow">পদার্থবিজ্ঞান ও রসায়ন (১ম ও ২য় পত্র)</div>
+    <h1>৩০ দিনের ক্লাস রুটিন</h1>
+    <div class="muted">প্রতি ৫টি ক্লাসের পর ১টি পরীক্ষা, শেষ ৪ দিন চূড়ান্ত পরীক্ষা। ক্লাস শেষে টিক দাও।</div>
+  </section>
+  <section class="card row">
+    <div class="field"><label for="startDate">শুরুর তারিখ</label><input type="date" id="startDate" value="${S.start}"></div>
+    <div class="muted" style="padding-bottom:10px">${td===null?'তারিখ দিলে আজকের দিনটি হাইলাইট হবে।':td===0?'রুটিন এখনো শুরু হয়নি।':td===31?'৩০ দিন শেষ হয়েছে।':`আজ রুটিনের ${bn(td)} নম্বর দিন।`}</div>
+  </section>
+  <div class="tablewrap"><table class="rt">
+    <thead><tr><th style="text-align:center">দিন</th><th>পদার্থবিজ্ঞান</th><th>রসায়ন</th><th style="text-align:center">✓</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table></div>`;
+  document.getElementById('startDate').onchange=e=>{S.start=e.target.value; save(); VIEWS.routine();};
+  app.querySelectorAll('.chk').forEach(c=>c.onchange=()=>{ if(c.checked) S.done[c.dataset.day]=1; else delete S.done[c.dataset.day]; save(); });
+  app.querySelectorAll('[data-exam]').forEach(b=>b.onclick=()=>startExam(+b.dataset.exam));
+}
+};
+
+/* ---------- Shared class content (videos + tutor notes), stored in the artifact's db ---------- */
+let LESSONS = {}, dbRef = null, dbState = 'loading', canEdit = false, assetsApi = null, writeQ = Promise.resolve();
+const videosOf = id => { const v=(LESSONS[id]||{}).videos; return Array.isArray(v) ? v.filter(x=>x && typeof x==='object') : []; };
+const noteOf = id => { const n=(LESSONS[id]||{}).note; return typeof n==='string' ? n : ''; };
+const safeAsset = a => typeof a==='string' && /^[A-Za-z0-9_-]{8,64}$/.test(a);
+const safeUrl = u => typeof u==='string' && /^https:\/\/[^\s]+$/i.test(u);
+function onLessonsChanged(){
+  if(!cur || cur.view!=='chapter') return;
+  if(cur.arg.tab==='video') refreshVideoList(); else if(cur.arg.tab==='lecture') refreshTutorNote();
+}
+function refreshTutorNote(){
+  const w=document.getElementById('tnoteWrap'); if(!w || !cur || cur.view!=='chapter') return;
+  const note=noteOf(cur.arg.id);
+  w.innerHTML = note ? `<section class="card lec"><h3>শিক্ষকের নোট</h3><div class="tnote">${esc(note)}</div></section>` : '';
+}
+
+/* ---------- Tutor's PDF lecture sheets (notes/<chapter>.pdf), drawn with pdf.js ---------- */
+const NOTE_PAGES = {'phy-1-1':16,'phy-1-2':10,'phy-1-3':10,'phy-1-4':10,'phy-1-5':9,'phy-1-6':13,'phy-1-7':15,'phy-1-8':13,'phy-1-9':14,'phy-1-10':13,
+  'phy-2-1':15,'phy-2-2':16,'phy-2-3':17,'phy-2-4':15,'phy-2-5':15,'phy-2-6':18,'phy-2-7':14,'phy-2-8':14,'phy-2-9':14,'phy-2-10':14,
+  'chem-1-1':6,'chem-1-2':9,'chem-1-3':10,'chem-1-4':8,'chem-1-5':7,'chem-2-1':14,'chem-2-2':17,'chem-2-3':14,'chem-2-4':14,'chem-2-5':13};
+let pdfLibP=null, dlApi=null; const noteCache={};
+/* Standalone app: a normal browser download */
+dlApi = { save: async ({filename, data})=>{
+  const url = URL.createObjectURL(data), a = document.createElement('a');
+  a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 30000);
+  return {status:'saved'};
+}};
+function loadPdfLib(){
+  if(pdfLibP) return pdfLibP;
+  const base='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+  const add=src=>new Promise((ok,bad)=>{ const s=document.createElement('script'); s.src=src; s.onload=ok; s.onerror=bad; document.head.appendChild(s); });
+  pdfLibP = add(base+'pdf.worker.min.js').then(()=>add(base+'pdf.min.js')).then(()=>{ if(!window.pdfjsLib) throw new Error('pdf.js missing'); return window.pdfjsLib; });
+  pdfLibP.catch(()=>{ pdfLibP=null; });
+  return pdfLibP;
+}
+async function noteBytes(id){
+  if(!noteCache[id]) noteCache[id] = fetch('notes/'+id+'.pdf').then(r=>{ if(!r.ok) throw new Error('missing'); return r.arrayBuffer(); });
+  noteCache[id].catch(()=>{ delete noteCache[id]; });
+  return noteCache[id];
+}
+async function renderNote(id, box){
+  box.innerHTML='<div class="msg">লেকচার শিট খুলছে…</div>';
+  try{
+    const [lib, buf] = await Promise.all([loadPdfLib(), noteBytes(id)]);
+    if(!box.isConnected) return;
+    const doc = await lib.getDocument({data:new Uint8Array(buf.slice(0)), isEvalSupported:false}).promise;
+    const first = await doc.getPage(1), vp1 = first.getViewport({scale:1});
+    box.innerHTML='';
+    const io = new IntersectionObserver(entries=>entries.forEach(async en=>{
+      if(!en.isIntersecting) return; io.unobserve(en.target);
+      const n=+en.target.dataset.n, page = n===1 ? first : await doc.getPage(n);
+      const dpr=Math.min(window.devicePixelRatio||1, 2), w=en.target.clientWidth||800;
+      const vp=page.getViewport({scale:(w*dpr)/page.getViewport({scale:1}).width});
+      const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
+      c.setAttribute('aria-label','লেকচার শিট, পৃষ্ঠা '+bn(n)); c.setAttribute('role','img');
+      en.target.prepend(c);
+      try{ await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; }catch(e){}
+    }), {rootMargin:'800px 0px'});
+    for(let n=1;n<=doc.numPages;n++){
+      const d=document.createElement('div'); d.className='pg'; d.dataset.n=n;
+      d.style.aspectRatio = vp1.width+' / '+vp1.height;
+      const pn=document.createElement('span'); pn.className='pn'; pn.textContent=bn(n)+'/'+bn(doc.numPages); d.appendChild(pn);
+      box.appendChild(d); io.observe(d);
+    }
+  }catch(e){
+    if(!box.isConnected) return;
+    box.innerHTML='<div class="msg err">লেকচার শিট খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।</div><div><button class="btn alt" id="noteRetry">আবার চেষ্টা করো</button></div>';
+    document.getElementById('noteRetry').onclick=()=>renderNote(id, box);
+  }
+}
+async function downloadNote(id){
+  const m=document.getElementById('dlMsg'); const say=(t,err)=>{ if(m){ m.textContent=t; m.classList.toggle('err',!!err);} };
+  if(!dlApi) return;
+  try{
+    const buf=await noteBytes(id);
+    await dlApi.save({filename:'Kumar-Math-'+id+'.pdf', data:new Blob([buf],{type:'application/pdf'})});
+    say('ডাউনলোড শুরু হয়েছে।');
+  }catch(e){
+    const c=e && e.code;
+    if(c==='declined') say('');
+    else if(c==='host_unavailable') say('এই অ্যাপ থেকে ফাইল সেভ করা যায় না। কম্পিউটার বা ব্রাউজারে খুলে ডাউনলোড করো।', true);
+    else if(c==='rate_limited') say('একটু পরে আবার চাপো।', true);
+    else say('ডাউনলোড করা যায়নি। আবার চেষ্টা করো।', true);
+  }
+}
+/* Standalone app: videos and teacher notes come from content.json, which the teacher edits and re-uploads */
+(async()=>{
+  try{
+    const r = await fetch('content.json', {cache:'no-cache'});
+    if(!r.ok) throw new Error('content.json missing');
+    const data = await r.json();
+    LESSONS = (data && typeof data.chapters==='object' && data.chapters) ? data.chapters : {};
+    dbState = 'ok';
+  }catch(e){ dbState = 'err'; }
+  onLessonsChanged();
+  if(cur && cur.view==='subject') VIEWS.subject(cur.arg);
+})();
+function saveLesson(id, patch){
+  writeQ = writeQ.catch(()=>{}).then(()=>{
+    const body = {videos: videosOf(id), note: noteOf(id), ...patch, updatedAt: Date.now()};
+    return dbRef.doc('lessons/'+id).set(body);
+  });
+  return writeQ;
+}
+
+VIEWS.chapter = function({id,tab}){
+  const [s,p] = id.split('-');
+  app.innerHTML = `
+  <section style="display:flex;flex-direction:column;gap:6px">
+    <div class="eyebrow">${SUBJECTS[s].name} ${paperName(p)} · অধ্যায় ${chCode(id)}</div>
+    <h1>${chName(id)}</h1>
+  </section>
+  <div class="tabs" role="group" aria-label="ক্লাসের অংশ">
+    <button class="tab" data-tab="lecture" aria-pressed="${tab==='lecture'}">লেকচার</button>
+    <button class="tab" data-tab="video" aria-pressed="${tab==='video'}">ভিডিও ক্লাস</button>
+    <button class="tab" data-tab="practice" aria-pressed="${tab==='practice'}">অনুশীলন</button>
+  </div>
+  <div id="pane"></div>`;
+  app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ cur.arg={id, tab:b.dataset.tab}; VIEWS.chapter(cur.arg); });
+  renderPane();
+};
+const switchTab = t => { cur.arg={id:cur.arg.id, tab:t}; VIEWS.chapter(cur.arg); window.scrollTo(0,0); };
+
+function renderPane(){
+  const pane=document.getElementById('pane'); if(!pane || !cur || cur.view!=='chapter') return;
+  const {id,tab}=cur.arg;
+  if(tab==='lecture'){
+    const L=LECTURES[id];
+    pane.innerHTML = `<section class="card lec">
+      <div class="vrow">
+        <div><h2>লেকচার শিট</h2><div class="msg">Kumar Math ক্লাস নোট · ${bn(NOTE_PAGES[id]||'')} পৃষ্ঠা</div></div>
+        <button class="btn alt" id="dlNote" ${dlApi?'':'hidden'}>PDF ডাউনলোড</button>
+      </div>
+      <div class="msg" id="dlMsg" role="status"></div>
+      <div id="noteBox" class="note"></div>
+    </section>
+    <div id="tnoteWrap"></div>
+    <details class="card lec">
+      <summary>দ্রুত রিভিশন নোট</summary>
+      <p class="lead">${L.o}</p>
+      <h3>মূল ধারণা</h3>
+      <ul>${L.p.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <h3>${L.fl||'গুরুত্বপূর্ণ সূত্র'}</h3>
+      <ul class="fx">${L.f.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <div class="tip"><b>পরীক্ষার টিপস:</b> ${L.t}</div>
+    </details>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn" id="goVid">ভিডিও ক্লাস দেখো</button>
+      <button class="btn hot" id="goPrac">অনুশীলন শুরু করো</button>
+    </div>`;
+    refreshTutorNote();
+    renderNote(id, document.getElementById('noteBox'));
+    document.getElementById('dlNote').onclick=()=>downloadNote(id);
+    document.getElementById('goVid').onclick=()=>switchTab('video');
+    document.getElementById('goPrac').onclick=()=>startQuiz({title:chName(id), ids:[id]});
+  } else if(tab==='practice'){
+    const st=chStats(id), wrong=allQ(id).filter(q=>S.last[q.id]===false).map(q=>q.id);
+    pane.innerHTML = `<section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <h2>এই অধ্যায়ের প্রশ্ন</h2>
+      <div class="stats">
+        <div class="stat"><b>${bn(st.total)}</b><span>মোট প্রশ্ন</span></div>
+        <div class="stat"><b>${bn(st.tried)}</b><span>চেষ্টা করেছ</span></div>
+        <div class="stat"><b>${bn(st.right)}</b><span>সঠিক</span></div>
+        <div class="stat"><b>${bn(st.pct)}%</b><span>দক্ষতা</span></div>
+      </div>
+      <div class="meter"><i style="width:${st.pct}%"></i></div>
+      <div class="actions" style="justify-content:flex-start">
+        <button class="btn hot" id="pStart">অনুশীলন শুরু করো</button>
+        <button class="btn alt" id="pWrong" ${wrong.length?'':'disabled'}>শুধু ভুলগুলো (${bn(wrong.length)})</button>
+      </div>
+    </section>`;
+    document.getElementById('pStart').onclick=()=>startQuiz({title:chName(id), ids:[id]});
+    document.getElementById('pWrong').onclick=()=>startQuiz({title:chName(id)+': ভুলগুলো', only:wrong});
+  } else {
+    pane.innerHTML = `<section class="card" style="display:flex;flex-direction:column;gap:14px">
+      <h2>ভিডিও ক্লাস</h2>
+      <div id="vlist" class="vlist"></div>
+      ${canEdit ? tutorFormHTML(id) : ''}
+    </section>`;
+    refreshVideoList();
+    if(canEdit) wireTutorForm(id);
+  }
+}
+
+function refreshVideoList(){
+  const box=document.getElementById('vlist'); if(!box) return;
+  const id=cur.arg.id, vids=videosOf(id);
+  if(dbState==='loading'){ box.innerHTML=`<div class="msg">ভিডিওর তালিকা আসছে…</div>`; return; }
+  if(dbState==='err'){ box.innerHTML=`<div class="msg err">ভিডিওর তালিকা আনা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার খোলো।</div>`; return; }
+  const slow = dbState==='slow' ? `<div class="msg">সংযোগ ধীর, তালিকা পুরোনো হতে পারে।</div>` : '';
+  if(!vids.length){ box.innerHTML = slow + `<div class="empty" style="padding:12px 0"><div class="muted">এই অধ্যায়ের ভিডিও ক্লাস শিগগিরই যোগ করা হবে। ততক্ষণ লেকচার পড়ে অনুশীলন করো।</div></div>`; return; }
+  box.innerHTML = slow + vids.map((v,i)=>{
+    const title = esc(typeof v.title==='string' && v.title ? v.title : 'ভিডিও ক্লাস '+bn(i+1));
+    let media='';
+    if(typeof v.src==='string' && /^videos\/[A-Za-z0-9._-]+\.(mp4|webm)$/.test(v.src)) media=`<video controls preload="metadata" src="${v.src}"></video>`;
+    else if(safeUrl(v.url)){ let host=''; try{ host=new URL(v.url).hostname.replace(/^www\./,''); }catch(e){}
+      media=`<div class="vrow" style="justify-content:flex-start"><a class="btn hot" href="${esc(v.url)}" target="_blank" rel="noopener">ভিডিও দেখো ↗</a><span class="msg">${esc(host)}</span></div>`; }
+    return `<div class="vitem">
+      <div class="vrow"><b>${bn(i+1)}. ${title}</b>${canEdit?`<button class="btn alt" data-del="${i}" style="min-height:36px;padding:4px 12px">মুছে ফেলো</button>`:''}</div>
+      ${media}
+    </div>`;
+  }).join('');
+  if(canEdit) box.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+    if(!b.dataset.sure){ b.dataset.sure='1'; b.textContent='নিশ্চিত? আবার চাপো'; b.classList.remove('alt'); b.classList.add('hot'); return; }
+    const i=+b.dataset.del, list=videosOf(id).slice(), gone=list.splice(i,1)[0];
+    b.disabled=true; b.textContent='মুছছে…';
+    try{
+      await saveLesson(id,{videos:list});
+      if(gone && safeAsset(gone.asset) && assetsApi){ try{ await assetsApi.delete(gone.asset); }catch(e){} }
+    }catch(e){ setTutorMsg('মুছতে পারিনি। আবার চেষ্টা করো।', true); refreshVideoList(); }
+  });
+}
+
+function tutorFormHTML(id){
+  return `<div class="tutor">
+    <h3>শিক্ষকের জন্য: ভিডিও যোগ করো</h3>
+    <div class="msg">এই অংশ শুধু তুমি (শিক্ষক) দেখতে পাও। শিক্ষার্থীরা শুধু ভিডিওর তালিকা দেখবে।</div>
+    <div class="field"><label for="vTitle">ভিডিওর শিরোনাম</label><input id="vTitle" type="text" maxlength="120" placeholder="যেমন: ${chName(id)}, ক্লাস ১"></div>
+    <div class="field"><label for="vUrl">YouTube বা Google Drive লিংক</label><input id="vUrl" type="url" placeholder="https://"></div>
+    ${assetsApi?`<div class="field"><label for="vFile">অথবা ভিডিও ফাইল আপলোড করো (MP4/WebM, সর্বোচ্চ ২০ MB)</label><input id="vFile" type="file" accept="video/mp4,video/webm"></div>`:''}
+    <div class="actions" style="justify-content:flex-start"><button class="btn" id="vAdd">ভিডিও যোগ করো</button></div>
+    <div class="field"><label for="tNote">শিক্ষকের নোট (লেকচারের নিচে দেখাবে)</label><textarea id="tNote" maxlength="5000"></textarea></div>
+    <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="tSave">নোট সেভ করো</button></div>
+    <div class="msg" id="tMsg" role="status"></div>
+  </div>`;
+}
+function setTutorMsg(t, err){ const m=document.getElementById('tMsg'); if(m){ m.textContent=t; m.classList.toggle('err',!!err); } }
+function wireTutorForm(id){
+  document.getElementById('tNote').value = noteOf(id);
+  document.getElementById('vAdd').onclick = async ()=>{
+    const btn=document.getElementById('vAdd');
+    const title=document.getElementById('vTitle').value.trim(), url=document.getElementById('vUrl').value.trim();
+    const fileEl=document.getElementById('vFile'), file=fileEl && fileEl.files[0];
+    if(!title) return setTutorMsg('ভিডিওর একটি শিরোনাম দাও।', true);
+    if(!file && !url) return setTutorMsg('একটি লিংক দাও অথবা ভিডিও ফাইল বেছে নাও।', true);
+    if(!file && !safeUrl(url)) return setTutorMsg('লিংকটি https:// দিয়ে শুরু হতে হবে।', true);
+    const item={title, at:Date.now()};
+    btn.disabled=true;
+    try{
+      if(file){
+        if(!/^video\/(mp4|webm)$/.test(file.type)) throw {msg:'শুধু MP4 বা WebM ভিডিও আপলোড করা যায়।'};
+        if(file.size > 20*1024*1024) throw {msg:'ফাইলটি ২০ MB-এর বেশি। ছোট করে নাও অথবা YouTube লিংক দাও।'};
+        setTutorMsg('ভিডিও আপলোড হচ্ছে…');
+        const r=await assetsApi.upload(file,{type:file.type}); item.asset=r.id;
+      } else item.url=url;
+      setTutorMsg('সেভ হচ্ছে…');
+      await saveLesson(id,{videos:[...videosOf(id), item]});
+      document.getElementById('vTitle').value=''; document.getElementById('vUrl').value=''; if(fileEl) fileEl.value='';
+      setTutorMsg('ভিডিও যোগ হয়েছে। শিক্ষার্থীরা এখন দেখতে পাবে।');
+    }catch(e){
+      const code=e && e.code;
+      setTutorMsg(e && e.msg ? e.msg : code==='too_large' ? 'ফাইলটি অনেক বড়।' : code==='quota_or_state' ? 'স্টোরেজ পূর্ণ। পুরোনো ভিডিও মুছে আবার চেষ্টা করো।' : 'যোগ করতে পারিনি। আবার চেষ্টা করো।', true);
+    }
+    btn.disabled=false;
+  };
+  document.getElementById('tSave').onclick = async ()=>{
+    const btn=document.getElementById('tSave'); btn.disabled=true; setTutorMsg('সেভ হচ্ছে…');
+    try{ await saveLesson(id,{note:document.getElementById('tNote').value.trim()}); setTutorMsg('নোট সেভ হয়েছে।'); }
+    catch(e){ setTutorMsg('নোট সেভ করতে পারিনি। আবার চেষ্টা করো।', true); }
+    btn.disabled=false;
+  };
+}
+
+function examDesc(d){
+  return EXAMS[d].parts.map(([s,p,chs])=>`${SUBJECTS[s].name} ${paperName(p)}: অধ্যায় ${bn(chs[0])}–${bn(chs[chs.length-1])}`).join(' · ');
+}
+function subjCard(s,st){
+  return `<button class="subj" data-subj="${s}">
+    <span class="big">${SUBJECTS[s].name}</span>
+    <span class="muted">১ম ও ২য় পত্র · ${bn(subjChapters(s).length)}টি অধ্যায় · ${bn(st.total)}টি প্রশ্ন</span>
+    <span class="meter"><i style="width:${st.pct}%"></i></span>
+    <span class="muted" style="font-size:13px">দক্ষতা ${bn(st.pct)}%</span>
+  </button>`;
+}
+function todayCard(td){
+  if(td===null) return `<section class="card today"><div class="eyebrow">আজকের ক্লাস</div><h2>রুটিনের শুরুর তারিখ দাও</h2><div class="muted">তারিখ দিলে প্রতিদিন এখানে সেই দিনের পদার্থবিজ্ঞান ও রসায়নের অধ্যায় দেখাবে।</div><div><button class="btn" id="startSet">তারিখ ঠিক করো</button></div></section>`;
+  if(td===0||td===31) return `<section class="card today"><div class="eyebrow">আজকের ক্লাস</div><h2>${td===0?'রুটিন এখনো শুরু হয়নি':'৩০ দিনের রুটিন শেষ'}</h2><div><button class="btn alt" id="startSet">রুটিন দেখো</button></div></section>`;
+  const head=`<div class="eyebrow">আজকের ক্লাস · দিন ${bn(td)}</div>`;
+  if(EXAMS[td]) return `<section class="card today">${head}<h2><span class="pill exam">${EXAMS[td].title.split(':')[0]}</span></h2><div class="muted">${examDesc(td)}</div><div><button class="btn hot" data-exam="${td}">পরীক্ষা শুরু করো</button></div></section>`;
+  if(REVISION[td]) return `<section class="card today">${head}<h2>রিভিশন</h2><div class="muted">${REVISION[td]}</div><div><button class="btn alt" id="startSet">রুটিন দেখো</button></div></section>`;
+  const r=ROUTINE[td];
+  return `<section class="card today">${head}
+    <div class="today-row">
+      <div class="task"><span class="muted" style="font-size:13px">পদার্থবিজ্ঞান</span><span><span class="code">${chCode(r.phy)}</span> ${chName(r.phy)}</span><button class="btn" data-ch="${r.phy}">ক্লাসে যাও</button></div>
+      <div class="task"><span class="muted" style="font-size:13px">রসায়ন · ${r.chem[1]==1?'১ম':'২য়'} ভাগ</span><span><span class="code">${chCode(r.chem[0])}</span> ${chName(r.chem[0])}</span><button class="btn" data-ch="${r.chem[0]}">ক্লাসে যাও</button></div>
+    </div></section>`;
+}
+
+/* ---------- Quiz engine ---------- */
+function startExam(d){
+  const ex=EXAMS[d]; const ids=[];
+  ex.parts.forEach(([s,p,chs])=>chs.forEach(c=>ids.push(`${s}-${p}-${c}`)));
+  startQuiz({title:ex.title, ids, exam:true, day:d});
+}
+function startQuiz(opts){
+  let pool = opts.only ? opts.only.map(id=>{const [ch,i]=id.split('#'); return allQ(ch)[+i];}).filter(Boolean)
+                       : opts.ids.flatMap(allQ);
+  pool = shuffle(pool); if(opts.limit) pool=pool.slice(0,opts.limit);
+  quiz = {...opts, qs:pool, i:0, picks:Array(pool.length).fill(null), secs: opts.exam? pool.length*60 : 0, done:false};
+  go('quiz');
+  if(quiz.exam){ timerId=setInterval(()=>{ quiz.secs--; const t=document.getElementById('timer'); if(t) t.textContent=fmt(quiz.secs); if(quiz.secs<=0) finish(); },1000); }
+}
+const fmt = s => bn(String(Math.floor(Math.max(s,0)/60)).padStart(2,'0'))+':'+bn(String(Math.max(s,0)%60).padStart(2,'0'));
+function renderQuiz(){
+  const z=quiz, q=z.qs[z.i], pick=z.picks[z.i], locked = !z.exam && pick!==null;
+  const dots = z.qs.map((qq,j)=>{ let c=''; const pk=z.picks[j];
+    if(pk!==null) c = z.exam ? 'ans' : (pk===qq.a?'ok':'no');
+    if(j===z.i) c+=' cur'; return `<i class="${c}"></i>`; }).join('');
+  app.innerHTML = `
+  <section class="qhead">
+    <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+      <div class="eyebrow">${z.exam?'পরীক্ষা':'অনুশীলন'} · ${esc(z.title)}</div>
+      <div class="muted">প্রশ্ন ${bn(z.i+1)}/${bn(z.qs.length)} · ${subjOf(q.ch)} ${chCode(q.ch)} ${chName(q.ch)}</div>
+    </div>
+    ${z.exam?`<div class="timer" id="timer" aria-label="বাকি সময়">${fmt(z.secs)}</div>`:''}
+  </section>
+  <div class="dots" aria-hidden="true">${dots}</div>
+  <section class="card" style="display:flex;flex-direction:column;gap:16px">
+    <div class="qtext">${esc(q.q)}</div>
+    <div class="opts">
+      ${q.o.map((o,k)=>{ let cls='opt';
+        if(locked){ if(k===q.a) cls+=' right'; else if(k===pick) cls+=' wrong'; }
+        else if(pick===k) cls+=' picked';
+        return `<button class="${cls}" data-k="${k}" ${locked?'disabled':''}><span class="k">${KEYS[k]}</span><span>${esc(o)}</span></button>`; }).join('')}
+    </div>
+    ${locked?`<div class="explain"><b>${pick===q.a?'সঠিক!':'সঠিক উত্তর: '+KEYS[q.a]+') '+esc(q.o[q.a])}</b><br>${esc(q.e)}</div>`:''}
+  </section>
+  <div class="actions">
+    <button class="btn alt" id="prevQ" ${z.i===0?'disabled':''}>আগের প্রশ্ন</button>
+    ${z.i<z.qs.length-1
+      ? `<button class="btn" id="nextQ" ${!z.exam && pick===null?'disabled':''}>পরের প্রশ্ন</button>`
+      : `<button class="btn hot" id="finQ" ${!z.exam && pick===null?'disabled':''}>${z.exam?'জমা দাও':'ফলাফল দেখো'}</button>`}
+  </div>`;
+  app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+    const k=+b.dataset.k; z.picks[z.i]=k;
+    if(!z.exam){ S.last[q.id] = (k===q.a); save(); }
+    renderQuiz();
+  });
+  const p=document.getElementById('prevQ'); p.onclick=()=>{z.i--; renderQuiz();};
+  const n=document.getElementById('nextQ'); if(n) n.onclick=()=>{z.i++; renderQuiz();};
+  const f=document.getElementById('finQ'); if(f) f.onclick=finish;
+}
+function finish(){
+  if(timerId){clearInterval(timerId); timerId=null;}
+  const z=quiz; if(z.done) return; z.done=true;
+  if(z.exam) z.qs.forEach((q,j)=>{ if(z.picks[j]!==null) S.last[q.id]=(z.picks[j]===q.a); else S.last[q.id]=false; });
+  if(z.day) S.done[z.day]=1;
+  const right=z.qs.filter((q,j)=>z.picks[j]===q.a).length;
+  S.history.unshift({t:Date.now(), title:z.title, right, total:z.qs.length}); S.history=S.history.slice(0,30);
+  save();
+  go('result', undefined, false);
+}
+function renderResult(){
+  const z=quiz, right=z.qs.filter((q,j)=>z.picks[j]===q.a).length, pct=Math.round(right/z.qs.length*100);
+  const msg = pct>=80?'চমৎকার! এই অংশ তোমার দখলে।':pct>=50?'ভালো হয়েছে, ভুলগুলো আরেকবার দেখে নাও।':'আরও অনুশীলন দরকার। ব্যাখ্যাগুলো মন দিয়ে পড়ো।';
+  app.innerHTML = `
+  <section class="card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
+    <div class="eyebrow">${z.exam?'পরীক্ষার ফলাফল':'অনুশীলনের ফলাফল'} · ${esc(z.title)}</div>
+    <div class="big-score">${bn(right)}/${bn(z.qs.length)}</div>
+    <div class="meter" style="width:100%"><i style="width:${pct}%"></i></div>
+    <div>${msg}</div>
+    <div class="actions" style="justify-content:flex-start">
+      <button class="btn hot" id="again">আবার চেষ্টা করো</button>
+      <button class="btn alt" id="homeB">হোমে যাও</button>
+    </div>
+  </section>
+  <section class="card" style="display:flex;flex-direction:column;gap:12px">
+    <h2>উত্তর ও ব্যাখ্যা</h2>
+    ${z.qs.map((q,j)=>{ const pk=z.picks[j], ok=pk===q.a; return `
+    <div class="rev-item">
+      <div><b>${bn(j+1)}.</b> ${esc(q.q)}</div>
+      <div class="${ok?'ok':'no'}">${ok?'✓ সঠিক':'✗ '+(pk===null?'উত্তর দাওনি':'তোমার উত্তর: '+KEYS[pk]+') '+esc(q.o[pk]))}</div>
+      ${ok?'':`<div>সঠিক উত্তর: <b>${KEYS[q.a]}) ${esc(q.o[q.a])}</b></div>`}
+      <div class="muted">${esc(q.e)}</div>
+    </div>`;}).join('')}
+  </section>`;
+  document.getElementById('again').onclick=()=>startQuiz({title:z.title, ids:z.ids, only:z.only, exam:z.exam, limit:z.limit, day:z.day});
+  document.getElementById('homeB').onclick=()=>go('home');
+}
+
+/* With login configured, account.js decides the first screen (login, profile setup or home) */
+if(window.KM_ACCOUNT && KM_ACCOUNT.enabled) KM_ACCOUNT.start(); else go('home');
+
+/* Intro splash: plays the logo animation, then fades out (tap to skip) */
+(()=>{
+  const sp=document.getElementById('splash');
+  const hide=()=>{ if(sp.classList.contains('out')) return; sp.classList.add('out'); sp.setAttribute('tabindex','-1'); sp.setAttribute('aria-hidden','true'); };
+  sp.onclick=hide;
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(hide, reduce ? 700 : 2600);
+})();
+
+/* Offline support */
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>

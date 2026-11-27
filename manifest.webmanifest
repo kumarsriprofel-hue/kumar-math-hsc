@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Kumar Math HSC",
+  "short_name": "Kumar Math",
+  "description": "এইচএসসি পদার্থবিজ্ঞান ও রসায়ন: লেকচার শিট, ভিডিও ক্লাস, MCQ অনুশীলন ও ৩০ দিনের রুটিন।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F6F7FB",
+  "theme_color": "#23255E",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
