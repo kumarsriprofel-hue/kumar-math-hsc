@@ -20,7 +20,7 @@
     try{ teacherOK = TEACHER_HASHES.includes(await sha256Hex(em)); }catch(e){ teacherOK = false; }
   }
   const BASE_KEY = 'kumarmath-hsc-v1';
-  let auth = null, db = null, user = null, profile = null, syncTimer = null, started = false, teacherRows = [];
+  let auth = null, db = null, user = null, profile = null, syncTimer = null, started = false, teacherRows = [], alertAfterSignOut = '';
 
   window.KM_ACCOUNT = { enabled, start, queueSync, flushSync };
   if(!enabled) return;
@@ -154,8 +154,51 @@
   }
 
   /* ---------- sign in / out ---------- */
+  const loginMsg = (t, err) => { const m = document.getElementById('loginMsg'); if(m){ m.textContent = t; m.classList.toggle('err', !!err); } };
+
+  /* Google's own "Sign in with Google" button: signs in on this page, so it works even when the
+     browser blocks Firebase's redirect hand-off between kumar-math-hsc.firebaseapp.com and github.io. */
+  const GIS_ID = window.KM_GOOGLE_CLIENT_ID;
+  let gisP = null, gisInit = false;
+  function loadGIS(){
+    if(gisP) return gisP;
+    gisP = new Promise((ok, bad) => {
+      if(window.google && google.accounts && google.accounts.id) return ok();
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+      s.onload = () => ok(); s.onerror = bad;
+      document.head.appendChild(s);
+    });
+    gisP.catch(() => { gisP = null; });
+    return gisP;
+  }
+  async function onGisCredential(resp){
+    loginMsg('লগইন হচ্ছে…');
+    try{ await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(resp && resp.credential)); }
+    catch(e){
+      const c = e && e.code;
+      loginMsg(c === 'auth/network-request-failed' ? 'ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করো।' : 'লগইন করা যায়নি। আবার চেষ্টা করো।', true);
+    }
+  }
+  async function renderGis(){
+    const box = document.getElementById('gisBtn');
+    if(!box || !GIS_ID) return false;
+    try{ await timeout(loadGIS(), 8000); }catch(e){ return false; }
+    if(!(window.google && google.accounts && google.accounts.id)) return false;
+    if(!gisInit){
+      google.accounts.id.initialize({client_id: GIS_ID, callback: onGisCredential, auto_select: false,
+        cancel_on_tap_outside: true, itp_support: true, use_fedcm_for_button: true});
+      gisInit = true;
+    }
+    if(!box.isConnected) return true;
+    box.innerHTML = '';
+    google.accounts.id.renderButton(box, {type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
+      shape: 'pill', logo_alignment: 'left', locale: 'bn', width: Math.min(320, Math.max(200, box.clientWidth || 300))});
+    return true;
+  }
+
   async function signIn(){
-    const msg = t => { const m = document.getElementById('loginMsg'); if(m){ m.textContent = t; m.classList.toggle('err', !!t); } };
+    const msg = (t) => loginMsg(t, !!t);
     const provider = new firebase.auth.GoogleAuthProvider();
     provider.setCustomParameters({prompt: 'select_account'});
     msg('');
@@ -172,6 +215,7 @@
   async function signOut(){
     flushSync();
     try{ await timeout(db.waitForPendingWrites(), 4000); }catch(e){}
+    try{ if(window.google && google.accounts && google.accounts.id) google.accounts.id.disableAutoSelect(); }catch(e){}
     await auth.signOut();
   }
 
@@ -220,11 +264,14 @@
         <div class="eyebrow">এইচএসসি বিজ্ঞান বিভাগ</div>
         <h1>Kumar Math-এ স্বাগতম</h1>
         <p class="muted" style="margin:0;max-width:36ch">লগইন করলে তোমার অনুশীলন, পরীক্ষার ফলাফল আর রুটিন যেকোনো ফোন বা কম্পিউটারে সেভ থাকবে।</p>
-        <button class="btn gbtn" id="gLogin">${GOOGLE_G}<span>Google দিয়ে লগইন করো</span></button>
+        <div id="gisBtn" style="min-height:44px;width:100%;max-width:320px;display:flex;justify-content:center"></div>
+        <button class="btn gbtn" id="gLogin" hidden>${GOOGLE_G}<span>Google দিয়ে লগইন করো</span></button>
         <div class="msg" id="loginMsg" role="status"></div>
         <a class="msg" href="privacy.html" target="_blank" rel="noopener">প্রাইভেসি পলিসি</a>
       </section>`;
       document.getElementById('gLogin').onclick = signIn;
+      renderGis().then(ok => { if(!ok){ const b = document.getElementById('gLogin'); if(b) b.hidden = false; } });
+      if(alertAfterSignOut){ loginMsg(alertAfterSignOut); alertAfterSignOut = ''; }
       if(window.KM_LOGIN_ERROR === 'auth/unauthorized-domain'){ const m = document.getElementById('loginMsg'); m.textContent = 'এই ওয়েব ঠিকানা Firebase-এর Authorized domains তালিকায় নেই।'; m.classList.add('err'); }
     };
 
@@ -282,7 +329,13 @@
           await ref().delete();
           try{ await user.delete(); }
           catch(err){
-            if(err && err.code === 'auth/requires-recent-login'){ await user.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()); await user.delete(); }
+            if(err && err.code === 'auth/requires-recent-login'){
+              // Data is already deleted; Google asks for a fresh login before removing the login itself.
+              try{ localStorage.removeItem(STORE); localStorage.removeItem(PKEY()); }catch(x){}
+              alertAfterSignOut = 'তোমার সব তথ্য মুছে গেছে। লগইনটিও মুছতে আবার লগইন করে প্রোফাইল থেকে আবার "অ্যাকাউন্ট মুছে ফেলো" চাপো।';
+              await auth.signOut();
+              return;
+            }
             else throw err;
           }
           try{ localStorage.removeItem(STORE); localStorage.removeItem(PKEY()); }catch(x){}
