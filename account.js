@@ -187,7 +187,7 @@
     if(!(window.google && google.accounts && google.accounts.id)) return false;
     if(!gisInit){
       google.accounts.id.initialize({client_id: GIS_ID, callback: onGisCredential, auto_select: false,
-        cancel_on_tap_outside: true, itp_support: true, use_fedcm_for_button: true});
+        cancel_on_tap_outside: true, itp_support: true, ux_mode: 'popup'});
       gisInit = true;
     }
     if(!box.isConnected) return true;
