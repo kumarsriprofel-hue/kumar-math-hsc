@@ -1,10 +1,10 @@
 /* Kumar Math HSC offline worker.
    Bump VERSION whenever you upload changed files, so students get the update. */
-const VERSION = 'km-v3';
+const VERSION = 'km-v4';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'privacy.html', 'content.json', 'account.js', 'firebase-config.js'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -19,7 +19,8 @@ self.addEventListener('fetch', e => {
 
   // Video list and app page: try the network first so updates show, fall back to the saved copy offline.
   if (url.origin === location.origin && (url.pathname.endsWith('/') || url.pathname.endsWith('.html') || url.pathname.endsWith('.json') || url.pathname.endsWith('.js'))) {
-    e.respondWith(fetch(req).then(res => {
+    // cache:'no-cache' asks GitHub whether the file changed, so updates show at once instead of after 10 minutes.
+    e.respondWith(fetch(req, {cache: 'no-cache'}).then(res => {
       const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); return res;
     }).catch(() => caches.match(req).then(r => r || caches.match('index.html'))));
     return;
