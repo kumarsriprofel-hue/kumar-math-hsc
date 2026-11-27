@@ -4,7 +4,21 @@
 (function(){
   const cfg = window.KM_FIREBASE_CONFIG;
   const enabled = !!(cfg && cfg.apiKey && cfg.projectId && window.firebase && firebase.initializeApp);
-  const TEACHERS = (window.KM_TEACHER_EMAILS || []).map(e => String(e).trim().toLowerCase()).filter(Boolean);
+  const TEACHERS = (window.KM_TEACHER_EMAILS || []).map(e => String(e).trim().toLowerCase()).filter(Boolean)
+    .filter(e => e.includes('@') && !/^your\./.test(e));
+  const TEACHER_HASHES = (window.KM_TEACHER_HASHES || []).map(h => String(h).trim().toLowerCase()).filter(Boolean);
+  let teacherOK = false;
+  async function sha256Hex(s){
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  async function checkTeacher(){
+    teacherOK = false;
+    if(!user || !user.email || user.emailVerified === false) return;
+    const em = user.email.trim().toLowerCase();
+    if(TEACHERS.includes(em)){ teacherOK = true; return; }
+    try{ teacherOK = TEACHER_HASHES.includes(await sha256Hex(em)); }catch(e){ teacherOK = false; }
+  }
   const BASE_KEY = 'kumarmath-hsc-v1';
   let auth = null, db = null, user = null, profile = null, syncTimer = null, started = false, teacherRows = [];
 
@@ -16,7 +30,7 @@
   db = firebase.firestore();
   db.enablePersistence({synchronizeTabs: true}).catch(() => {});   // works offline after the first login
   const TS = () => firebase.firestore.FieldValue.serverTimestamp();
-  const isTeacher = () => !!(user && user.email && user.emailVerified !== false && TEACHERS.includes(user.email.toLowerCase()));
+  const isTeacher = () => !!(user && teacherOK);
   const ref = () => db.collection('students').doc(user.uid);
   const PKEY = () => 'km-profile:' + user.uid;
   const fresh = () => ({last:{}, done:{}, start:'', history:[]});
@@ -63,6 +77,7 @@
       user = u;
       if(!u){ profile = null; setAcctBtn(); S = fresh(); STORE = BASE_KEY + ':signed-out'; stack = []; cur = null; go('login'); return; }
       switchStore(u.uid);
+      await checkTeacher();
       profile = readCachedProfile();
       try{
         const snap = await timeout(ref().get(), 6000);
@@ -296,7 +311,7 @@
       try{
         const snap = await db.collection('students').orderBy('lastSeen', 'desc').limit(1000).get();
         teacherRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()))
-          .filter(r => !TEACHERS.includes(String(r.email || '').toLowerCase()));
+          .filter(r => r.id !== user.uid && !TEACHERS.includes(String(r.email || '').toLowerCase()));
       }catch(e){
         document.getElementById('tSum').textContent = 'তালিকা আনা যায়নি। ইন্টারনেট সংযোগ ও Firebase নিয়ম (rules) দেখো।';
         document.getElementById('tSum').classList.add('err'); return;
