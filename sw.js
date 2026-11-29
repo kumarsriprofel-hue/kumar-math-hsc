@@ -1,7 +1,7 @@
 /* Kumar Math HSC offline worker.
    Bump VERSION whenever you upload changed files, so students get the update. */
-const VERSION = 'km-v8';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'privacy.html', 'content.json', 'account.js', 'exams.js', 'firebase-config.js'];
+const VERSION = 'km-v9';
+const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'privacy.html', 'content.json', 'account.js', 'exams.js', 'firebase-config.js', 'kumar-ai.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
