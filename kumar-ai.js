@@ -143,7 +143,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
      requests come from this app. Free tier (Spark plan): if the daily limit runs out we fall back to the notes. */
   const AI_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
   const AI_SITE_KEY = '6LfeTDguAAAAAIv4Y_U-7r7zxUa1hF4Pu7TC1bEr';            // public reCAPTCHA site key (not a secret)
-  const AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const AI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite'];   // fast free-tier models; the bigger ones queue for a long time
   const AI_SYSTEM = `তুমি Kumar AI, বাংলাদেশের কোচিং "Kumar Math"-এর পড়াশোনার সহকারী। তোমার শিক্ষার্থীরা এইচএসসি বিজ্ঞান বিভাগের (NCTB সিলেবাস), মূলত পদার্থবিজ্ঞান ও রসায়ন পড়ে।
 নিয়ম:
 - সহজ, বন্ধুসুলভ বাংলায় "তুমি" সম্বোধনে উত্তর দাও; শিক্ষার্থী ইংরেজিতে লিখলে ইংরেজিতে দাও।
@@ -182,14 +182,15 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     for(let attempt = 0; attempt < AI_MODELS.length; attempt++){
       try{
         if(!aiChat || aiTurns >= 8) await newChat();
-        const res = await aiChat.sendMessageStream(context ? `${context}\n\nশিক্ষার্থীর প্রশ্ন: ${text}` : text);
+        const res = await Promise.race([aiChat.sendMessageStream(context ? `${context}\n\nশিক্ষার্থীর প্রশ্ন: ${text}` : text),
+          new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 30000))]);
         for await (const ch of res.stream){ full += ch.text(); body.textContent = cleanAI(full); log.scrollTop = log.scrollHeight; }
         aiTurns++;
         break;
       }catch(e){
         const msg = String(e && (e.message || e));
         window.KUMAR_AI_LAST_ERROR = msg;
-        if(/429|quota|exhaust|404|not found/i.test(msg) && aiModelI < AI_MODELS.length - 1 && !full){ aiModelI++; aiChat = null; continue; }
+        if(/429|quota|exhaust|404|not found|timeout/i.test(msg) && aiModelI < AI_MODELS.length - 1 && !full){ aiModelI++; aiChat = null; continue; }
         aiChat = null;
         body.textContent = /429|quota|exhaust/i.test(msg) ? 'আজকের জন্য বড় AI-এর ফ্রি সীমা শেষ হয়ে গেছে। কাল আবার চেষ্টা করো, ততক্ষণ আমার নোট থেকে জিজ্ঞেস করো।'
           : /app.?check|recaptcha|403|permission/i.test(msg) ? 'বড় AI-এর সাথে যোগাযোগে নিরাপত্তা যাচাই ব্যর্থ হলো। অ্যাপটা একবার বন্ধ করে আবার খোলো।'
@@ -542,7 +543,8 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
 
     // A specific question: answer from the notes and question bank
     const hits = qt.length ? searchLines(qt, null, idQ || id0) : [];
-    if(hits.length && hits[0].s >= 0.6){
+    const need = aiReady() && navigator.onLine && qt.length >= 4 ? 0.85 : 0.6;   // long questions: only a close note match, else ask Gemini
+    if(hits.length && hits[0].s >= need){
       const top = hits[0].l, more = hits.slice(1).find(h => h.l.id === top.id && h.s >= 0.5 && h.l.kind !== 'q' && h.l.text !== top.text);
       const body = top.kind === 'q' ? top.text.replace(/ উত্তর: /, '\nউত্তর: ') : top.text;
       say(`${body}${more ? '\n' + more.l.text : ''}\n(${chLabel(top.id)} থেকে)`,
