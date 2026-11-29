@@ -139,6 +139,14 @@
     const progress = JSON.parse(JSON.stringify(S));
     ref().set({progress, stats: computeStats(), updatedAt: TS(), lastSeen: TS()},
       {mergeFields: ['progress', 'stats', 'updatedAt', 'lastSeen']}).catch(() => {});
+    publishProgress();
+  }
+  // Summary every classmate can see on the "সবার অগ্রগতি" page (no phone or email).
+  function publishProgress(){
+    if(!user || !profile || !profile.name || isTeacher()) return;   // teachers aren't listed as students
+    const s = computeStats();
+    db.collection('progress').doc(user.uid).set({name: String(profile.name).slice(0, 80), batch: String(profile.batch || '').slice(0, 40),
+      tried: s.tried, right: s.right, total: s.total, days: s.days, updatedAt: TS()}).catch(() => {});
   }
   async function refreshFromCloud(){
     if(!cur || cur.view === 'quiz') return;
@@ -245,7 +253,7 @@
     try{
       await timeout(ref().set(data, {merge: !!profile}), 5000);   // offline: saved on the phone, sent when online
       profile = Object.assign({}, profile || {}, {name, batch, phone, email: data.email});
-      cacheProfile(); setAcctBtn(); btn.disabled = false; say('সেভ হয়েছে।');
+      cacheProfile(); setAcctBtn(); publishProgress(); btn.disabled = false; say('সেভ হয়েছে।');
       return true;
     }catch(e){
       btn.disabled = false; say('সেভ করা যায়নি। আবার চেষ্টা করো।', true); return false;
@@ -297,7 +305,12 @@
         <div class="msg" id="pMsg" role="status"></div>
       </section>`;
       const say = (t, err) => { const m = document.getElementById('pMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
-      document.getElementById('pSave').onclick = async e => { if(await saveProfile(e.currentTarget, say)){ stack = []; cur = null; go('home'); } };
+      document.getElementById('pSave').onclick = async e => {
+        if(await saveProfile(e.currentTarget, say)){
+          stack = []; cur = null; go('home');
+          if(location.hash === '#results' && window.KM_EXAMS) go('results');
+        }
+      };
       document.getElementById('pOut').onclick = signOut;
     };
 
@@ -336,6 +349,7 @@
         try{
           clearTimeout(syncTimer); syncTimer = null;
           await ref().delete();
+          try{ await db.collection('progress').doc(user.uid).delete(); }catch(x){}
           try{ await user.delete(); }
           catch(err){
             if(err && err.code === 'auth/requires-recent-login'){

@@ -1,10 +1,14 @@
-/* Kumar Math HSC: offline exam results, student results portal and leaderboards.
-   Teacher adds marks for offline model tests (correct / wrong per subject, negative marking);
-   each student sees their own results, rank, grade and tips, plus merit lists and an overall leaderboard.
-   Data: Firestore collection `exams` (read: any signed-in user; write: teacher only — see firestore.rules).
-   Uses globals from index.html (app, go, cur, esc, bn, SUBJECTS, chName, chCode, paperName). */
+/* Kumar Math HSC: student list with join codes, offline exam results, student portal,
+   merit lists, overall leaderboard and everyone's progress.
+
+   Firestore collections (see login-setup/firestore.rules):
+     roster/{rid}      {name, batch, uid|null, claimPin?}  read: signed-in · write: teacher · a student may set uid once with the right code
+     rosterPins/{rid}  {pin}                               teacher only (the 6-digit join code)
+     exams/{id}        {title, date, neg, subjects[], results{rowId: {name, rid?, uid?, m{phy:{c,w}}}}}  read: signed-in · write: teacher
+     progress/{uid}    {name, batch, tried, right, total, days, updatedAt}  read: signed-in · write: that student (written by account.js)
+   Uses globals from index.html (app, go, cur, stack, esc, bn, SUBJECTS, chName, chCode). */
 (function(){
-  let api = null, examsCache = null, regStudents = null;
+  let api = null, regStudents = null;
 
   /* ---------- grading (HSC scale, as on the Knowledge Matrix result sheet) ---------- */
   const GRADES = [[80, 'A+', 5], [70, 'A', 4], [60, 'A-', 3.5], [50, 'B', 3], [40, 'C', 2], [33, 'D', 1], [0, 'F', 0]];
@@ -14,6 +18,8 @@
   const fmt1 = n => bn((Math.round(n * 100) / 100).toFixed(2).replace(/\.?0+$/, ''));
   const SUBJ_NAME = k => (typeof SUBJECTS !== 'undefined' && SUBJECTS[k]) ? SUBJECTS[k].name : k;
   const gradeTag = g => `<span class="pill ${g[1] === 'F' ? 'weak' : (g[2] >= 4 ? 'good' : '')}">${esc(g[1])}</span>`;
+  const medal = r => r <= 3 ? ['', ' 🥇', ' 🥈', ' 🥉'][r] : '';
+  const me = () => api.user() && api.user().uid;
 
   function scoreRow(exam, row){
     let total = 0, max = 0, took = false; const per = {};
@@ -23,15 +29,15 @@
       if(!r){ per[s.key] = null; return; }
       took = true;
       const c = r.c || 0, w = r.w || 0, skip = Math.max(0, s.total - c - w);
-      const sc = c - (exam.neg || 0) * w;
-      per[s.key] = {c, w, skip, score: sc, pct: s.total ? sc / s.total * 100 : 0, grade: gradeOf(s.total ? sc / s.total * 100 : 0)};
+      const sc = c - (exam.neg || 0) * w, p = s.total ? sc / s.total * 100 : 0;
+      per[s.key] = {c, w, skip, score: sc, pct: p, grade: gradeOf(p)};
       total += sc;
     });
     const pct = max ? total / max * 100 : 0;
     return {per, total, max, pct, grade: gradeOf(pct), took};
   }
   function ranked(exam){
-    const rows = Object.entries(exam.results || {}).map(([rid, r]) => Object.assign({rid}, r, scoreRow(exam, r)))
+    const rows = Object.entries(exam.results || {}).map(([rowId, r]) => Object.assign({rowId}, r, scoreRow(exam, r)))
       .filter(r => r.took).sort((a, b) => b.total - a.total);
     rows.forEach((r, i) => { r.rank = (i > 0 && Math.abs(rows[i - 1].total - r.total) < 1e-9) ? rows[i - 1].rank : i + 1; });
     return rows;
@@ -45,8 +51,7 @@
     const took = (exam.subjects || []).filter(s => r.per[s.key]);
     if(took.length >= 2){
       const sorted = took.slice().sort((a, b) => r.per[a.key].pct - r.per[b.key].pct);
-      const lo = sorted[0], hi = sorted[sorted.length - 1];
-      const gap = r.per[hi.key].score - r.per[lo.key].score;
+      const lo = sorted[0], hi = sorted[sorted.length - 1], gap = r.per[hi.key].score - r.per[lo.key].score;
       if(gap >= 4) tips.push(`${SUBJ_NAME(lo.key)}-তে ${SUBJ_NAME(hi.key)}-এর চেয়ে ${fmt1(gap)} নম্বর কম। আগামী সপ্তাহে ${SUBJ_NAME(lo.key)}-তে প্রতিদিন অতিরিক্ত ৩০ মিনিট দাও।`);
     }
     took.forEach(s => { if(r.per[s.key].pct < 33) tips.push(`${SUBJ_NAME(s.key)}-তে পাস নম্বরের (৩৩%) নিচে। অধ্যায়ের লেকচার শিট আবার পড়ে অনুশীলন করো।`); });
@@ -55,65 +60,110 @@
   }
 
   /* ---------- data ---------- */
-  async function loadExams(force){
-    if(examsCache && !force) return examsCache;
-    const snap = await api.timeout(api.db.collection('exams').orderBy('date', 'desc').limit(200).get(), 10000);
+  async function getAll(col, order){
+    let q = api.db.collection(col); if(order) q = q.orderBy(order[0], order[1]); q = q.limit(1000);
+    const snap = await api.timeout(q.get(), 10000);
     if(!snap) throw new Error('timeout');
-    examsCache = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
-    return examsCache;
+    return snap.docs.map(d => Object.assign({id: d.id}, d.data()));
   }
+  const loadExams = () => getAll('exams', ['date', 'desc']);
+  const loadRoster = async () => (await getAll('roster')).sort((a, b) => String(a.name).localeCompare(String(b.name), 'bn'));
+  const loadProgress = () => getAll('progress');
+  async function loadPins(){ const list = await getAll('rosterPins'); return Object.fromEntries(list.map(p => [p.id, p.pin])); }
   async function loadRegistered(){
     if(regStudents) return regStudents;
-    const snap = await api.db.collection('students').orderBy('lastSeen', 'desc').limit(1000).get();
-    const me = api.user() && api.user().uid;
-    regStudents = snap.docs.map(d => ({uid: d.id, name: d.data().name || '', batch: d.data().batch || ''})).filter(s => s.uid !== me && s.name);
+    const list = await getAll('students', ['lastSeen', 'desc']);
+    regStudents = list.filter(s => s.id !== me() && s.name).map(s => ({uid: s.id, name: s.name, batch: s.batch || ''}));
     return regStudents;
   }
-  const participantKey = r => r.uid ? 'u:' + r.uid : 'n:' + String(r.name || '').trim().toLowerCase();
+  const newPin = () => String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000));
+
+  // One identity per student across exams: roster entry if there is one, else the app account, else the typed name.
+  function identity(row, rosterByUid){
+    if(row.rid) return 'r:' + row.rid;
+    if(row.uid) return rosterByUid[row.uid] ? 'r:' + rosterByUid[row.uid] : 'u:' + row.uid;
+    return 'n:' + String(row.name || '').trim().toLowerCase();
+  }
+  function isMine(row, myRids){ return (row.uid && row.uid === me()) || (row.rid && myRids.has(row.rid)); }
 
   /* ---------- styles ---------- */
   const css = document.createElement('style');
   css.textContent = `
   .xcard{display:flex;flex-direction:column;gap:10px}
   .xhead{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
-  .xhead h3{margin:0}
+  .xhead h3,.xhead h2{margin:0}
   .xsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
   .xsub > div{background:var(--soft);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
   .xsub b{font-family:var(--font-display);font-size:20px;color:var(--navy);font-variant-numeric:tabular-nums}
   .xbig{font-family:var(--font-display);font-size:30px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
-  .lb{width:100%;border-collapse:collapse;font-size:14px;min-width:480px}
+  .lb{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
   .lb th{background:var(--navy);color:var(--surface);text-align:left;padding:7px 10px;font-weight:600}
   .lb td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:middle;font-variant-numeric:tabular-nums}
   .lb tr.me td{background:var(--soft);font-weight:700}
   .lb td.rk{font-family:var(--font-display);font-weight:700;color:var(--accent);width:44px}
+  .lb .bar{display:block;height:6px;border-radius:99px;background:var(--soft);margin-top:3px;min-width:60px}
+  .lb .bar i{display:block;height:100%;border-radius:99px;background:var(--accent-fill)}
   .tips{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
   .xform{display:flex;flex-direction:column;gap:12px}
   .xrow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
   .xrow .field{flex:1 1 160px}
   .xrow select,.xform select{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--surface);color:var(--ink);max-width:100%}
+  .xform textarea{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--surface);color:var(--ink);min-height:110px}
   .marks{width:100%;border-collapse:collapse;font-size:14px}
   .marks th{text-align:left;padding:6px;color:var(--muted);font-weight:600;font-size:13px}
   .marks td{padding:4px 6px;border-top:1px solid var(--line);vertical-align:middle}
   .marks input{font:inherit;width:64px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-height:40px;background:var(--surface);color:var(--ink)}
-  .marks input.nm{width:150px}
   .marks .calc{font-size:13px;color:var(--muted);white-space:nowrap}
   .marks .bad{color:var(--bad);font-weight:700}
+  .pin{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:.12em;color:var(--navy)}
   .linkpill{font-size:12px;color:var(--good)}
-  .unlinked{font-size:12px;color:var(--accent)}`;
+  .waitpill{font-size:12px;color:var(--accent)}`;
   document.head.appendChild(css);
 
   /* ---------- home card ---------- */
   function homeCard(after){
     const box = document.createElement('section');
     box.className = 'card hello';
-    box.innerHTML = `<b>পরীক্ষার ফলাফল ও মেধাতালিকা</b>
+    box.innerHTML = `<b>ফলাফল, মেধাতালিকা ও সবার অগ্রগতি</b>
       <div class="actions" style="justify-content:flex-start">
-        <button class="btn hot" id="toRes">আমার ফলাফল</button>
-        ${api.isTeacher() ? '<button class="btn alt" id="toExamAdmin">পরীক্ষার নম্বর দাও</button>' : ''}
+        <button class="btn hot" id="toRes">স্টুডেন্ট পোর্টাল</button>
+        ${api.isTeacher() ? '<button class="btn alt" id="toExamAdmin">পরীক্ষার নম্বর দাও</button><button class="btn alt" id="toRoster">শিক্ষার্থী তালিকা ও কোড</button>' : ''}
       </div>`;
     after.after(box);
     document.getElementById('toRes').onclick = () => go('results');
     const t = document.getElementById('toExamAdmin'); if(t) t.onclick = () => go('examAdmin');
+    const r = document.getElementById('toRoster'); if(r) r.onclick = () => go('roster');
+  }
+
+  /* ---------- student: join your name with the teacher's code ---------- */
+  function claimFormHTML(roster){
+    const open = roster.filter(r => !r.uid);
+    if(!open.length) return '';
+    return `<section class="card xform" id="claimBox">
+      <h3>শিক্ষকের তালিকায় তোমার নাম আছে?</h3>
+      <div class="muted">নাম বেছে নিয়ে শিক্ষকের দেওয়া ৬ অঙ্কের কোড দাও। তাহলে তোমার আগের সব পরীক্ষার ফলাফল তোমার অ্যাকাউন্টে চলে আসবে।</div>
+      <div class="xrow">
+        <div class="field"><label for="clName">তোমার নাম</label><select id="clName"><option value="">বেছে নাও…</option>${open.map(r => `<option value="${esc(r.id)}">${esc(r.name)}${r.batch ? ' · ' + esc(r.batch) : ''}</option>`).join('')}</select></div>
+        <div class="field" style="flex:0 1 160px"><label for="clPin">কোড</label><input id="clPin" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+        <button class="btn hot" id="clGo">যুক্ত করো</button>
+      </div>
+      <div class="msg" id="clMsg" role="status"></div>
+    </section>`;
+  }
+  function wireClaim(after){
+    const b = document.getElementById('clGo'); if(!b) return;
+    b.onclick = async () => {
+      const say = (t, err) => { const m = document.getElementById('clMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
+      const rid = document.getElementById('clName').value;
+      const pin = String(document.getElementById('clPin').value).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d)).trim();
+      if(!rid) return say('তোমার নাম বেছে নাও।', true);
+      if(!/^\d{6}$/.test(pin)) return say('৬ অঙ্কের কোডটি দাও।', true);
+      b.disabled = true; say('যুক্ত হচ্ছে…');
+      try{
+        await api.timeout(api.db.collection('roster').doc(rid).update({uid: me(), claimPin: pin}), 8000);
+        say('যুক্ত হয়েছে!'); setTimeout(after, 500);
+      }catch(e){ b.disabled = false; say('কোড মেলেনি, অথবা নামটি আগেই অন্য কেউ যুক্ত করেছে। শিক্ষককে জিজ্ঞেস করো।', true); }
+    };
   }
 
   /* ---------- student portal ---------- */
@@ -137,26 +187,32 @@
       ${chLinks ? `<div class="actions" style="justify-content:flex-start">${chLinks}</div>` : ''}
     </section>`;
   }
-  function meritTable(exam, rows, meUid){
+  function meritTable(exam, rows, myRids){
     const subs = exam.subjects || [];
     return `<div class="tablewrap"><table class="lb">
       <thead><tr><th>মেধা</th><th>নাম</th>${subs.map(s => `<th>${esc(SUBJ_NAME(s.key))}</th>`).join('')}<th>মোট</th><th>গ্রেড</th></tr></thead>
-      <tbody>${rows.map(r => `<tr class="${meUid && r.uid === meUid ? 'me' : ''}"><td class="rk">${bn(r.rank)}${r.rank <= 3 ? ['', ' 🥇', ' 🥈', ' 🥉'][r.rank] : ''}</td>
+      <tbody>${rows.map(r => `<tr class="${isMine(r, myRids) ? 'me' : ''}"><td class="rk">${bn(r.rank)}${medal(r.rank)}</td>
         <td>${esc(r.name || '')}</td>${subs.map(s => `<td>${r.per[s.key] ? fmt(r.per[s.key].score) : '—'}</td>`).join('')}
         <td><b>${fmt(r.total)}</b>/${bn(r.max)}</td><td>${gradeTag(r.grade)}</td></tr>`).join('')}</tbody>
     </table></div>`;
   }
-  function overallBoard(exams){
-    const agg = {};
+  // Everyone: roster students, app students and names typed into exams, with exam averages and app practice.
+  function everyone(exams, roster, progress){
+    const rosterByUid = {}; roster.forEach(r => { if(r.uid) rosterByUid[r.uid] = r.id; });
+    const P = {};
+    const person = k => P[k] || (P[k] = {key: k, name: '', batch: '', uids: new Set(), rids: new Set(), n: 0, pctSum: 0, best: 0, golds: 0, prac: null});
+    roster.forEach(r => { const p = person('r:' + r.id); p.name = r.name; p.batch = r.batch || ''; p.rids.add(r.id); if(r.uid) p.uids.add(r.uid); });
     exams.forEach(ex => ranked(ex).forEach(r => {
-      const k = participantKey(r);
-      const a = agg[k] || (agg[k] = {name: r.name, uid: r.uid || null, n: 0, pctSum: 0, best: 0, golds: 0});
-      a.n++; a.pctSum += r.pct; a.best = Math.max(a.best, r.pct); if(r.rank === 1) a.golds++;
-      if(r.name) a.name = r.name;
+      const p = person(identity(r, rosterByUid));
+      if(!p.name) p.name = r.name || ''; if(r.uid) p.uids.add(r.uid); if(r.rid) p.rids.add(r.rid);
+      p.n++; p.pctSum += r.pct; p.best = Math.max(p.best, r.pct); if(r.rank === 1) p.golds++;
     }));
-    const list = Object.values(agg).map(a => Object.assign(a, {avg: a.pctSum / a.n})).sort((x, y) => y.avg - x.avg || y.n - x.n);
-    list.forEach((a, i) => { a.rank = (i > 0 && Math.abs(list[i - 1].avg - a.avg) < 1e-9) ? list[i - 1].rank : i + 1; });
-    return list;
+    progress.forEach(g => {
+      const p = person(rosterByUid[g.id] ? 'r:' + rosterByUid[g.id] : 'u:' + g.id);
+      if(!p.name) p.name = g.name || ''; if(!p.batch) p.batch = g.batch || ''; p.uids.add(g.id);
+      p.prac = {tried: g.tried || 0, right: g.right || 0, total: g.total || 0, days: g.days || 0, at: g.updatedAt};
+    });
+    return Object.values(P).filter(p => p.name).map(p => Object.assign(p, {avg: p.n ? p.pctSum / p.n : null}));
   }
 
   function install(a){
@@ -167,51 +223,135 @@
       app.innerHTML = `
       <section style="display:flex;flex-direction:column;gap:6px">
         <div class="eyebrow">স্টুডেন্ট পোর্টাল</div>
-        <h1>পরীক্ষার ফলাফল ও মেধাতালিকা</h1>
+        <h1>ফলাফল, মেধাতালিকা ও অগ্রগতি</h1>
       </section>
-      <div class="tabs" role="group" aria-label="ফলাফলের অংশ">
+      <div class="tabs" role="group" aria-label="পোর্টালের অংশ">
         <button class="tab" data-t="mine" aria-pressed="${tab === 'mine'}">আমার ফলাফল</button>
-        <button class="tab" data-t="exam" aria-pressed="${tab === 'exam'}">পরীক্ষাভিত্তিক মেধাতালিকা</button>
-        <button class="tab" data-t="overall" aria-pressed="${tab === 'overall'}">সামগ্রিক লিডারবোর্ড</button>
+        <button class="tab" data-t="exam" aria-pressed="${tab === 'exam'}">মেধাতালিকা</button>
+        <button class="tab" data-t="overall" aria-pressed="${tab === 'overall'}">লিডারবোর্ড</button>
+        <button class="tab" data-t="all" aria-pressed="${tab === 'all'}">সবার অগ্রগতি</button>
       </div>
-      <div id="resBox"><section class="card empty"><div class="muted">ফলাফল আসছে…</div></section></div>`;
+      <div id="resBox"><section class="card empty"><div class="muted">লোড হচ্ছে…</div></section></div>`;
       app.querySelectorAll('[data-t]').forEach(b => b.onclick = () => { cur.arg = {tab: b.dataset.t}; VIEWS.results(cur.arg); });
-      let exams;
-      try{ exams = await loadExams(true); }
-      catch(e){ const b = document.getElementById('resBox'); if(b) b.innerHTML = '<section class="card"><div class="msg err">ফলাফল আনা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার খোলো।</div></section>'; return; }
+      let exams, roster, progress;
+      try{ [exams, roster, progress] = await Promise.all([loadExams(), loadRoster(), loadProgress()]); }
+      catch(e){ const b = document.getElementById('resBox'); if(b) b.innerHTML = '<section class="card"><div class="msg err">তথ্য আনা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার খোলো।</div></section>'; return; }
       const box = document.getElementById('resBox'); if(!box || !cur || cur.view !== 'results') return;
-      const me = api.user() && api.user().uid;
-      if(!exams.length){ box.innerHTML = '<section class="card empty"><div class="muted">এখনো কোনো পরীক্ষার ফলাফল প্রকাশ হয়নি।</div></section>'; return; }
+      const myRids = new Set(roster.filter(r => r.uid && r.uid === me()).map(r => r.id));
+      const again = () => VIEWS.results({tab});
 
       if(tab === 'mine'){
-        const mine = exams.map(ex => { const rows = ranked(ex); const r = rows.find(x => x.uid === me); return r ? {ex, r, n: rows.length} : null; }).filter(Boolean);
+        const mine = exams.map(ex => { const rows = ranked(ex); const r = rows.find(x => isMine(x, myRids)); return r ? {ex, r, n: rows.length} : null; }).filter(Boolean);
+        const claim = myRids.size ? '' : claimFormHTML(roster);
         if(!mine.length){
-          box.innerHTML = `<section class="card empty"><div class="muted">তোমার নামে এখনো কোনো ফলাফল যুক্ত হয়নি। শিক্ষককে বলো অ্যাপে তোমার অ্যাকাউন্টের সাথে ফলাফল যুক্ত করতে।</div></section>`;
-          return;
+          box.innerHTML = claim + `<section class="card empty"><div class="muted">তোমার নামে এখনো কোনো পরীক্ষার ফলাফল নেই।${claim ? '' : ' শিক্ষককে বলো তোমাকে শিক্ষার্থী তালিকায় যোগ করতে।'}</div></section>`;
+          wireClaim(again); return;
         }
         const avg = mine.reduce((s, m) => s + m.r.pct, 0) / mine.length;
         const best = mine.reduce((b, m) => Math.min(b, m.r.rank), 99);
         const trend = mine.length >= 2 ? mine[0].r.pct - mine[1].r.pct : null;
-        box.innerHTML = `<section class="card stats">
+        box.innerHTML = claim + `<section class="card stats">
             <div class="stat"><b>${bn(mine.length)}</b><span>পরীক্ষা দিয়েছ</span></div>
             <div class="stat"><b>${fmt1(avg)}%</b><span>গড় নম্বর</span></div>
             <div class="stat"><b>${gradeTag(gradeOf(avg))}</b><span>গড় গ্রেড</span></div>
             <div class="stat"><b>${bn(best)}</b><span>সেরা মেধাক্রম</span></div>
             ${trend === null ? '' : `<div class="stat"><b style="color:${trend >= 0 ? 'var(--good)' : 'var(--bad)'}">${trend >= 0 ? '▲' : '▼'} ${fmt1(Math.abs(trend))}%</b><span>আগের পরীক্ষার তুলনায়</span></div>`}
           </section>` + mine.map(m => resultCard(m.ex, m.r, m.n)).join('');
+        wireClaim(again);
         box.querySelectorAll('[data-ch]').forEach(b => b.onclick = () => go('chapter', {id: b.dataset.ch, tab: 'lecture'}));
       } else if(tab === 'exam'){
         box.innerHTML = exams.map(ex => {
           const rows = ranked(ex); if(!rows.length) return '';
           const avg = rows.reduce((s, r) => s + r.total, 0) / rows.length;
-          return `<section class="card xcard"><div class="xhead"><div><h3>${esc(ex.title || '')}</h3><div class="msg">${esc(dateStr(ex.date))} · ${bn(rows.length)} জন · গড় ${fmt1(avg)}/${bn(rows[0].max)} · সর্বোচ্চ ${fmt(rows[0].total)}</div></div></div>${meritTable(ex, rows, me)}</section>`;
-        }).join('') || '<section class="card empty"><div class="muted">কোনো মেধাতালিকা নেই।</div></section>';
-      } else {
-        const list = overallBoard(exams);
-        box.innerHTML = `<section class="card xcard"><div class="msg">সব পরীক্ষার গড় শতকরা নম্বর অনুযায়ী।</div>
+          return `<section class="card xcard"><div class="xhead"><div><h3>${esc(ex.title || '')}</h3><div class="msg">${esc(dateStr(ex.date))} · ${bn(rows.length)} জন · গড় ${fmt1(avg)}/${bn(rows[0].max)} · সর্বোচ্চ ${fmt(rows[0].total)}</div></div></div>${meritTable(ex, rows, myRids)}</section>`;
+        }).join('') || '<section class="card empty"><div class="muted">এখনো কোনো পরীক্ষার ফলাফল প্রকাশ হয়নি।</div></section>';
+      } else if(tab === 'overall'){
+        const list = everyone(exams, roster, progress).filter(p => p.n).sort((x, y) => y.avg - x.avg || y.n - x.n);
+        list.forEach((a, i) => { a.rank = (i > 0 && Math.abs(list[i - 1].avg - a.avg) < 1e-9) ? list[i - 1].rank : i + 1; });
+        const mineP = p => p.uids.has(me()) || [...p.rids].some(r => myRids.has(r));
+        box.innerHTML = list.length ? `<section class="card xcard"><div class="msg">সব পরীক্ষার গড় শতকরা নম্বর অনুযায়ী।</div>
           <div class="tablewrap"><table class="lb"><thead><tr><th>মেধা</th><th>নাম</th><th>পরীক্ষা</th><th>গড় %</th><th>গ্রেড</th><th>সেরা %</th><th>প্রথম</th></tr></thead>
-          <tbody>${list.map(a => `<tr class="${me && a.uid === me ? 'me' : ''}"><td class="rk">${bn(a.rank)}${a.rank <= 3 ? ['', ' 🥇', ' 🥈', ' 🥉'][a.rank] : ''}</td><td>${esc(a.name || '')}</td><td>${bn(a.n)}</td><td><b>${fmt1(a.avg)}%</b></td><td>${gradeTag(gradeOf(a.avg))}</td><td>${fmt1(a.best)}%</td><td>${a.golds ? bn(a.golds) + ' বার' : '—'}</td></tr>`).join('')}</tbody></table></div></section>`;
+          <tbody>${list.map(a => `<tr class="${mineP(a) ? 'me' : ''}"><td class="rk">${bn(a.rank)}${medal(a.rank)}</td><td>${esc(a.name)}</td><td>${bn(a.n)}</td><td><b>${fmt1(a.avg)}%</b></td><td>${gradeTag(gradeOf(a.avg))}</td><td>${fmt1(a.best)}%</td><td>${a.golds ? bn(a.golds) + ' বার' : '—'}</td></tr>`).join('')}</tbody></table></div></section>`
+          : '<section class="card empty"><div class="muted">এখনো কোনো পরীক্ষার ফলাফল প্রকাশ হয়নি।</div></section>';
+      } else {
+        const list = everyone(exams, roster, progress).sort((x, y) => (y.avg ?? -1) - (x.avg ?? -1) || ((y.prac || {}).tried || 0) - ((x.prac || {}).tried || 0));
+        const mineP = p => p.uids.has(me()) || [...p.rids].some(r => myRids.has(r));
+        const week = Date.now() - 7 * 86400000;
+        const seen = v => v && v.toMillis ? v.toMillis() : (typeof v === 'number' ? v : 0);
+        box.innerHTML = list.length ? `<section class="card xcard">
+          <div class="msg">প্রত্যেক শিক্ষার্থীর অ্যাপে অনুশীলন, রুটিন ও অফলাইন পরীক্ষার গড়। নিজের সারি হাইলাইট করা।</div>
+          <div class="tablewrap"><table class="lb"><thead><tr><th>নাম</th><th>ব্যাচ</th><th>অনুশীলন</th><th>সঠিক</th><th>রুটিন</th><th>পরীক্ষা গড়</th><th>সক্রিয়</th></tr></thead>
+          <tbody>${list.map(p => { const g = p.prac; const acc = g && g.tried ? g.right / g.tried * 100 : null; const cov = g && g.total ? g.tried / g.total * 100 : 0;
+            return `<tr class="${mineP(p) ? 'me' : ''}"><td>${esc(p.name)}</td><td>${esc(p.batch || '—')}</td>
+              <td>${g ? `${bn(g.tried)}/${bn(g.total)} প্রশ্ন<span class="bar"><i style="width:${Math.round(cov)}%"></i></span>` : '<span class="msg">অ্যাপে নেই</span>'}</td>
+              <td>${acc === null ? '—' : fmt1(acc) + '%'}</td><td>${g ? bn(g.days) + '/৩০ দিন' : '—'}</td>
+              <td>${p.avg === null ? '—' : `<b>${fmt1(p.avg)}%</b> ${gradeTag(gradeOf(p.avg))}`}</td>
+              <td>${g && seen(g.at) > week ? '<span class="linkpill">এই সপ্তাহে</span>' : '<span class="msg">—</span>'}</td></tr>`; }).join('')}</tbody></table></div></section>`
+          : '<section class="card empty"><div class="muted">এখনো কোনো শিক্ষার্থী নেই।</div></section>';
       }
+    };
+
+    /* ---------- teacher: student list with join codes ---------- */
+    VIEWS.roster = async function(){
+      if(!api.isTeacher()){ go('home'); return; }
+      app.innerHTML = `
+      <section style="display:flex;flex-direction:column;gap:6px">
+        <div class="eyebrow">শুধু শিক্ষকের জন্য</div>
+        <h1>শিক্ষার্থী তালিকা ও কোড</h1>
+        <div class="muted">প্রত্যেক নামের জন্য একটি ৬ অঙ্কের কোড তৈরি হয়। শিক্ষার্থী নিজের Gmail দিয়ে লগইন করে স্টুডেন্ট পোর্টালে নাম বেছে কোড দিলে তার সব ফলাফল তার অ্যাকাউন্টে যুক্ত হয়।</div>
+      </section>
+      <section class="card xform">
+        <h2>নতুন শিক্ষার্থী যোগ করো</h2>
+        <div class="field"><label for="rsNames">নাম (প্রতি লাইনে একটি)</label><textarea id="rsNames" placeholder="শাহাব&#10;জাহিদ"></textarea></div>
+        <div class="xrow"><div class="field"><label for="rsBatch">ব্যাচ (ইচ্ছা হলে)</label><input id="rsBatch" maxlength="40" placeholder="যেমন: HSC 2027"></div>
+          <button class="btn hot" id="rsAdd">যোগ করো</button></div>
+        <div class="msg" id="rsMsg" role="status"></div>
+      </section>
+      <section class="card xform"><div class="xhead"><h2>তালিকা</h2><button class="btn alt" id="rsCopy">সব কোড কপি করো</button></div><div id="rsList"><div class="muted">লোড হচ্ছে…</div></div></section>`;
+      const say = (t, err) => { const m = document.getElementById('rsMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
+      let roster = [], pins = {}, reg = [];
+      const draw = () => {
+        const box = document.getElementById('rsList'); if(!box) return;
+        const regName = Object.fromEntries(reg.map(s => [s.uid, s.name]));
+        const linkedUids = new Set(roster.map(r => r.uid).filter(Boolean));
+        box.innerHTML = roster.length ? `<div class="tablewrap" style="border:0"><table class="marks"><thead><tr><th>নাম</th><th>কোড</th><th>অবস্থা</th><th></th></tr></thead><tbody>${roster.map(r => `
+          <tr data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b>${r.batch ? `<div class="msg">${esc(r.batch)}</div>` : ''}</td>
+          <td><span class="pin">${esc(pins[r.id] || '——')}</span></td>
+          <td>${r.uid ? `<span class="linkpill">✓ যুক্ত${regName[r.uid] ? ': ' + esc(regName[r.uid]) : ''}</span>` : `<span class="waitpill">যুক্ত হয়নি</span><div><select class="lnk" aria-label="অ্যাকাউন্টে যুক্ত করো"><option value="">নিজে যুক্ত করো…</option>${reg.filter(s => !linkedUids.has(s.uid)).map(s => `<option value="${esc(s.uid)}">${esc(s.name)}</option>`).join('')}</select></div>`}</td>
+          <td style="white-space:nowrap">${r.uid ? '<button class="btn alt" data-unlink style="min-height:36px;padding:4px 10px">যুক্তি বাতিল</button>' : ''} <button class="btn alt" data-del style="min-height:36px;padding:4px 10px" aria-label="মুছে ফেলো">✕</button></td></tr>`).join('')}</tbody></table></div>`
+          : '<div class="muted">এখনো কেউ নেই। উপরে নাম লিখে যোগ করো।</div>';
+        box.querySelectorAll('tr[data-id]').forEach(tr => {
+          const id = tr.dataset.id;
+          const lnk = tr.querySelector('select.lnk'); if(lnk) lnk.onchange = async () => { if(!lnk.value) return; try{ await api.db.collection('roster').doc(id).update({uid: lnk.value}); refresh(); }catch(e){ say('যুক্ত করা যায়নি।', true); } };
+          const ul = tr.querySelector('[data-unlink]'); if(ul) ul.onclick = async () => { try{ await api.db.collection('roster').doc(id).update({uid: null, claimPin: null}); refresh(); }catch(e){ say('বাতিল করা যায়নি।', true); } };
+          const del = tr.querySelector('[data-del]'); del.onclick = async () => {
+            if(!del.dataset.sure){ del.dataset.sure = '1'; del.textContent = 'নিশ্চিত?'; return; }
+            try{ await api.db.collection('roster').doc(id).delete(); await api.db.collection('rosterPins').doc(id).delete(); refresh(); }catch(e){ say('মুছতে পারিনি।', true); }
+          };
+        });
+      };
+      const refresh = async () => {
+        try{ [roster, pins, reg] = await Promise.all([loadRoster(), loadPins(), (regStudents = null, loadRegistered())]); draw(); }
+        catch(e){ const b = document.getElementById('rsList'); if(b) b.innerHTML = '<div class="msg err">লোড করা যায়নি। ইন্টারনেট ও Firebase নিয়ম দেখো।</div>'; }
+      };
+      document.getElementById('rsAdd').onclick = async e => {
+        const names = document.getElementById('rsNames').value.split(/\n+/).map(s => s.trim().replace(/\s+/g, ' ')).filter(Boolean).slice(0, 200);
+        const batch = document.getElementById('rsBatch').value.trim().slice(0, 40);
+        if(!names.length) return say('অন্তত একটি নাম লেখো।', true);
+        const b = e.currentTarget; b.disabled = true; say('যোগ হচ্ছে…');
+        try{
+          await addRosterNames(names, batch);
+          document.getElementById('rsNames').value = ''; say(`${bn(names.length)} জন যোগ হয়েছে।`); await refresh();
+        }catch(err){ say('যোগ করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করো।', true); }
+        b.disabled = false;
+      };
+      document.getElementById('rsCopy').onclick = async () => {
+        const text = 'Kumar Math HSC অ্যাপ: https://kumarsriprofel-hue.github.io/kumar-math-hsc/#results\nGmail দিয়ে লগইন করে স্টুডেন্ট পোর্টালে নিজের নাম বেছে কোড দাও।\n\n' +
+          roster.filter(r => !r.uid).map(r => `${r.name}: ${pins[r.id] || ''}`).join('\n');
+        try{ await navigator.clipboard.writeText(text); say('কপি হয়েছে। WhatsApp-এ পাঠাতে পারো।'); }
+        catch(e){ say('কপি করা গেল না। কোডগুলো দেখে লিখে নাও।', true); }
+      };
+      refresh();
     };
 
     /* ---------- teacher: list of offline exams ---------- */
@@ -223,16 +363,16 @@
         <h1>অফলাইন পরীক্ষার নম্বর</h1>
         <div class="muted">ক্লাসে নেওয়া মডেল টেস্টের নম্বর এখানে দাও। শিক্ষার্থীরা সাথে সাথে নিজের ফলাফল, মেধাক্রম ও কৌশল দেখবে।</div>
       </section>
-      <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="newExam">নতুন পরীক্ষা যোগ করো</button></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="newExam">নতুন পরীক্ষা যোগ করো</button><button class="btn alt" id="toRoster2">শিক্ষার্থী তালিকা ও কোড</button></div>
       <div id="exList" class="chlist"><section class="card empty"><div class="muted">লোড হচ্ছে…</div></section></div>`;
       document.getElementById('newExam').onclick = () => go('examEdit', null);
+      document.getElementById('toRoster2').onclick = () => go('roster');
       let exams;
-      try{ exams = await loadExams(true); }catch(e){ document.getElementById('exList').innerHTML = '<div class="msg err">তালিকা আনা যায়নি। ইন্টারনেট ও Firebase নিয়ম দেখো।</div>'; return; }
+      try{ exams = await loadExams(); }catch(e){ document.getElementById('exList').innerHTML = '<div class="msg err">তালিকা আনা যায়নি। ইন্টারনেট ও Firebase নিয়ম দেখো।</div>'; return; }
       const box = document.getElementById('exList'); if(!box) return;
       box.innerHTML = exams.length ? exams.map(ex => { const rows = ranked(ex); return `<button class="st" data-id="${esc(ex.id)}">
           <div class="top"><b>${esc(ex.title || '')}</b><span class="msg">${esc(dateStr(ex.date))}</span></div>
-          <div class="nums"><span><b>${bn(rows.length)}</b> জন</span><span>${(ex.subjects || []).map(s => esc(SUBJ_NAME(s.key)) + ' ' + bn(s.total)).join(' · ')}</span><span>ভুলে −${fmt1(ex.neg || 0)}</span>
-          ${Object.values(ex.results || {}).some(r => !r.uid) ? '<span class="unlinked">কিছু নাম অ্যাকাউন্টে যুক্ত নয়</span>' : ''}</div>
+          <div class="nums"><span><b>${bn(rows.length)}</b> জন</span><span>${(ex.subjects || []).map(s => esc(SUBJ_NAME(s.key)) + ' ' + bn(s.total)).join(' · ')}</span><span>ভুলে −${fmt1(ex.neg || 0)}</span></div>
         </button>`; }).join('') : '<section class="card empty"><div class="muted">এখনো কোনো পরীক্ষা নেই। "নতুন পরীক্ষা যোগ করো" চাপো।</div></section>';
       box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('examEdit', b.dataset.id));
     };
@@ -241,17 +381,18 @@
     VIEWS.examEdit = async function(examId){
       if(!api.isTeacher()){ go('home'); return; }
       app.innerHTML = '<section class="card empty"><div class="muted">লোড হচ্ছে…</div></section>';
-      let exam = null, reg = [];
+      let exam = null, roster = [], reg = [];
       try{
-        const [exs, rs] = await Promise.all([loadExams(false), loadRegistered()]);
-        reg = rs; exam = examId ? exs.find(e => e.id === examId) : null;
+        const [exs, rs, rg] = await Promise.all([loadExams(), loadRoster(), (regStudents = null, loadRegistered())]);
+        roster = rs; reg = rg; exam = examId ? exs.find(e => e.id === examId) : null;
       }catch(e){ app.innerHTML = '<section class="card"><div class="msg err">লোড করা যায়নি। ইন্টারনেট চালু করে আবার চেষ্টা করো।</div></section>'; return; }
       if(!cur || cur.view !== 'examEdit') return;
       const today = new Date(); const iso = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
       const st = exam ? JSON.parse(JSON.stringify(exam)) : {title: '', date: iso, neg: 0.25, subjects: [{key: 'phy', total: 20, ch: ''}, {key: 'chem', total: 20, ch: ''}], results: {}};
-      // rows kept in order for editing
-      let rows = Object.entries(st.results || {}).map(([rid, r]) => Object.assign({rid}, r));
-      const regById = Object.fromEntries(reg.map(s => [s.uid, s]));
+      let rows = Object.entries(st.results || {}).map(([rowId, r]) => Object.assign({rowId}, r));
+      const rosterById = Object.fromEntries(roster.map(r => [r.id, r]));
+      const rosterUids = new Set(roster.map(r => r.uid).filter(Boolean));
+      const regOnly = reg.filter(s => !rosterUids.has(s.uid));   // app accounts not on the student list
       const chOpts = (subj, sel) => '<option value="">অধ্যায় (ইচ্ছা হলে)</option>' + [1, 2].map(p =>
         SUBJECTS[subj].papers[p].map((_, i) => { const id = `${subj}-${p}-${i + 1}`; return `<option value="${id}" ${sel === id ? 'selected' : ''}>${chCode(id)} ${esc(chName(id))}</option>`; }).join('')).join('');
       const subjOn = k => st.subjects.find(s => s.key === k);
@@ -276,12 +417,12 @@
       <section class="card xform">
         <div class="xhead"><h2>শিক্ষার্থীদের নম্বর</h2><span class="msg">প্রতি বিষয়ে সঠিক ও ভুল সংখ্যা দাও; বাদ ও নম্বর নিজে হিসাব হবে।</span></div>
         <div class="xrow">
-          <div class="field"><label for="addReg">অ্যাপে নিবন্ধিত শিক্ষার্থী</label><select id="addReg"><option value="">বেছে নাও…</option></select></div>
-          <button class="btn alt" id="addRegBtn">যোগ করো</button>
+          <div class="field"><label for="addOne">শিক্ষার্থী</label><select id="addOne"></select></div>
+          <button class="btn alt" id="addOneBtn">যোগ করো</button>
           <button class="btn alt" id="addAllBtn">সবাইকে যোগ করো</button>
         </div>
         <div class="xrow">
-          <div class="field"><label for="addName">অ্যাপে নেই এমন শিক্ষার্থী (নাম)</label><input id="addName" maxlength="80" placeholder="নাম লেখো"></div>
+          <div class="field"><label for="addName">তালিকায় নেই এমন নতুন নাম</label><input id="addName" maxlength="80" placeholder="নাম লেখো (তালিকায় যোগ হবে, কোডসহ)"></div>
           <button class="btn alt" id="addNameBtn">নাম যোগ করো</button>
         </div>
         <div class="tablewrap" style="border:0"><table class="marks" id="marks"></table></div>
@@ -295,17 +436,20 @@
       const msg = (t, err) => { const m = document.getElementById('exMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
       const activeSubs = () => ['phy', 'chem'].filter(k => document.getElementById('on_' + k).checked)
         .map(k => ({key: k, total: Math.max(1, Math.round(num(document.getElementById('tot_' + k).value)) || 20), ch: document.getElementById('ch_' + k).value || ''}));
-      const fillRegSelect = () => {
-        const used = new Set(rows.map(r => r.uid).filter(Boolean));
-        document.getElementById('addReg').innerHTML = '<option value="">বেছে নাও…</option>' + reg.filter(s => !used.has(s.uid))
-          .map(s => `<option value="${esc(s.uid)}">${esc(s.name)}${s.batch ? ' · ' + esc(s.batch) : ''}</option>`).join('');
+      const used = () => ({rids: new Set(rows.map(r => r.rid).filter(Boolean)), uids: new Set(rows.map(r => r.uid).filter(Boolean))});
+      const fillAdd = () => {
+        const u = used();
+        const opts = roster.filter(r => !u.rids.has(r.id)).map(r => `<option value="r:${esc(r.id)}">${esc(r.name)}${r.batch ? ' · ' + esc(r.batch) : ''}</option>`).join('') +
+          regOnly.filter(s => !u.uids.has(s.uid)).map(s => `<option value="u:${esc(s.uid)}">${esc(s.name)} (অ্যাপ)</option>`).join('');
+        document.getElementById('addOne').innerHTML = '<option value="">বেছে নাও…</option>' + opts;
+      };
+      const addFrom = v => {
+        if(v.startsWith('r:')){ const r = rosterById[v.slice(2)]; if(r) rows.push({rowId: newId(), rid: r.id, uid: r.uid || null, name: r.name, m: {}}); }
+        else if(v.startsWith('u:')){ const s = reg.find(x => x.uid === v.slice(2)); if(s) rows.push({rowId: newId(), rid: null, uid: s.uid, name: s.name, m: {}}); }
       };
       const readTable = () => {
-        // copy what the teacher typed back into rows before re-drawing
-        document.querySelectorAll('#marks tr[data-rid]').forEach(tr => {
-          const r = rows.find(x => x.rid === tr.dataset.rid); if(!r) return;
-          const nm = tr.querySelector('input.nm'); if(nm) r.name = nm.value.trim();
-          const link = tr.querySelector('select.lnk'); if(link && link.value){ r.uid = link.value; r.name = (regById[link.value] || {}).name || r.name; }
+        document.querySelectorAll('#marks tr[data-row]').forEach(tr => {
+          const r = rows.find(x => x.rowId === tr.dataset.row); if(!r) return;
           r.m = r.m || {};
           tr.querySelectorAll('input[data-k]').forEach(inp => {
             const k = inp.dataset.k, f = inp.dataset.f; r.m[k] = r.m[k] || {};
@@ -314,26 +458,22 @@
         });
       };
       const draw = () => {
-        const subs = activeSubs();
-        const t = document.getElementById('marks');
-        if(!rows.length){ t.innerHTML = '<tr><td class="msg">এখনো কেউ যোগ হয়নি। উপর থেকে শিক্ষার্থী যোগ করো।</td></tr>'; fillRegSelect(); return; }
+        const subs = activeSubs(), t = document.getElementById('marks');
+        fillAdd();
+        if(!rows.length){ t.innerHTML = '<tr><td class="msg">এখনো কেউ যোগ হয়নি। উপর থেকে শিক্ষার্থী যোগ করো।</td></tr>'; return; }
         t.innerHTML = `<thead><tr><th>নাম</th>${subs.map(s => `<th>${esc(SUBJ_NAME(s.key))}: সঠিক / ভুল</th>`).join('')}<th>মোট</th><th></th></tr></thead><tbody>` +
-          rows.map(r => {
-            const nameCell = r.uid ? `<b>${esc(r.name)}</b><div class="linkpill">✓ অ্যাপে যুক্ত</div>`
-              : `<input class="nm" maxlength="80" value="${esc(r.name || '')}" aria-label="নাম"><div><select class="lnk" aria-label="অ্যাকাউন্টে যুক্ত করো"><option value="">অ্যাকাউন্টে যুক্ত করো…</option>${reg.filter(s => !rows.some(x => x.uid === s.uid)).map(s => `<option value="${esc(s.uid)}">${esc(s.name)}</option>`).join('')}</select></div>`;
-            return `<tr data-rid="${esc(r.rid)}"><td>${nameCell}</td>` + subs.map(s => {
-              const m = (r.m || {})[s.key] || {};
-              return `<td><input data-k="${s.key}" data-f="c" inputmode="numeric" placeholder="সঠিক" aria-label="${esc(SUBJ_NAME(s.key))} সঠিক" value="${m.c ?? ''}"> <input data-k="${s.key}" data-f="w" inputmode="numeric" placeholder="ভুল" aria-label="${esc(SUBJ_NAME(s.key))} ভুল" value="${m.w ?? ''}"><div class="calc" data-calc="${s.key}"></div></td>`;
-            }).join('') + `<td class="calc" data-tot></td><td><button class="btn alt" data-rm="${esc(r.rid)}" style="min-height:36px;padding:4px 10px" aria-label="সরাও">✕</button></td></tr>`;
-          }).join('') + '</tbody>';
-        t.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readTable(); rows = rows.filter(x => x.rid !== b.dataset.rm); draw(); });
-        t.querySelectorAll('input,select').forEach(i => i.oninput = i.onchange = () => { readTable(); calc(); if(i.classList.contains('lnk')) draw(); });
-        fillRegSelect(); calc();
+          rows.map(r => `<tr data-row="${esc(r.rowId)}"><td><b>${esc(r.name)}</b><div class="${r.rid || r.uid ? 'linkpill' : 'waitpill'}">${r.rid ? 'তালিকায় আছে' : (r.uid ? 'অ্যাপ অ্যাকাউন্ট' : 'নতুন: সেভ করলে তালিকায় যোগ হবে')}</div></td>` +
+            subs.map(s => { const m = (r.m || {})[s.key] || {};
+              return `<td><input data-k="${s.key}" data-f="c" inputmode="numeric" placeholder="সঠিক" aria-label="${esc(r.name)} ${esc(SUBJ_NAME(s.key))} সঠিক" value="${m.c ?? ''}"> <input data-k="${s.key}" data-f="w" inputmode="numeric" placeholder="ভুল" aria-label="${esc(r.name)} ${esc(SUBJ_NAME(s.key))} ভুল" value="${m.w ?? ''}"><div class="calc" data-calc="${s.key}"></div></td>`; }).join('') +
+            `<td class="calc" data-tot></td><td><button class="btn alt" data-rm="${esc(r.rowId)}" style="min-height:36px;padding:4px 10px" aria-label="সরাও">✕</button></td></tr>`).join('') + '</tbody>';
+        t.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { readTable(); rows = rows.filter(x => x.rowId !== b.dataset.rm); draw(); });
+        t.querySelectorAll('input').forEach(i => i.oninput = () => { readTable(); calc(); });
+        calc();
       };
       const calc = () => {
         const subs = activeSubs(), neg = Number(document.getElementById('exNeg').value);
-        document.querySelectorAll('#marks tr[data-rid]').forEach(tr => {
-          const r = rows.find(x => x.rid === tr.dataset.rid); if(!r) return;
+        document.querySelectorAll('#marks tr[data-row]').forEach(tr => {
+          const r = rows.find(x => x.rowId === tr.dataset.row); if(!r) return;
           let tot = 0, any = false;
           subs.forEach(s => {
             const m = (r.m || {})[s.key] || {}, el = tr.querySelector(`[data-calc="${s.key}"]`);
@@ -346,10 +486,9 @@
           tr.querySelector('[data-tot]').textContent = any ? fmt(tot) : '';
         });
       };
-      const newRid = () => 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      document.getElementById('addRegBtn').onclick = () => { const v = document.getElementById('addReg').value; if(!v) return; readTable(); const s = regById[v]; rows.push({rid: newRid(), uid: v, name: s.name, m: {}}); draw(); };
-      document.getElementById('addAllBtn').onclick = () => { readTable(); reg.forEach(s => { if(!rows.some(r => r.uid === s.uid)) rows.push({rid: newRid(), uid: s.uid, name: s.name, m: {}}); }); draw(); };
-      document.getElementById('addNameBtn').onclick = () => { const el = document.getElementById('addName'); const n = el.value.trim().replace(/\s+/g, ' '); if(!n) return; readTable(); rows.push({rid: newRid(), uid: null, name: n, m: {}}); el.value = ''; draw(); };
+      document.getElementById('addOneBtn').onclick = () => { const v = document.getElementById('addOne').value; if(!v) return; readTable(); addFrom(v); draw(); };
+      document.getElementById('addAllBtn').onclick = () => { readTable(); [...document.getElementById('addOne').options].map(o => o.value).filter(Boolean).forEach(addFrom); draw(); };
+      document.getElementById('addNameBtn').onclick = () => { const el = document.getElementById('addName'); const n = el.value.trim().replace(/\s+/g, ' '); if(!n) return; readTable(); rows.push({rowId: newId(), rid: null, uid: null, name: n.slice(0, 80), m: {}}); el.value = ''; draw(); };
       ['phy', 'chem'].forEach(k => ['on_', 'tot_'].forEach(p => document.getElementById(p + k).onchange = () => { readTable(); draw(); }));
       document.getElementById('exNeg').onchange = calc;
       draw();
@@ -362,26 +501,29 @@
         const subs = activeSubs();
         if(!title) return msg('পরীক্ষার নাম লেখো।', true);
         if(!subs.length) return msg('অন্তত একটি বিষয় বেছে নাও।', true);
-        const results = {};
         for(const r of rows){
-          if(!r.name) return msg('প্রতিটি সারিতে নাম থাকতে হবে।', true);
-          const m = {};
           for(const s of subs){
             const x = (r.m || {})[s.key] || {};
             if(x.c === '' || x.c === undefined){ if(x.w !== '' && x.w !== undefined) return msg(`${r.name}: ${SUBJ_NAME(s.key)}-এ সঠিক সংখ্যা দাও।`, true); continue; }
             const c = x.c, w = x.w === '' || x.w === undefined ? 0 : x.w;
             if(!(Number.isInteger(c) && Number.isInteger(w) && c >= 0 && w >= 0) || c + w > s.total) return msg(`${r.name}: ${SUBJ_NAME(s.key)}-এ সঠিক + ভুল মোট প্রশ্নের (${bn(s.total)}) বেশি বা ভুল সংখ্যা।`, true);
-            m[s.key] = {c, w};
           }
-          results[r.rid] = {name: r.name.slice(0, 80), uid: r.uid || null, m};
         }
         const b = e.currentTarget; b.disabled = true; msg('সেভ হচ্ছে…');
-        const doc = {title: title.slice(0, 120), date, neg, subjects: subs, results, updatedAt: api.TS()};
         try{
+          // New names join the student list (with a join code) first
+          const fresh = rows.filter(r => !r.rid && !r.uid);
+          if(fresh.length){ const ids = await addRosterNames(fresh.map(r => r.name), ''); fresh.forEach((r, i) => { r.rid = ids[i]; }); }
+          const results = {};
+          rows.forEach(r => {
+            const m = {};
+            subs.forEach(s => { const x = (r.m || {})[s.key] || {}; if(x.c === '' || x.c === undefined) return; m[s.key] = {c: x.c, w: x.w === '' || x.w === undefined ? 0 : x.w}; });
+            results[r.rowId] = {name: r.name.slice(0, 80), rid: r.rid || null, uid: r.uid || null, m};
+          });
+          const doc = {title: title.slice(0, 120), date, neg, subjects: subs, results, updatedAt: api.TS()};
           const refx = exam ? api.db.collection('exams').doc(exam.id) : api.db.collection('exams').doc();
           if(!exam) doc.createdAt = api.TS();
-          await api.timeout(refx.set(doc, {merge: false}), 8000);
-          examsCache = null;
+          await api.timeout(refx.set(doc), 8000);
           msg('সেভ হয়েছে। শিক্ষার্থীরা এখন ফলাফল দেখতে পাবে।');
           setTimeout(() => { stack.pop(); go('examAdmin', undefined, false); }, 700);
         }catch(err){ b.disabled = false; msg('সেভ করা যায়নি। ইন্টারনেট ও Firebase নিয়ম দেখো।', true); }
@@ -390,18 +532,32 @@
       if(del) del.onclick = async () => {
         if(!del.dataset.sure){ del.dataset.sure = '1'; del.textContent = 'নিশ্চিত? আবার চাপো'; return; }
         del.disabled = true;
-        try{ await api.db.collection('exams').doc(exam.id).delete(); examsCache = null; stack.pop(); go('examAdmin', undefined, false); }
+        try{ await api.db.collection('exams').doc(exam.id).delete(); stack.pop(); go('examAdmin', undefined, false); }
         catch(err){ del.disabled = false; msg('মুছতে পারিনি।', true); }
       };
     };
+  }
+
+  /* ---------- helpers ---------- */
+  const newId = () => 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  async function addRosterNames(names, batch){
+    const ids = [];
+    for(const name of names){
+      const ref = api.db.collection('roster').doc();
+      await api.timeout(ref.set({name: name.slice(0, 80), batch: batch || '', uid: null, createdAt: api.TS()}), 8000);
+      await api.timeout(api.db.collection('rosterPins').doc(ref.id).set({pin: newPin()}), 8000);
+      ids.push(ref.id);
+    }
+    return ids;
   }
 
   /* ---------- teacher: exams of one student, inside the dashboard ---------- */
   async function studentSection(uid, box){
     if(!box) return;
     try{
-      const exams = await loadExams(true);
-      const mine = exams.map(ex => { const rows = ranked(ex); const r = rows.find(x => x.uid === uid); return r ? {ex, r, n: rows.length} : null; }).filter(Boolean);
+      const [exams, roster] = await Promise.all([loadExams(), loadRoster()]);
+      const rids = new Set(roster.filter(r => r.uid === uid).map(r => r.id));
+      const mine = exams.map(ex => { const rows = ranked(ex); const r = rows.find(x => x.uid === uid || (x.rid && rids.has(x.rid))); return r ? {ex, r, n: rows.length} : null; }).filter(Boolean);
       box.innerHTML = `<section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>অফলাইন পরীক্ষা</h3>` +
         (mine.length ? mine.map(m => `<div class="chrow" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(m.ex.title || '')} <span class="msg">${esc(dateStr(m.ex.date))} · মেধা ${bn(m.r.rank)}/${bn(m.n)}</span></span><span class="sc">${fmt(m.r.total)}/${bn(m.r.max)} ${gradeTag(m.r.grade)}</span></div>`).join('') : '<div class="muted">এখনো কোনো ফলাফল যুক্ত নেই।</div>') + '</section>';
     }catch(e){ box.innerHTML = ''; }
