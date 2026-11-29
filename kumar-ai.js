@@ -30,6 +30,7 @@
 .kai-head b{display:block;font-size:16px}.kai-head small{color:var(--muted);font-size:12px}
 .kai-head .sp{flex:1}
 .kai-ib{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-width:44px;min-height:40px;padding:4px 10px;font:600 13px var(--font-body);cursor:pointer}
+@media (max-width:440px){.kai-head small{display:none}.kai-head{gap:6px;padding:10px}.kai-ib{padding:4px 7px;font-size:12px;min-width:38px}}
 .kai-ib[aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
 .kai-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
 .kai-m{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.55;white-space:pre-line;font-size:15px}
@@ -88,22 +89,90 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       .replace(/²/g, ' স্কয়ার ').replace(/³/g, ' কিউব ').replace(/√/g, ' রুট ').replace(/°/g, ' ডিগ্রি ')
       .replace(/[*_#•·]/g, ' ').replace(/\s{2,}/g, ' ').trim();
   }
+  /* Voice: 'male' = Gemini's male voice (Charon) when online and logged in, else the phone's voice made deeper;
+     'phone' = the phone's own Bangla voice. */
+  const LS_VOICE = 'kai-voice';
+  let voiceMode = localStorage.getItem(LS_VOICE) || 'male';
+  let speakSeq = 0, ttsOffUntil = 0, ttsModelP = null;
+  const audio = new Audio();
+  const ttsCache = new Map();                                   // chunk text -> blob URL, so "আবার শোনো" costs nothing
+  const sentences = t => speakable(t).split(/(?<=[।?!.\n])\s+/).map(x => x.trim()).filter(Boolean);
   function speak(text){
-    if(!synth || mute || !text) return;
+    if(mute || !text) return;
+    stopSpeaking();
+    const seq = ++speakSeq;
+    if(voiceMode === 'male' && aiReady() && navigator.onLine && Date.now() > ttsOffUntil){
+      speakAI(text, seq).catch(() => { ttsOffUntil = Date.now() + 10 * 60000; if(seq === speakSeq) speakDevice(text, seq); });
+      return;
+    }
+    speakDevice(text, seq);
+  }
+  function speakDevice(text, seq, fromPart){
+    if(!synth) return;
     synth.cancel();
     // Chrome stops long utterances after ~15 s, so speak sentence by sentence.
-    const parts = speakable(text).split(/(?<=[।?!.\n])\s+/).map(s => s.trim()).filter(Boolean);
+    const parts = sentences(text).slice(fromPart || 0);
     parts.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
       u.lang = bnVoice ? bnVoice.lang : 'bn-BD';
       if(bnVoice) u.voice = bnVoice;
-      u.rate = 0.95; u.pitch = 1;
-      if(i === 0) u.onstart = () => talking(true);
+      u.rate = 0.95; u.pitch = voiceMode === 'male' ? 0.7 : 1;     // deeper when the male voice isn't available
+      if(i === 0) u.onstart = () => { if(seq === speakSeq) talking(true); };
       if(i === parts.length - 1){ u.onend = () => talking(false); u.onerror = () => talking(false); }
       synth.speak(u);
     });
   }
-  function stopSpeaking(){ if(synth) synth.cancel(); talking(false); }
+  // Short pieces so the first one comes back quickly; the next is fetched while the current one plays.
+  function chunksOf(text){
+    const out = []; let cur = '';
+    sentences(text).forEach(x => {
+      const lim = out.length ? 260 : 110;
+      if(cur && (cur + ' ' + x).length > lim){ out.push(cur); cur = x; } else cur = cur ? cur + ' ' + x : x;
+    });
+    if(cur) out.push(cur);
+    return out;
+  }
+  function ttsModel(){
+    if(!ttsModelP) ttsModelP = loadAI().then(k => k.tts());
+    ttsModelP.catch(() => { ttsModelP = null; });
+    return ttsModelP;
+  }
+  async function ttsChunk(t){
+    if(ttsCache.has(t)) return ttsCache.get(t);
+    const model = await ttsModel();
+    const res = await Promise.race([model.generateContent(t), new Promise((_, no) => setTimeout(() => no(new Error('tts timeout')), 25000))]);
+    const part = res.response.inlineDataParts && res.response.inlineDataParts()[0];
+    if(!part) throw new Error('no audio');
+    const bin = atob(part.inlineData.data), bytes = new Uint8Array(bin.length);
+    for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], {type: part.inlineData.mimeType || 'audio/wav'}));
+    if(ttsCache.size > 40){ const [k, v] = ttsCache.entries().next().value; URL.revokeObjectURL(v); ttsCache.delete(k); }
+    ttsCache.set(t, url);
+    return url;
+  }
+  async function speakAI(text, seq){
+    const chunks = chunksOf(text);
+    const got = [];
+    const get = i => (got[i] = got[i] || ttsChunk(chunks[i]));
+    get(0); if(chunks.length > 1) get(1).catch(() => {});
+    for(let i = 0; i < chunks.length; i++){
+      let url;
+      try{ url = await get(i); }
+      catch(e){
+        if(i === 0) throw e;                                       // nothing played yet: caller falls back to the phone voice
+        if(seq === speakSeq){ ttsOffUntil = Date.now() + 10 * 60000; speakDevice(chunks.slice(i).join(' '), seq); }
+        return;
+      }
+      if(seq !== speakSeq) return;
+      if(i + 2 < chunks.length) get(i + 2).catch(() => {});
+      audio.src = url; talking(true);
+      await audio.play().catch(() => {});
+      await new Promise(r => { audio.onended = r; audio.onpause = r; audio.onerror = r; });
+      if(seq !== speakSeq) return;
+    }
+    talking(false);
+  }
+  function stopSpeaking(){ speakSeq++; try{ audio.pause(); }catch(e){} if(synth) synth.cancel(); talking(false); }
   function talking(on){
     fab.classList.toggle('talking', on);
     const f = panel.querySelector('.kai-head .kai-face'); if(f) f.classList.toggle('talking', on);
@@ -163,7 +232,10 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       const fapp = initializeApp(window.KM_FIREBASE_CONFIG, 'kumar-ai');
       initializeAppCheck(fapp, {provider: new ReCaptchaEnterpriseProvider(AI_SITE_KEY), isTokenAutoRefreshEnabled: true});
       const ai = getAI(fapp, {backend: new GoogleAIBackend()});
-      return name => getGenerativeModel(ai, {model: name, systemInstruction: AI_SYSTEM, generationConfig: {maxOutputTokens: 700, temperature: 0.4}});
+      const chat = name => getGenerativeModel(ai, {model: name, systemInstruction: AI_SYSTEM, generationConfig: {maxOutputTokens: 700, temperature: 0.4}});
+      chat.tts = () => getGenerativeModel(ai, {model: 'gemini-3.8-flash-lite-tts',
+        generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Charon'}}}}});
+      return chat;
     })();
     aiP.catch(() => { aiP = null; });
     return aiP;
@@ -218,6 +290,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       <div><b>Kumar AI</b><small>তোমার পড়ার গাইড · কথা বলে ও শোনে</small></div>
       <span class="sp"></span>
       <button class="kai-ib" data-k="auto" aria-pressed="${auto}" title="প্রতিটি পাতায় নিজে থেকে বলবে">অটো গাইড</button>
+      <button class="kai-ib" data-k="voice" title="কণ্ঠ বদলাও">${voiceMode === 'male' ? 'পুরুষ কণ্ঠ' : 'ফোনের কণ্ঠ'}</button>
       <button class="kai-ib" data-k="mute" aria-pressed="${!mute}" aria-label="আওয়াজ">${mute ? '🔇' : '🔊'}</button>
       <button class="kai-ib" data-k="close" aria-label="বন্ধ করো">✕</button>
     </div>
@@ -238,6 +311,12 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
   panel.querySelector('[data-k="auto"]').onclick = e => {
     auto = !auto; localStorage.setItem(LS_AUTO, auto ? '1' : '0'); e.currentTarget.setAttribute('aria-pressed', auto);
     say(auto ? 'অটো গাইড চালু। এখন থেকে তুমি যে পাতায় যাবে, আমি বলে দেব সেখানে কী করতে হবে।' : 'অটো গাইড বন্ধ। দরকার হলে আমাকে ডাকো।');
+  };
+  panel.querySelector('[data-k="voice"]').onclick = e => {
+    voiceMode = voiceMode === 'male' ? 'phone' : 'male'; localStorage.setItem(LS_VOICE, voiceMode);
+    e.currentTarget.textContent = voiceMode === 'male' ? 'পুরুষ কণ্ঠ' : 'ফোনের কণ্ঠ';
+    ttsOffUntil = 0;
+    say(voiceMode === 'male' ? 'এখন থেকে আমি পুরুষ কণ্ঠে কথা বলবো।' : 'এখন থেকে তোমার ফোনের নিজের কণ্ঠে কথা বলবো।');
   };
   panel.querySelector('[data-k="mute"]').onclick = e => {
     mute = !mute; localStorage.setItem(LS_MUTE, mute ? '1' : '0');
@@ -261,7 +340,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
   function checkVoice(){
     const note = panel.querySelector('.kai-note');
     if(!synth){ note.hidden = false; note.textContent = 'এই ব্রাউজারে কথা বলার সুবিধা নেই, তাই উত্তর লেখায় দেখাবে।'; return; }
-    if(voicesLoaded && !bnVoice){ note.hidden = false; note.textContent = 'এই ফোনে বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech → Google-এ বাংলা ভয়েস ডাউনলোড করলে আমি পরিষ্কার বাংলায় বলব।'; }
+    if(voicesLoaded && !bnVoice && !(voiceMode === 'male' && aiReady())){ note.hidden = false; note.textContent = 'এই ফোনে বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech → Google-এ বাংলা ভয়েস ডাউনলোড করলে আমি পরিষ্কার বাংলায় বলব।'; }
     else note.hidden = true;
   }
 
@@ -272,7 +351,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
   }
   function finishBubble(m, text){
-    if(synth){ const r = document.createElement('button'); r.type = 'button'; r.className = 'kai-say'; r.textContent = '🔊 আবার শোনো';
+    { const r = document.createElement('button'); r.type = 'button'; r.className = 'kai-say'; r.textContent = '🔊 আবার শোনো';
       r.onclick = () => { const was = mute; mute = false; speak(text); mute = was; }; m.appendChild(r); }
     log.scrollTop = log.scrollHeight; speak(text); chips(chipsFor());
   }
@@ -284,7 +363,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; b.onclick = () => { a.run(); }; box.appendChild(b); });
       m.appendChild(box);
     }
-    if(synth){ const r = document.createElement('button'); r.type = 'button'; r.className = 'kai-say'; r.textContent = '🔊 আবার শোনো';
+    { const r = document.createElement('button'); r.type = 'button'; r.className = 'kai-say'; r.textContent = '🔊 আবার শোনো';
       r.onclick = () => { const was = mute; mute = false; speak(text); mute = was; }; m.appendChild(r); }
     log.appendChild(m); log.scrollTop = log.scrollHeight;
     if(!(opts && opts.silent)) speak(text);
