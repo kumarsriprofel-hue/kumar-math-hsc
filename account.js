@@ -36,6 +36,8 @@
   const fresh = () => ({last:{}, done:{}, start:'', history:[]});
   const timeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);
   const toBnDigits = s => String(s).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d));
+  // Shared with exams.js (offline exam results, student portal, leaderboards)
+  window.KM_ACCOUNT.api = { db, TS, timeout, isTeacher: () => isTeacher(), user: () => user, profile: () => profile };
 
   /* ---------- styles for the login screens (theme tokens from index.html) ---------- */
   const css = document.createElement('style');
@@ -85,7 +87,12 @@
       }catch(e){ /* offline: keep the cached profile */ }
       setAcctBtn();
       stack = []; cur = null;
-      if(!profile || !profile.name) go('setup'); else { go('home'); queueSync(); }
+      if(!profile || !profile.name) go('setup');
+      else {
+        go('home'); queueSync();
+        // Share link https://…/kumar-math-hsc/#results opens the results portal straight after login
+        if(location.hash === '#results' && window.KM_EXAMS) go('results');
+      }
     });
     document.addEventListener('visibilitychange', () => {
       if(document.visibilityState === 'hidden') flushSync();
@@ -256,7 +263,9 @@
       hi.innerHTML = `<b>স্বাগতম, ${esc(profile.name)}</b>${isTeacher() ? '<button class="btn alt" id="toDash">শিক্ষক ড্যাশবোর্ড</button>' : ''}`;
       app.prepend(hi);
       const t = document.getElementById('toDash'); if(t) t.onclick = () => go('teacher');
+      if(window.KM_EXAMS) KM_EXAMS.homeCard(hi);
     };
+    if(window.KM_EXAMS) KM_EXAMS.install(window.KM_ACCOUNT.api);
 
     VIEWS.login = function(){
       app.innerHTML = `
@@ -419,7 +428,9 @@
         <div class="stat"><b>${s.start ? esc(bn(s.start)) : '—'}</b><span>রুটিন শুরু</span></div>
       </section>
       <section class="card" style="display:flex;flex-direction:column;gap:4px">${group('phy', 1)}${group('phy', 2)}${group('chem', 1)}${group('chem', 2)}</section>
-      <section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>সাম্প্রতিক অনুশীলন ও পরীক্ষা</h3>${exams || '<div class="muted">এখনো কিছু নেই।</div>'}</section>`;
+      <section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>সাম্প্রতিক অনুশীলন ও পরীক্ষা</h3>${exams || '<div class="muted">এখনো কিছু নেই।</div>'}</section>
+      <div id="stuExams"></div>`;
+      if(window.KM_EXAMS) KM_EXAMS.studentSection(id, document.getElementById('stuExams'));
     };
   }
 
