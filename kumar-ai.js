@@ -46,6 +46,10 @@
 .kai-mic.on{background:var(--bad);animation:kaiPulse 1s infinite}
 .kai-send{min-height:46px;border:0;border-radius:12px;background:var(--navy);color:var(--surface);padding:0 14px;font:700 14px var(--font-body);cursor:pointer}
 .kai-note{font-size:12px;color:var(--muted);padding:0 14px 6px}
+.kai-tag{font-size:11px;color:var(--muted);margin-top:6px}
+.kai-legal{font-size:10.5px;color:var(--muted);padding:0 14px 8px;line-height:1.4}
+.kai-legal a{color:inherit}
+.grecaptcha-badge{visibility:hidden}
 body.kai-open main{padding-bottom:min(78vh,640px)}
 `;
   document.head.appendChild(css);
@@ -131,6 +135,76 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     try{ rec.start(); }catch(e){ listening = false; }
   }
 
+  /* ---------- founder ---------- */
+  const FOUNDER = 'Kumar Math-এর প্রতিষ্ঠাতা প্রফেল কুমার। তিনি রাজশাহী প্রকৌশল ও প্রযুক্তি বিশ্ববিদ্যালয়, মানে RUET-এর চতুর্থ বর্ষের শিক্ষার্থী, আর গত ৫ বছর ধরে এইচএসসি শিক্ষার্থীদের পদার্থবিজ্ঞান ও রসায়ন পড়াচ্ছেন। এই অ্যাপ আর আমি, Kumar AI, তাঁরই উদ্যোগে তৈরি, যাতে তোমরা ক্লাসের বাইরেও যেকোনো সময় পড়াশোনায় সাহায্য পাও। তাঁর সাথে যোগাযোগ: ০১৩০৪৫৩২৭৭৭।';
+
+  /* ---------- second brain: Google Gemini through Firebase AI Logic ----------
+     Used only for questions the app's own notes can't answer. App Check (reCAPTCHA) makes sure
+     requests come from this app. Free tier (Spark plan): if the daily limit runs out we fall back to the notes. */
+  const AI_SDK = 'https://www.gstatic.com/firebasejs/13.4.0/';
+  const AI_SITE_KEY = '6LfeTDguAAAAAIv4Y_U-7r7zxUa1hF4Pu7TC1bEr';            // public reCAPTCHA site key (not a secret)
+  const AI_MODELS = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const AI_SYSTEM = `তুমি Kumar AI, বাংলাদেশের কোচিং "Kumar Math"-এর পড়াশোনার সহকারী। তোমার শিক্ষার্থীরা এইচএসসি বিজ্ঞান বিভাগের (NCTB সিলেবাস), মূলত পদার্থবিজ্ঞান ও রসায়ন পড়ে।
+নিয়ম:
+- সহজ, বন্ধুসুলভ বাংলায় "তুমি" সম্বোধনে উত্তর দাও; শিক্ষার্থী ইংরেজিতে লিখলে ইংরেজিতে দাও।
+- উত্তর জোরে পড়ে শোনানো হবে, তাই ছোট রাখো (সাধারণত ১২০ শব্দের মধ্যে), markdown, টেবিল, LaTeX বা ইমোজি ব্যবহার করবে না। সূত্র সাধারণ লেখায় লেখো, যেমন F = ma।
+- অঙ্ক হলে ধাপে ধাপে সংক্ষেপে সমাধান দেখাও এবং একক লিখো।
+- পড়াশোনা, বিজ্ঞান, এইচএসসি/ভর্তি পরীক্ষা, পড়ার কৌশল ও ক্যারিয়ার পরামর্শে সাহায্য করো। অন্য বিষয়ে (বিনোদন, রাজনীতি, প্রেম ইত্যাদি) ভদ্রভাবে বলো যে তুমি শুধু পড়াশোনায় সাহায্য করো।
+- নিশ্চিত না হলে বানিয়ে বলবে না; বলো শিক্ষককে জিজ্ঞেস করতে।
+- কেউ জানতে চাইলে: তোমাকে ও Kumar Math অ্যাপ তৈরি করেছেন Kumar Math-এর প্রতিষ্ঠাতা প্রফেল কুমার, RUET-এর চতুর্থ বর্ষের শিক্ষার্থী, যিনি ৫ বছর ধরে এইচএসসি পড়াচ্ছেন।
+- শিক্ষার্থীর ফোন নম্বর, ঠিকানা বা অন্য ব্যক্তিগত তথ্য চাইবে না।`;
+  let aiP = null, aiChat = null, aiModelI = 0, aiTurns = 0;
+  const aiReady = () => !!(acct() && acct().user && acct().user());          // logged-in users only
+  function loadAI(){
+    if(aiP) return aiP;
+    aiP = (async () => {
+      const [{initializeApp}, {initializeAppCheck, ReCaptchaEnterpriseProvider}, {getAI, getGenerativeModel, GoogleAIBackend}] =
+        await Promise.all([import(AI_SDK + 'firebase-app.js'), import(AI_SDK + 'firebase-app-check.js'), import(AI_SDK + 'firebase-ai.js')]);
+      const fapp = initializeApp(window.KM_FIREBASE_CONFIG, 'kumar-ai');
+      initializeAppCheck(fapp, {provider: new ReCaptchaEnterpriseProvider(AI_SITE_KEY), isTokenAutoRefreshEnabled: true});
+      const ai = getAI(fapp, {backend: new GoogleAIBackend()});
+      return name => getGenerativeModel(ai, {model: name, systemInstruction: AI_SYSTEM, generationConfig: {maxOutputTokens: 700, temperature: 0.4}});
+    })();
+    aiP.catch(() => { aiP = null; });
+    return aiP;
+  }
+  async function newChat(){
+    const mk = await loadAI();
+    aiChat = mk(AI_MODELS[aiModelI]).startChat({history: []}); aiTurns = 0;
+  }
+  const cleanAI = t => String(t).replace(/\*\*|__|`/g, '').replace(/^#+\s*/gm, '').replace(/^\s*[-*]\s+/gm, '• ').trim();
+  async function askAI(text, context){
+    if(!navigator.onLine){ say('এখন ইন্টারনেট নেই, তাই বড় AI থেকে উত্তর আনতে পারছি না। আমার নোট থেকে যা পারি বলি: অধ্যায়ের নাম বা মূল শব্দটা বলো।'); return; }
+    if(!aiReady()){ say('এই প্রশ্নের উত্তর আমার নোটে নেই। বড় AI থেকে উত্তর আনতে আগে লগইন করো।'); return; }
+    stopSpeaking();
+    const m = bubble('ভাবছি...'), body = m.querySelector('.kai-txt');
+    let full = '';
+    for(let attempt = 0; attempt < AI_MODELS.length; attempt++){
+      try{
+        if(!aiChat || aiTurns >= 8) await newChat();
+        const res = await aiChat.sendMessageStream(context ? `${context}\n\nশিক্ষার্থীর প্রশ্ন: ${text}` : text);
+        for await (const ch of res.stream){ full += ch.text(); body.textContent = cleanAI(full); log.scrollTop = log.scrollHeight; }
+        aiTurns++;
+        break;
+      }catch(e){
+        const msg = String(e && (e.message || e));
+        window.KUMAR_AI_LAST_ERROR = msg;
+        if(/429|quota|exhaust|404|not found/i.test(msg) && aiModelI < AI_MODELS.length - 1 && !full){ aiModelI++; aiChat = null; continue; }
+        aiChat = null;
+        body.textContent = /429|quota|exhaust/i.test(msg) ? 'আজকের জন্য বড় AI-এর ফ্রি সীমা শেষ হয়ে গেছে। কাল আবার চেষ্টা করো, ততক্ষণ আমার নোট থেকে জিজ্ঞেস করো।'
+          : /app.?check|recaptcha|403|permission/i.test(msg) ? 'বড় AI-এর সাথে যোগাযোগে নিরাপত্তা যাচাই ব্যর্থ হলো। অ্যাপটা একবার বন্ধ করে আবার খোলো।'
+          : 'বড় AI থেকে উত্তর আনতে সমস্যা হলো। একটু পরে আবার চেষ্টা করো।';
+        finishBubble(m, body.textContent);
+        return;
+      }
+    }
+    const answer = cleanAI(full) || 'দুঃখিত, এর উত্তর দিতে পারলাম না।';
+    body.textContent = answer;
+    const tag = document.createElement('div'); tag.className = 'kai-tag'; tag.textContent = 'Google Gemini-এর সাহায্যে · ভুল হতে পারে, দরকারে শিক্ষককে জিজ্ঞেস করো';
+    m.appendChild(tag);
+    finishBubble(m, answer);
+  }
+
   /* ---------- UI ---------- */
   const fab = document.createElement('button');
   fab.className = 'kai-fab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Kumar AI: ভয়েস গাইড খোলো');
@@ -149,6 +223,7 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     <div class="kai-log" aria-live="polite"></div>
     <div class="kai-note" hidden></div>
     <div class="kai-chips"></div>
+    <div class="kai-legal">নোটে না থাকা প্রশ্নের উত্তর Google Gemini থেকে আসে, তাই প্রশ্নে নিজের ফোন নম্বর বা ব্যক্তিগত তথ্য লিখো না। Protected by reCAPTCHA: Google <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy</a> &amp; <a href="https://policies.google.com/terms" target="_blank" rel="noopener">Terms</a> apply.</div>
     <form class="kai-in">
       <button type="button" class="kai-mic" aria-label="বলে প্রশ্ন করো">🎤</button>
       <input type="text" placeholder="প্রশ্ন লেখো বা মাইক চাপো" aria-label="Kumar AI-কে প্রশ্ন" autocomplete="off">
@@ -190,9 +265,19 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
   }
 
   // One AI message: text, optional action buttons [{label, run}], optional chips.
+  function bubble(text){
+    const m = document.createElement('div'); m.className = 'kai-m ai';
+    const t = document.createElement('span'); t.className = 'kai-txt'; t.textContent = text; m.appendChild(t);
+    log.appendChild(m); log.scrollTop = log.scrollHeight; return m;
+  }
+  function finishBubble(m, text){
+    if(synth){ const r = document.createElement('button'); r.type = 'button'; r.className = 'kai-say'; r.textContent = '🔊 আবার শোনো';
+      r.onclick = () => { const was = mute; mute = false; speak(text); mute = was; }; m.appendChild(r); }
+    log.scrollTop = log.scrollHeight; speak(text); chips(chipsFor());
+  }
   function say(text, acts, chipList, opts){
     const m = document.createElement('div'); m.className = 'kai-m ai';
-    m.innerHTML = _esc(text);
+    m.innerHTML = '<span class="kai-txt">' + _esc(text) + '</span>';
     if(acts && acts.length){
       const box = document.createElement('div'); box.className = 'kai-acts';
       acts.forEach(a => { const b = document.createElement('button'); b.type = 'button'; b.textContent = a.label; b.onclick = () => { a.run(); }; box.appendChild(b); });
@@ -372,7 +457,8 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
   function explainCh(id){
     const L = LECTURES[id];
     say(`${chLabel(id)}।\n${L.o}\nমূল কথা: ${L.p.slice(0, 3).join(' ')}`,
-      [{label: 'লেকচার শিট খোলো', run: () => openCh(id)}, {label: 'সূত্রগুলো বলো', run: () => formulas(id)}, {label: 'অনুশীলন করো', run: () => practiseCh(id)}]);
+      [{label: 'লেকচার শিট খোলো', run: () => openCh(id)}, {label: 'সূত্রগুলো বলো', run: () => formulas(id)}, {label: 'অনুশীলন করো', run: () => practiseCh(id)}]
+        .concat(aiReady() ? [{label: 'AI থেকে বিস্তারিত', run: () => { me('আরও বিস্তারিত বলো'); askAI(`${chName(id)} অধ্যায়টা সহজ ভাষায় উদাহরণসহ বুঝিয়ে বলো।`, `অধ্যায়: ${chLabel(id)}।`); }}] : []));
   }
   function formulas(id){
     const L = LECTURES[id];
@@ -391,8 +477,12 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     if(has(q, 'চুপ', 'থামো', 'stop', 'থাম')){ stopSpeaking(); say('ঠিক আছে, থামলাম।', null, null, {silent: true}); return; }
     if(q === 'ঠিক আছে' || has(q, 'ধন্যবাদ', 'thank', 'thanks')){ say(`তোমাকেও ধন্যবাদ${firstName() ? ', ' + firstName() : ''}! পড়া চালিয়ে যাও, দরকার হলে আমি আছি।`); return; }
     if(/^(hi|hello|হাই|হ্যালো|আসসালামু|সালাম|নমস্কার|আদাব)/.test(q)){ greet(); return; }
+    if(has(q, 'founder', 'ফাউন্ডার', 'প্রতিষ্ঠাতা', 'বানিয়েছে', 'বানাইছে', 'বানাইসে', 'বানিয়েছেন', 'তৈরি করেছে', 'তৈরি করেছেন', 'বানালো', 'কে বানাল', 'who made', 'who created', 'who built', 'owner', 'মালিক',
+        'প্রফেল', 'profal', 'কুমার স্যার', 'kumar sir', 'স্যার সম্পর্কে', 'স্যারের সম্পর্কে', 'স্যার কে', 'শিক্ষক কে', 'kumar math কী', 'kumar math কি', 'কুমার ম্যাথ')){
+      say(FOUNDER, [{label: 'ফোন করো', run: () => { location.href = 'tel:+8801304532777'; }}], ['তুমি কী পারো?', 'আজ কী পড়বো?']); return;
+    }
     if(has(q, 'তুমি কী পারো', 'তুমি কি পারো', 'কী করতে পারো', 'কি করতে পারো', 'help', 'সাহায্য', 'কে তুমি', 'তুমি কে')){
-      say('আমি যা পারি:\n১. আজকের রুটিনে কী পড়বে বলে দিই।\n২. তোমার দুর্বল অধ্যায় খুঁজে দিই।\n৩. যেকোনো অধ্যায় বা সূত্র বুঝিয়ে বলি, যেমন "ভেক্টর বুঝিয়ে বলো" বা "চল তড়িৎ এর সূত্র"।\n৪. অনুশীলনের সময় প্রশ্ন পড়ে শোনাই, হিন্ট আর ব্যাখ্যা দিই।\n৫. তোমার অগ্রগতি আর পরীক্ষার রেজাল্ট দেখাই।\nমাইক চেপে বাংলায় বললেই হবে।');
+      say('আমি যা পারি:\n১. আজকের রুটিনে কী পড়বে বলে দিই।\n২. তোমার দুর্বল অধ্যায় খুঁজে দিই।\n৩. যেকোনো অধ্যায় বা সূত্র বুঝিয়ে বলি, যেমন "ভেক্টর বুঝিয়ে বলো" বা "চল তড়িৎ এর সূত্র"।\n৪. অনুশীলনের সময় প্রশ্ন পড়ে শোনাই, হিন্ট আর ব্যাখ্যা দিই।\n৫. তোমার অগ্রগতি আর পরীক্ষার রেজাল্ট দেখাই।\n৬. নোটে না থাকা প্রশ্ন, অঙ্ক বা ধারণার উত্তর Google Gemini থেকে এনে বলি।\nআমাকে তৈরি করেছেন Kumar Math-এর প্রতিষ্ঠাতা প্রফেল কুমার। মাইক চেপে বাংলায় বললেই হবে।');
       return;
     }
 
@@ -409,7 +499,8 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       }
       if(has(q, 'ব্যাখ্যা', 'explain', 'উত্তর', 'কেন', 'answer')){
         if(pick === null){ say('আগে নিজে একটা উত্তর দাগাও, তারপর আমি ব্যাখ্যা বলবো। আটকে গেলে হিন্ট চাও।', null, ['একটা হিন্ট দাও', 'প্রশ্নটা পড়ে শোনাও']); return; }
-        say(`${pick === qq.a ? 'তোমার উত্তর ঠিক হয়েছে!' : `তোমার উত্তর ভুল। সঠিক উত্তর ${KEYS[qq.a]}) ${qq.o[qq.a]}।`}\n${qq.e}`); return;
+        say(`${pick === qq.a ? 'তোমার উত্তর ঠিক হয়েছে!' : `তোমার উত্তর ভুল। সঠিক উত্তর ${KEYS[qq.a]}) ${qq.o[qq.a]}।`}\n${qq.e}`,
+          aiReady() ? [{label: 'AI থেকে বিস্তারিত', run: () => { me('আরও বিস্তারিত বুঝিয়ে বলো'); askAI(`এই MCQ-টির উত্তর কেন "${qq.o[qq.a]}" তা ধাপে ধাপে বুঝিয়ে বলো।`, `প্রশ্ন: ${qq.q}\nঅপশন: ${qq.o.map((o, k) => KEYS[k] + ') ' + o).join(', ')}\nসঠিক উত্তর: ${KEYS[qq.a]}) ${qq.o[qq.a]}\nশিক্ষার্থী দিয়েছে: ${KEYS[pick]}) ${qq.o[pick]}`); }}] : null); return;
       }
     }
 
@@ -455,9 +546,12 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
       const top = hits[0].l, more = hits.slice(1).find(h => h.l.id === top.id && h.s >= 0.5 && h.l.kind !== 'q' && h.l.text !== top.text);
       const body = top.kind === 'q' ? top.text.replace(/ উত্তর: /, '\nউত্তর: ') : top.text;
       say(`${body}${more ? '\n' + more.l.text : ''}\n(${chLabel(top.id)} থেকে)`,
-        [{label: 'অধ্যায়টা খোলো', run: () => openCh(top.id)}, {label: 'এর অনুশীলন', run: () => practiseCh(top.id)}]);
+        (aiReady() ? [{label: 'AI থেকে বিস্তারিত', run: () => { me('আরও বিস্তারিত বলো'); askAI(text, `Kumar Math নোটে আছে: "${body}"। এটা আরও সহজ করে, উদাহরণসহ বুঝিয়ে বলো।`); }}] : [])
+          .concat([{label: 'অধ্যায়টা খোলো', run: () => openCh(top.id)}, {label: 'এর অনুশীলন', run: () => practiseCh(top.id)}]));
       return;
     }
+    // Not in the notes: ask Gemini (logged in + online), otherwise explain what we can.
+    if(aiReady() && navigator.onLine){ askAI(text, idQ ? `প্রশ্নটি সম্ভবত ${chLabel(idQ)} অধ্যায়ের।` : ''); return; }
     if(idQ){ explainCh(idQ); return; }
     say('এই প্রশ্নের উত্তর আমার নোটে খুঁজে পেলাম না। অধ্যায়ের নাম বা মূল শব্দটা বলো, যেমন "ভেক্টর বুঝিয়ে বলো" বা "পৃষ্ঠটান কাকে বলে"। কঠিন প্রশ্ন হলে ক্লাসে তোমার শিক্ষককে জিজ্ঞেস করো।',
       null, ['তুমি কী পারো?', 'আজ কী পড়বো?']);
