@@ -506,7 +506,8 @@ body.kai-open main{padding-bottom:min(78vh,640px)}
     }
 
     // Study guide intents
-    if(has(q, 'আজ', 'today', 'রুটিন', 'routine', 'কী পড়ব', 'কি পড়ব', 'কী পড়বো', 'কি পড়বো')){
+    const studyWord = has(q, 'পড়', 'পড়', 'ক্লাস', 'class', 'study', 'পরীক্ষা', 'কাজ', 'টাস্ক', 'task');
+    if(has(q, 'রুটিন', 'routine', 'কী পড়ব', 'কি পড়ব', 'কী পড়ব', 'কি পড়ব') || (has(q, 'আজ', 'today') && studyWord)){
       if(has(q, 'রুটিন', 'routine') && !has(q, 'আজ', 'today')){ say('৩০ দিনের রুটিন খুলে দিচ্ছি।', [{label: 'রুটিন খোলো', run: () => nav('routine')}]); return; }
       const t = todayText(); say(t.text, t.acts); return;
     }
