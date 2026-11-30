@@ -31,6 +31,12 @@ body:not(.has-nav) .km-mbub{bottom:calc(148px + env(safe-area-inset-bottom,0px))
 .km-mback{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:19;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:radial-gradient(circle at 35% 30%,#FFB27A,#F47916);color:#1E205A;font:800 20px Georgia,serif;box-shadow:0 8px 18px rgba(244,121,22,.45);padding:0}
 body:not(.has-nav) .km-mback{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
 body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km-mascot,body.kai-open .km-mbub{display:none!important}
+.km-mascot{will-change:transform}
+.km-mbub.left{border-radius:20px 20px 20px 6px;transform-origin:bottom left}
+.km-pop{position:fixed;z-index:23;pointer-events:none;font-size:22px;animation:kmPop 1s ease-out forwards}
+@keyframes kmPop{0%{opacity:0;transform:translate(-50%,0) scale(.4)}25%{opacity:1;transform:translate(-50%,-16px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-58px) scale(.9)}}
+.km-mascot .ld.jump{animation:kmJump .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes kmJump{0%,100%{transform:none}40%{transform:translateY(-22px) rotate(-10deg)}70%{transform:translateY(-6px) rotate(6deg)}}
 `;
   document.head.appendChild(css);
 
@@ -57,10 +63,20 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
     bubble = document.createElement('div'); bubble.className = 'km-mbub'; bubble.setAttribute('role', 'dialog');
     bubble.innerHTML = `<button class="x" type="button" aria-label="${tl('Close', 'বন্ধ')}">✕</button>${html}`;
     document.body.appendChild(bubble);
+    placeBubble();
     bubble.querySelector('.x').onclick = closeBubble;
     box.classList.add('open');
     if(wire) wire(bubble);
     if(ms) bubTimer = setTimeout(closeBubble, ms);
+  }
+  // the bubble sits just above him, wherever he has walked to
+  function placeBubble(){
+    if(!bubble || box.hidden) return;
+    const r = box.getBoundingClientRect(), left = r.left + r.width / 2 < innerWidth / 2;
+    bubble.classList.toggle('left', left);
+    bubble.style.bottom = Math.max(12, innerHeight - r.top + 4) + 'px';
+    if(left){ bubble.style.left = Math.max(12, r.left) + 'px'; bubble.style.right = 'auto'; }
+    else { bubble.style.right = Math.max(12, innerWidth - r.right) + 'px'; bubble.style.left = 'auto'; }
   }
   const ask = q => { closeBubble(); if(window.KUMAR_AI) KUMAR_AI.askNow(q); };
   function hello(){
@@ -100,6 +116,54 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
     act(['nod', 'think', 'wave'][tipI % 3]);
     showBubble(`<div style="padding-right:18px">${t}</div>`, 5000, b => { b.style.cursor = 'pointer'; b.onclick = e => { if(!e.target.closest('.x')) hello(); }; });
   }
+
+  /* ---------- walking around the screen ---------- */
+  // pos = how far he has moved left (x) and up (y) from his home corner, in pixels
+  const mv = {x: 0, y: 0, tgt: null, walk: 0, face: 0, next: 0, last: 0};
+  const spots = () => {
+    const maxX = Math.max(0, innerWidth - 112), maxY = Math.max(0, Math.min(260, innerHeight * .32));
+    return [[0, 0], [maxX * .33, 0], [maxX * .66, 0], [maxX, 0], [0, maxY], [maxX, maxY], [maxX * .5, 0]].map(([x, y]) => ({x, y}));
+  };
+  const walkTo = (x, y) => { const s = spots(), mx = s[3].x, my = s[4].y; mv.tgt = {x: Math.max(0, Math.min(mx, x)), y: Math.max(0, Math.min(my, y))}; };
+  const roam = () => { const s = spots().filter(p => Math.hypot(p.x - mv.x, p.y - mv.y) > 60); const p = s[Math.floor(Math.random() * s.length)]; if(p) walkTo(p.x, p.y); };
+  const busy = () => box.hidden || document.hidden || bubble || box.classList.contains('drag');
+  function moveLoop(now){
+    requestAnimationFrame(moveLoop);
+    const dt = Math.min(.05, (now - (mv.last || now)) / 1000); mv.last = now;
+    if(reduce || box.hidden) return;
+    if(!mv.tgt && !busy() && now > mv.next){ roam(); }
+    if(mv.tgt && !busy()){
+      const dx = mv.tgt.x - mv.x, dy = mv.tgt.y - mv.y, d = Math.hypot(dx, dy), step = 78 * dt;
+      if(d <= step){ mv.x = mv.tgt.x; mv.y = mv.tgt.y; mv.tgt = null; mv.next = now + 9000 + Math.random() * 9000; if(Math.random() < .5) act(['wave', 'nod', 'hop'][Math.floor(Math.random() * 3)]); }
+      else { mv.x += dx / d * step; mv.y += dy / d * step; }
+      // moving left on screen = x grows; face the way he walks
+      mv.face = Math.abs(dx) > 4 ? (dx > 0 ? -1.15 : 1.15) : 0;
+      mv.walk = Math.min(1, mv.walk + dt * 4);
+    } else { mv.walk = Math.max(0, mv.walk - dt * 4); if(!mv.walk) mv.face = 0; }
+    box.style.transform = `translate(${-mv.x}px,${-mv.y}px)`;
+    if(bubble) placeBubble();
+  }
+  requestAnimationFrame(moveLoop);
+  mv.next = performance.now() + 8000;
+  addEventListener('resize', () => { if(mv.tgt) walkTo(mv.tgt.x, mv.tgt.y); const s = spots(); mv.x = Math.min(mv.x, s[3].x); mv.y = Math.min(mv.y, s[4].y); });
+
+  /* ---------- he reacts whenever the student touches something ---------- */
+  const look = {x: 0, y: 0, until: 0};
+  let lastTouch = 0, touches = 0;
+  const POPS = ['✨', '⭐', '👍', '💡', '🎉', '📚', '✏️', '💯'];
+  document.addEventListener('pointerdown', e => {
+    if(box.hidden || e.target.closest('.km-mascot,.km-mbub,.km-mback')) return;
+    const now = performance.now(); if(now - lastTouch < 900) return; lastTouch = now; touches++;
+    const r = box.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .3;
+    look.x = Math.max(-1, Math.min(1, (e.clientX - cx) / 260)); look.y = Math.max(-1, Math.min(1, (e.clientY - cy) / 260)); look.until = now + 1600;
+    if(reduce) return;
+    act(['hop', 'wave', 'spin', 'cheer', 'nod'][touches % 5]);
+    const pop = document.createElement('div'); pop.className = 'km-pop'; pop.textContent = POPS[touches % POPS.length];
+    pop.style.left = cx + 'px'; pop.style.top = (r.top - 6) + 'px'; document.body.appendChild(pop); setTimeout(() => pop.remove(), 1000);
+    const ld = box.querySelector('.ld'); if(ld){ ld.classList.remove('jump'); void ld.offsetWidth; ld.classList.add('jump'); }
+    // now and then he walks over towards where the student tapped
+    if(touches % 4 === 0 && !bubble){ walkTo(innerWidth - 50 - e.clientX, mv.y); }
+  }, {capture: true, passive: true});
 
   /* ---------- 3D (three.js, built from your mascot file) ---------- */
   let started = false, act = () => {};
@@ -219,7 +283,7 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
       const so = new THREE.Mesh(new THREE.BoxGeometry(.58, .14, .92), dark); so.position.set(0, -1.86, .16); g.add(so);
       return g;
     };
-    mascot.add(leg(-.44), leg(.44));
+    const legL = leg(-.44), legR = leg(.44); mascot.add(legL, legR);
 
     // floating math shapes and a little book (student things)
     const floats = [];
@@ -235,13 +299,15 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
 
     // actions: wave (salute), nod, hop, think
     let action = '', actT = 0;
-    act = name => { action = name; actT = name === 'hop' ? .8 : 1.6; };
+    act = name => { action = name; actT = name === 'hop' ? .8 : name === 'spin' ? 1 : 1.6; };
+    let faceYaw = 0;
 
     // drag sideways to turn him; tap to talk
     let drag = null, yaw = 0, yawV = 0;
-    box.addEventListener('pointerdown', e => { if(e.target.closest('.mx')) return; drag = {x: e.clientX, moved: 0}; box.setPointerCapture(e.pointerId); });
+    box.addEventListener('pointerdown', e => { if(e.target.closest('.mx')) return; drag = {x: e.clientX, moved: 0}; box.classList.add('drag'); box.setPointerCapture(e.pointerId); });
     box.addEventListener('pointermove', e => { if(!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; drag.moved += Math.abs(dx); yaw += dx * .03; yawV = dx * .03; });
-    box.addEventListener('pointerup', () => { const tap = drag && drag.moved < 6; drag = null; if(tap) hello(); });
+    box.addEventListener('pointerup', () => { const tap = drag && drag.moved < 6; drag = null; box.classList.remove('drag'); if(tap) hello(); });
+    box.addEventListener('pointercancel', () => { drag = null; box.classList.remove('drag'); });
 
     // loop: about 30 frames a second, paused when hidden
     const clock = new THREE.Clock(); let last = 0;
@@ -253,8 +319,14 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
       const hov = reduce ? 0 : Math.sin(t * 2.2) * .06;
       mascot.position.y = .25 + hov; shadow.scale.setScalar(1 - hov * .8);
       if(!drag){ yawV *= .92; yaw += yawV; yaw *= .97; }
-      mascot.rotation.y = yaw + (reduce ? 0 : Math.sin(t * .5) * .18);
-      head.rotation.y = reduce ? 0 : Math.sin(t * .85) * .14; head.rotation.x = 0; head.rotation.z = Math.cos(t) * .03;
+      faceYaw += (mv.face - faceYaw) * .12;
+      const w = mv.walk, looking = performance.now() < look.until;
+      mascot.rotation.y = yaw + faceYaw + (reduce ? 0 : Math.sin(t * .5) * .18 * (1 - w));
+      head.rotation.y = looking ? look.x * .7 : (reduce ? 0 : Math.sin(t * .85) * .14); head.rotation.x = looking ? look.y * .35 : 0; head.rotation.z = Math.cos(t) * .03;
+      // walking: legs and arms swing, body bobs
+      const sw = Math.sin(t * 11) * .6 * w;
+      legL.rotation.x = sw; legR.rotation.x = -sw; aL.sh.rotation.x = -sw * .7; aR.sh.rotation.x = sw * .7;
+      mascot.position.y += Math.abs(Math.sin(t * 11)) * .14 * w;
       const blink = (t % 4.5) > 4.35 ? .1 : 1; eL.scale.y = eR.scale.y = blink;
       aL.sh.rotation.z = -.18 + Math.sin(t * 2.2) * .05; aL.el.rotation.x = -.35; aR.sh.rotation.z = .28; aR.el.rotation.x = -.75;
       if(actT > 0){
@@ -263,6 +335,8 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
         else if(action === 'nod'){ head.rotation.x = Math.sin(t * 9) * .18; }
         else if(action === 'hop'){ mascot.position.y += Math.sin((.8 - actT) / .8 * Math.PI) * .45; }
         else if(action === 'think'){ aL.sh.rotation.z = -1.2; aL.el.rotation.x = -1.6; head.rotation.z = .12; }
+        else if(action === 'spin'){ mascot.rotation.y += (1 - Math.max(0, actT)) * Math.PI * 2; mascot.position.y += Math.sin((1 - actT) * Math.PI) * .3; }
+        else if(action === 'cheer'){ aL.sh.rotation.z = -2.5 + Math.sin(t * 12) * .2; aR.sh.rotation.z = 2.5 - Math.sin(t * 12) * .2; aR.el.rotation.x = -.3; mascot.position.y += Math.abs(Math.sin(t * 8)) * .2; }
       }
       ruler.position.y = .36 + Math.sin(t * 3.2) * .05; ruler.rotation.y = Math.sin(t * 1.5) * .25;
       floats.forEach(f => { f.mesh.position.y = f.y + Math.sin(t * f.sp + f.ph) * .16; if(!f.book){ f.mesh.rotation.x += .012; f.mesh.rotation.y += .018; } else f.mesh.rotation.y = Math.sin(t) * .4; });
