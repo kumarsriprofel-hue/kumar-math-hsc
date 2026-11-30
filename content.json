@@ -5,5 +5,7 @@
       "videos": [],
       "note": ""
     }
-  }
+  },
+  "subjects": {},
+  "_subjects_help": "Videos for any class/subject: \"subjects\": {\"ssc-physics\": {\"videos\": [{\"title\": \"Motion, class 1\", \"url\": \"https://youtu.be/...\"}]}}. Keys are <class>-<subject>, e.g. primary-math, junior-science, ssc-hmath, hsc-biology, admission-engineering, skills-python."
 }

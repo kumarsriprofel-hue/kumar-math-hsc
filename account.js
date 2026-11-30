@@ -73,7 +73,7 @@
     if(started) return; started = true;
     installViews();
     document.getElementById('acctBtn').onclick = () => go('profile');
-    app.innerHTML = '<section class="card empty"><div class="muted">লোড হচ্ছে…</div></section>';
+    app.innerHTML = '<section class="card empty"><div class="muted">' + tl(`Loading…`,`লোড হচ্ছে…`) + '</div></section>';
     auth.getRedirectResult().catch(e => { window.KM_LOGIN_ERROR = e && e.code; });
     auth.onAuthStateChanged(async u => {
       user = u;
@@ -188,11 +188,11 @@
     return gisP;
   }
   async function onGisCredential(resp){
-    loginMsg('লগইন হচ্ছে…');
+    loginMsg('' + tl(`Signing in…`,`লগইন হচ্ছে…`) + '');
     try{ await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(resp && resp.credential)); }
     catch(e){
       const c = e && e.code;
-      loginMsg(c === 'auth/network-request-failed' ? 'ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করো।' : 'লগইন করা যায়নি। আবার চেষ্টা করো।', true);
+      loginMsg(c === 'auth/network-request-failed' ? '' + tl(`No internet connection. Turn it on and try again.`,`ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করো।`) + '' : '' + tl(`Sign-in failed. Please try again.`,`লগইন করা যায়নি। আবার চেষ্টা করো।`) + '', true);
     }
   }
   async function renderGis(){
@@ -220,11 +220,11 @@
     try{ await auth.signInWithPopup(provider); }
     catch(e){
       const c = e && e.code;
-      if(c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment'){ try{ await auth.signInWithRedirect(provider); }catch(e2){ msg('লগইন করা যায়নি। আবার চেষ্টা করো।'); } }
+      if(c === 'auth/popup-blocked' || c === 'auth/operation-not-supported-in-this-environment'){ try{ await auth.signInWithRedirect(provider); }catch(e2){ msg('' + tl(`Sign-in failed. Please try again.`,`লগইন করা যায়নি। আবার চেষ্টা করো।`) + ''); } }
       else if(c === 'auth/popup-closed-by-user' || c === 'auth/cancelled-popup-request') msg('');
-      else if(c === 'auth/network-request-failed') msg('ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করো।');
-      else if(c === 'auth/unauthorized-domain') msg('এই ওয়েব ঠিকানা Firebase-এর Authorized domains তালিকায় নেই। শিক্ষককে জানাও।');
-      else msg('লগইন করা যায়নি। আবার চেষ্টা করো।');
+      else if(c === 'auth/network-request-failed') msg('' + tl(`No internet connection. Turn it on and try again.`,`ইন্টারনেট সংযোগ নেই। সংযোগ চালু করে আবার চেষ্টা করো।`) + '');
+      else if(c === 'auth/unauthorized-domain') msg('' + tl(`This web address is not in Firebase Authorized domains. Tell your teacher.`,`এই ওয়েব ঠিকানা Firebase-এর Authorized domains তালিকায় নেই। শিক্ষককে জানাও।`) + '');
+      else msg('' + tl(`Sign-in failed. Please try again.`,`লগইন করা যায়নি। আবার চেষ্টা করো।`) + '');
     }
   }
   async function signOut(){
@@ -237,26 +237,26 @@
   /* ---------- profile form ---------- */
   function profileFields(p){
     return `
-      <div class="field"><label for="pName">তোমার নাম *</label><input id="pName" maxlength="80" autocomplete="name" value="${esc(p.name || (user && user.displayName) || '')}"></div>
-      <div class="field"><label for="pBatch">ব্যাচ</label><input id="pBatch" maxlength="40" placeholder="যেমন: HSC 2027, সকাল ৮টা" value="${esc(p.batch || '')}"></div>
-      <div class="field"><label for="pPhone">ফোন নম্বর (না দিলেও চলবে)</label><input id="pPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="${esc(p.phone || '')}"></div>`;
+      <div class="field"><label for="pName">${tl(`Your name *`,`তোমার নাম *`)}</label><input id="pName" maxlength="80" autocomplete="name" value="${esc(p.name || (user && user.displayName) || '')}"></div>
+      <div class="field"><label for="pBatch">${tl(`Class / batch`,`ব্যাচ`)}</label><input id="pBatch" maxlength="40" placeholder="${tl(`e.g. HSC 2027, Class 8, morning batch`,`যেমন: HSC 2027, সকাল ৮টা`)}" value="${esc(p.batch || '')}"></div>
+      <div class="field"><label for="pPhone">${tl(`Phone number (optional)`,`ফোন নম্বর (না দিলেও চলবে)`)}</label><input id="pPhone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" value="${esc(p.phone || '')}"></div>`;
   }
   async function saveProfile(btn, say){
     const name = document.getElementById('pName').value.trim().replace(/\s+/g, ' ');
     const batch = document.getElementById('pBatch').value.trim().replace(/\s+/g, ' ');
     const phone = toBnDigits(document.getElementById('pPhone').value.trim());
-    if(!name){ say('তোমার নাম লেখো।', true); return false; }
-    if(phone && !/^[0-9+\- ]{6,20}$/.test(phone)){ say('ফোন নম্বরে শুধু সংখ্যা দাও।', true); return false; }
-    btn.disabled = true; say('সেভ হচ্ছে…');
+    if(!name){ say('' + tl(`Please write your name.`,`তোমার নাম লেখো।`) + '', true); return false; }
+    if(phone && !/^[0-9+\- ]{6,20}$/.test(phone)){ say('' + tl(`Use only digits in the phone number.`,`ফোন নম্বরে শুধু সংখ্যা দাও।`) + '', true); return false; }
+    btn.disabled = true; say('' + tl(`Saving…`,`সেভ হচ্ছে…`) + '');
     const data = {name, batch, phone, email: (user.email || '').toLowerCase(), updatedAt: TS(), lastSeen: TS()};
     if(!profile){ data.createdAt = TS(); data.progress = JSON.parse(JSON.stringify(S)); data.stats = computeStats(); }
     try{
       await timeout(ref().set(data, {merge: !!profile}), 5000);   // offline: saved on the phone, sent when online
       profile = Object.assign({}, profile || {}, {name, batch, phone, email: data.email});
-      cacheProfile(); setAcctBtn(); publishProgress(); btn.disabled = false; say('সেভ হয়েছে।');
+      cacheProfile(); setAcctBtn(); publishProgress(); btn.disabled = false; say('' + tl(`Saved.`,`সেভ হয়েছে।`) + '');
       return true;
     }catch(e){
-      btn.disabled = false; say('সেভ করা যায়নি। আবার চেষ্টা করো।', true); return false;
+      btn.disabled = false; say('' + tl(`Could not save. Please try again.`,`সেভ করা যায়নি। আবার চেষ্টা করো।`) + '', true); return false;
     }
   }
 
@@ -268,7 +268,7 @@
       if(!user || !profile) return;
       const hi = document.createElement('section');
       hi.className = 'hello';
-      hi.innerHTML = `<b>স্বাগতম, ${esc(profile.name)}</b>${isTeacher() ? '<button class="btn alt" id="toDash">শিক্ষক ড্যাশবোর্ড</button>' : ''}`;
+      hi.innerHTML = `<b>${tl(`Welcome, ${esc(profile.name)}`,`স্বাগতম, ${esc(profile.name)}`)}</b>${isTeacher() ? '<button class="btn alt" id="toDash">' + tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`) + '</button>' : ''}`;
       app.prepend(hi);
       const t = document.getElementById('toDash'); if(t) t.onclick = () => go('teacher');
       if(window.KM_EXAMS) KM_EXAMS.homeCard(hi);
@@ -278,30 +278,30 @@
     VIEWS.login = function(){
       app.innerHTML = `
       <section class="card" style="display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;padding-block:36px">
-        <div class="eyebrow">এইচএসসি বিজ্ঞান বিভাগ</div>
-        <h1>Kumar Math-এ স্বাগতম</h1>
-        <p class="muted" style="margin:0;max-width:36ch">লগইন করলে তোমার অনুশীলন, পরীক্ষার ফলাফল আর রুটিন যেকোনো ফোন বা কম্পিউটারে সেভ থাকবে।</p>
+        <div class="eyebrow">${tl(`Free learning for every student`,`সব শিক্ষার্থীর জন্য ফ্রি পড়াশোনা`)}</div>
+        <h1>${tl(`Welcome to Kumar Math`,`Kumar Math-এ স্বাগতম`)}</h1>
+        <p class="muted" style="margin:0;max-width:36ch">${tl(`Log in to keep your practice, exam results and routine saved on any phone or computer.`,`লগইন করলে তোমার অনুশীলন, পরীক্ষার ফলাফল আর রুটিন যেকোনো ফোন বা কম্পিউটারে সেভ থাকবে।`)}</p>
         <div id="gisBtn" style="min-height:44px;width:100%;max-width:320px;display:flex;justify-content:center"></div>
-        <button class="btn gbtn" id="gLogin" hidden>${GOOGLE_G}<span>Google দিয়ে লগইন করো</span></button>
+        <button class="btn gbtn" id="gLogin" hidden>${GOOGLE_G}<span>${tl(`Continue with Google`,`Google দিয়ে লগইন করো`)}</span></button>
         <div class="msg" id="loginMsg" role="status"></div>
-        <a class="msg" href="privacy.html" target="_blank" rel="noopener">প্রাইভেসি পলিসি</a>
+        <a class="msg" href="privacy.html" target="_blank" rel="noopener">${tl(`Privacy policy`,`প্রাইভেসি পলিসি`)}</a>
       </section>`;
       document.getElementById('gLogin').onclick = signIn;
       renderGis().then(ok => { if(!ok){ const b = document.getElementById('gLogin'); if(b) b.hidden = false; } });
       if(alertAfterSignOut){ loginMsg(alertAfterSignOut); alertAfterSignOut = ''; }
-      if(window.KM_LOGIN_ERROR === 'auth/unauthorized-domain'){ const m = document.getElementById('loginMsg'); m.textContent = 'এই ওয়েব ঠিকানা Firebase-এর Authorized domains তালিকায় নেই।'; m.classList.add('err'); }
+      if(window.KM_LOGIN_ERROR === 'auth/unauthorized-domain'){ const m = document.getElementById('loginMsg'); m.textContent = '' + tl(`This web address is not in Firebase Authorized domains.`,`এই ওয়েব ঠিকানা Firebase-এর Authorized domains তালিকায় নেই।`) + ''; m.classList.add('err'); }
     };
 
     VIEWS.setup = function(){
       app.innerHTML = `
       <section style="display:flex;flex-direction:column;gap:6px">
-        <div class="eyebrow">প্রথমবার লগইন</div>
-        <h1>তোমার পরিচয় দাও</h1>
+        <div class="eyebrow">${tl(`First login`,`প্রথমবার লগইন`)}</div>
+        <h1>${tl(`Tell us about you`,`তোমার পরিচয় দাও`)}</h1>
         <div class="muted">${esc(user.email || '')}</div>
       </section>
       <section class="card" style="display:flex;flex-direction:column;gap:14px">
         ${profileFields({})}
-        <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="pSave">শুরু করো</button><button class="btn alt" id="pOut">অন্য অ্যাকাউন্ট</button></div>
+        <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="pSave">${tl(`Get started`,`শুরু করো`)}</button><button class="btn alt" id="pOut">${tl(`Use another account`,`অন্য অ্যাকাউন্ট`)}</button></div>
         <div class="msg" id="pMsg" role="status"></div>
       </section>`;
       const say = (t, err) => { const m = document.getElementById('pMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
@@ -320,21 +320,21 @@
       app.innerHTML = `
       <section class="card who">
         <div class="av" aria-hidden="true">${esc((p.name || '?').charAt(0).toUpperCase())}</div>
-        <div style="min-width:0"><div class="nm">${esc(p.name || '')}</div><div class="muted">${esc(user.email || '')}</div>${p.batch ? `<div class="muted">ব্যাচ: ${esc(p.batch)}</div>` : ''}</div>
+        <div style="min-width:0"><div class="nm">${esc(p.name || '')}</div><div class="muted">${esc(user.email || '')}</div>${p.batch ? `<div class="muted">${tl(`Batch: ${esc(p.batch)}`,`ব্যাচ: ${esc(p.batch)}`)}</div>` : ''}</div>
       </section>
-      ${isTeacher() ? `<section class="card hello"><b>শিক্ষক ড্যাশবোর্ড</b><button class="btn" id="toDash">শিক্ষার্থীদের ফলাফল দেখো</button></section>` : ''}
+      ${isTeacher() ? `<section class="card hello"><b>${tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`)}</b><button class="btn" id="toDash">${tl(`View students' results`,`শিক্ষার্থীদের ফলাফল দেখো`)}</button></section>` : ''}
       <section class="card" style="display:flex;flex-direction:column;gap:14px">
-        <h2>প্রোফাইল</h2>
+        <h2>${tl(`Profile`,`প্রোফাইল`)}</h2>
         ${profileFields(p)}
-        <div class="actions" style="justify-content:flex-start"><button class="btn" id="pSave">সেভ করো</button></div>
+        <div class="actions" style="justify-content:flex-start"><button class="btn" id="pSave">${tl(`Save`,`সেভ করো`)}</button></div>
         <div class="msg" id="pMsg" role="status"></div>
       </section>
       <section class="card" style="display:flex;flex-direction:column;gap:12px">
-        <h2>অ্যাকাউন্ট</h2>
-        <div class="muted">তোমার অগ্রগতি অনলাইনে সেভ থাকে। অন্য ফোনে একই Google অ্যাকাউন্টে লগইন করলে সব পাবে।</div>
+        <h2>${tl(`Account`,`অ্যাকাউন্ট`)}</h2>
+        <div class="muted">${tl(`Your progress is saved online. Log in with the same Google account on another phone to get everything.`,`তোমার অগ্রগতি অনলাইনে সেভ থাকে। অন্য ফোনে একই Google অ্যাকাউন্টে লগইন করলে সব পাবে।`)}</div>
         <div class="actions" style="justify-content:flex-start">
-          <button class="btn alt" id="pOut">লগআউট</button>
-          <button class="btn danger" id="pDel">অ্যাকাউন্ট মুছে ফেলো</button>
+          <button class="btn alt" id="pOut">${tl(`Log out`,`লগআউট`)}</button>
+          <button class="btn danger" id="pDel">${tl(`Delete account`,`অ্যাকাউন্ট মুছে ফেলো`)}</button>
         </div>
         <div class="msg" id="dMsg" role="status"></div>
       </section>`;
@@ -344,8 +344,8 @@
       const t = document.getElementById('toDash'); if(t) t.onclick = () => go('teacher');
       document.getElementById('pDel').onclick = async e => {
         const b = e.currentTarget, sayD = say('dMsg');
-        if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = 'নিশ্চিত? সব ফলাফল মুছে যাবে, আবার চাপো'; return; }
-        b.disabled = true; sayD('মুছছে…');
+        if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = '' + tl(`Sure? All results will be deleted. Tap again`,`নিশ্চিত? সব ফলাফল মুছে যাবে, আবার চাপো`) + ''; return; }
+        b.disabled = true; sayD('' + tl(`Deleting…`,`মুছছে…`) + '');
         try{
           clearTimeout(syncTimer); syncTimer = null;
           await ref().delete();
@@ -355,7 +355,7 @@
             if(err && err.code === 'auth/requires-recent-login'){
               // Data is already deleted; Google asks for a fresh login before removing the login itself.
               try{ localStorage.removeItem(STORE); localStorage.removeItem(PKEY()); }catch(x){}
-              alertAfterSignOut = 'তোমার সব তথ্য মুছে গেছে। লগইনটিও মুছতে আবার লগইন করে প্রোফাইল থেকে আবার "অ্যাকাউন্ট মুছে ফেলো" চাপো।';
+              alertAfterSignOut = '' + tl(`All your data was deleted. To also remove your login, sign in again and tap "Delete account" in your profile again.`,`তোমার সব তথ্য মুছে গেছে। লগইনটিও মুছতে আবার লগইন করে প্রোফাইল থেকে আবার "অ্যাকাউন্ট মুছে ফেলো" চাপো।`) + '';
               await auth.signOut();
               return;
             }
@@ -363,8 +363,8 @@
           }
           try{ localStorage.removeItem(STORE); localStorage.removeItem(PKEY()); }catch(x){}
         }catch(err){
-          b.disabled = false; delete b.dataset.sure; b.textContent = 'অ্যাকাউন্ট মুছে ফেলো';
-          sayD('মুছতে পারিনি। ইন্টারনেট চালু করে আবার চেষ্টা করো।', true);
+          b.disabled = false; delete b.dataset.sure; b.textContent = tl('Delete account','অ্যাকাউন্ট মুছে ফেলো');
+          sayD('' + tl(`Could not delete. Turn on the internet and try again.`,`মুছতে পারিনি। ইন্টারনেট চালু করে আবার চেষ্টা করো।`) + '', true);
         }
       };
     };
@@ -373,23 +373,23 @@
       if(!isTeacher()){ go('home'); return; }
       app.innerHTML = `
       <section style="display:flex;flex-direction:column;gap:6px">
-        <div class="eyebrow">শুধু শিক্ষকের জন্য</div>
-        <h1>শিক্ষার্থীদের ফলাফল</h1>
-        <div class="muted" id="tSum">লোড হচ্ছে…</div>
+        <div class="eyebrow">${tl(`Teachers only`,`শুধু শিক্ষকের জন্য`)}</div>
+        <h1>${tl(`Students' results`,`শিক্ষার্থীদের ফলাফল`)}</h1>
+        <div class="muted" id="tSum">${tl(`Loading…`,`লোড হচ্ছে…`)}</div>
       </section>
       <div class="filters">
-        <div class="field"><label for="tFind">নাম বা ফোন খোঁজো</label><input id="tFind" type="search"></div>
-        <div class="field"><label for="tBatch">ব্যাচ</label><select id="tBatch"><option value="">সব ব্যাচ</option></select></div>
+        <div class="field"><label for="tFind">${tl(`Search name or phone`,`নাম বা ফোন খোঁজো`)}</label><input id="tFind" type="search"></div>
+        <div class="field"><label for="tBatch">${tl(`Batch`,`ব্যাচ`)}</label><select id="tBatch"><option value="">${tl(`All batches`,`সব ব্যাচ`)}</option></select></div>
       </div>
       <div id="tList" class="chlist"></div>
-      <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="tReload">আবার লোড করো</button></div>`;
+      <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="tReload">${tl(`Reload`,`আবার লোড করো`)}</button></div>`;
       document.getElementById('tReload').onclick = () => VIEWS.teacher();
       try{
         const snap = await db.collection('students').orderBy('lastSeen', 'desc').limit(1000).get();
         teacherRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()))
           .filter(r => r.id !== user.uid && !TEACHERS.includes(String(r.email || '').toLowerCase()));
       }catch(e){
-        document.getElementById('tSum').textContent = 'তালিকা আনা যায়নি। ইন্টারনেট সংযোগ ও Firebase নিয়ম (rules) দেখো।';
+        document.getElementById('tSum').textContent = '' + tl(`Could not load the list. Check the internet and Firebase rules.`,`তালিকা আনা যায়নি। ইন্টারনেট সংযোগ ও Firebase নিয়ম (rules) দেখো।`) + '';
         document.getElementById('tSum').classList.add('err'); return;
       }
       const batches = [...new Set(teacherRows.map(r => r.batch || '').filter(Boolean))].sort();
@@ -401,15 +401,15 @@
         const week = Date.now() - 7 * 86400000;
         const active = rows.filter(r => seen(r) > week).length;
         const acc = rows.filter(r => r.stats && r.stats.tried).map(r => r.stats.right / r.stats.tried);
-        document.getElementById('tSum').textContent = `${bn(rows.length)} জন শিক্ষার্থী · গত ৭ দিনে সক্রিয় ${bn(active)} জন` + (acc.length ? ` · গড় সঠিক ${bn(Math.round(acc.reduce((a, b) => a + b, 0) / acc.length * 100))}%` : '');
+        document.getElementById('tSum').textContent = `${tl(`${bn(rows.length)} students · ${bn(active)} active in the last 7 days`,`${bn(rows.length)} জন শিক্ষার্থী · গত ৭ দিনে সক্রিয় ${bn(active)} জন`)}` + (acc.length ? `${tl(` · average correct ${bn(Math.round(acc.reduce((a, b) => a + b, 0) / acc.length * 100))}%`,` · গড় সঠিক ${bn(Math.round(acc.reduce((a, b) => a + b, 0) / acc.length * 100))}%`)}` : '');
         const box = document.getElementById('tList');
         box.innerHTML = rows.length ? rows.map(r => {
           const s = r.stats || {}, pct = s.tried ? Math.round(s.right / s.tried * 100) : 0;
           return `<button class="st" data-id="${esc(r.id)}">
-            <div class="top"><b>${esc(r.name || '(নাম নেই)')}</b><span class="msg">${esc(when(seen(r)))}</span></div>
+            <div class="top"><b>${esc(r.name || '' + tl(`(no name)`,`(নাম নেই)`) + '')}</b><span class="msg">${esc(when(seen(r)))}</span></div>
             <div class="msg">${esc([r.batch, r.phone].filter(Boolean).join(' · ') || r.email || '')}</div>
-            <div class="nums"><span><b>${bn(s.tried || 0)}</b>/${bn(s.total || 0)} প্রশ্ন</span><span><b>${bn(pct)}%</b> সঠিক</span><span><b>${bn(s.days || 0)}</b>/৩০ দিন</span></div>
-          </button>`; }).join('') : '<div class="empty card"><div class="muted">কোনো শিক্ষার্থী পাওয়া যায়নি।</div></div>';
+            <div class="nums"><span><b>${bn(s.tried || 0)}</b>/${bn(s.total || 0)} ${tl(`questions`,`প্রশ্ন`)}</span><span><b>${bn(pct)}%</b> ${tl(`correct`,`সঠিক`)}</span><span><b>${bn(s.days || 0)}</b>/${bn(30)} ${tl(`days`,`দিন`)}</span></div>
+          </button>`; }).join('') : '<div class="empty card"><div class="muted">' + tl(`No students found.`,`কোনো শিক্ষার্থী পাওয়া যায়নি।`) + '</div></div>';
         box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('student', b.dataset.id));
       };
       document.getElementById('tFind').oninput = draw; sel.onchange = draw; draw();
@@ -423,8 +423,8 @@
         const ids = SUBJECTS[subj].papers[p].map((_, i) => `${subj}-${p}-${i + 1}`);
         return `<h3>${SUBJECTS[subj].name} ${paperName(p)}</h3>` + ids.map(cid => {
           const [rt, tr, tot] = ch[cid] || [0, 0, 0];
-          const tag = tr >= 3 && rt / tr < 0.5 ? '<span class="pill weak">দুর্বল</span>' : (tr >= 3 && rt / tr >= 0.8 ? '<span class="pill good">ভালো</span>' : '');
-          return `<div class="chrow"><span class="code">${chCode(cid)}</span><span style="min-width:0">${chName(cid)} ${tag}<span class="meter" style="display:block;margin-top:4px"><i style="width:${tot ? Math.round(rt / tot * 100) : 0}%"></i></span></span><span class="sc">${bn(rt)}/${bn(tr)} সঠিক</span></div>`;
+          const tag = tr >= 3 && rt / tr < 0.5 ? '<span class="pill weak">' + tl(`weak`,`দুর্বল`) + '</span>' : (tr >= 3 && rt / tr >= 0.8 ? '<span class="pill good">' + tl(`good`,`ভালো`) + '</span>' : '');
+          return `<div class="chrow"><span class="code">${chCode(cid)}</span><span style="min-width:0">${chName(cid)} ${tag}<span class="meter" style="display:block;margin-top:4px"><i style="width:${tot ? Math.round(rt / tot * 100) : 0}%"></i></span></span><span class="sc">${bn(rt)}/${bn(tr)} ${tl(`correct`,`সঠিক`)}</span></div>`;
         }).join('');
       };
       const exams = (s.exams || []).map(h => `<div class="chrow" style="grid-template-columns:minmax(0,1fr) auto"><span>${esc(h.title)} <span class="msg">${esc(when(h.t))}</span></span><span class="sc">${bn(h.right)}/${bn(h.total)}</span></div>`).join('');
@@ -433,16 +433,16 @@
         <div class="av" aria-hidden="true">${esc((r.name || '?').charAt(0).toUpperCase())}</div>
         <div style="min-width:0"><div class="nm">${esc(r.name || '')}</div>
           <div class="muted">${esc([r.batch, r.phone].filter(Boolean).join(' · '))}</div><div class="muted">${esc(r.email || '')}</div>
-          <div class="msg">শেষ সক্রিয়: ${esc(when(seen(r)))}</div></div>
+          <div class="msg">${tl(`Last active: ${esc(when(seen(r)))}`,`শেষ সক্রিয়: ${esc(when(seen(r)))}`)}</div></div>
       </section>
       <section class="card stats">
-        <div class="stat"><b>${bn(s.tried || 0)}/${bn(s.total || 0)}</b><span>প্রশ্ন চেষ্টা</span></div>
-        <div class="stat"><b>${bn(pct)}%</b><span>সঠিক (চেষ্টার মধ্যে)</span></div>
-        <div class="stat"><b>${bn(s.days || 0)}/৩০</b><span>রুটিনের দিন শেষ</span></div>
-        <div class="stat"><b>${s.start ? esc(bn(s.start)) : '—'}</b><span>রুটিন শুরু</span></div>
+        <div class="stat"><b>${bn(s.tried || 0)}/${bn(s.total || 0)}</b><span>${tl(`questions tried`,`প্রশ্ন চেষ্টা`)}</span></div>
+        <div class="stat"><b>${bn(pct)}%</b><span>${tl(`correct (of tried)`,`সঠিক (চেষ্টার মধ্যে)`)}</span></div>
+        <div class="stat"><b>${bn(s.days || 0)}/${bn(30)}</b><span>${tl(`routine days done`,`রুটিনের দিন শেষ`)}</span></div>
+        <div class="stat"><b>${s.start ? esc(bn(s.start)) : '—'}</b><span>${tl(`routine start`,`রুটিন শুরু`)}</span></div>
       </section>
       <section class="card" style="display:flex;flex-direction:column;gap:4px">${group('phy', 1)}${group('phy', 2)}${group('chem', 1)}${group('chem', 2)}</section>
-      <section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>সাম্প্রতিক অনুশীলন ও পরীক্ষা</h3>${exams || '<div class="muted">এখনো কিছু নেই।</div>'}</section>
+      <section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>${tl(`Recent practice and tests`,`সাম্প্রতিক অনুশীলন ও পরীক্ষা`)}</h3>${exams || '<div class="muted">' + tl(`Nothing yet.`,`এখনো কিছু নেই।`) + '</div>'}</section>
       <div id="stuExams"></div>`;
       if(window.KM_EXAMS) KM_EXAMS.studentSection(id, document.getElementById('stuExams'));
     };
@@ -455,8 +455,8 @@
     const d = new Date(ms), today = new Date(); today.setHours(0, 0, 0, 0);
     const day = new Date(ms); day.setHours(0, 0, 0, 0);
     const diff = Math.round((today - day) / 86400000);
-    if(diff === 0) return 'আজ'; if(diff === 1) return 'গতকাল';
-    if(diff < 7) return bn(diff) + ' দিন আগে';
+    if(diff === 0) return tl('today','আজ'); if(diff === 1) return tl('yesterday','গতকাল');
+    if(diff < 7) return bn(diff) + tl(' days ago',' দিন আগে');
     return bn(d.getDate()) + '/' + bn(d.getMonth() + 1) + '/' + bn(d.getFullYear());
   }
 })();

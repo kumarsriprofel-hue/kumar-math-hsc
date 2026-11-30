@@ -2,8 +2,8 @@
 <html lang="bn">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kumar Math HSC</title>
-<meta name="description" content="এইচএসসি পদার্থবিজ্ঞান ও রসায়ন: লেকচার শিট, ভিডিও ক্লাস, MCQ অনুশীলন ও ৩০ দিনের রুটিন।">
+<title>Kumar Math: Learn Smarter</title>
+<meta name="description" content="Kumar Math: free learning app for every student. HSC Physics and Chemistry lectures, MCQ practice, AI tutor, AI quizzes, graphing calculator and free study tools, in English and Bangla.">
 <meta name="theme-color" content="#23255E">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -41,13 +41,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent-fill);ou
 .bar-in{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px;padding-block:10px}
 .logo{display:flex;align-items:center;font-family:var(--font-display);font-weight:700;font-size:26px;color:var(--navy);letter-spacing:-.04em;line-height:1}
 .logo svg{margin:0 -5px}
-.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand{display:flex;flex-direction:column;line-height:1.1;margin-right:auto;min-width:0}
+.lang{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--navy);border-radius:999px;padding:6px 12px;min-height:40px;font-weight:700;font-size:13px}
 .brand b{font-family:var(--font-display);font-size:13px;letter-spacing:.25em;color:var(--navy)}
 .brand span{font-size:12px;color:var(--muted)}
 .acct{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid var(--accent-fill);background:var(--soft);color:var(--navy);font-weight:700;font-family:var(--font-display);display:grid;place-items:center;padding:0;overflow:hidden}
 .acct img{width:100%;height:100%;object-fit:cover}
 #backBtn[hidden]+.acct{margin-left:auto}
-.back{margin-left:auto;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
+.back{white-space:nowrap;padding-inline:10px !important;border:1px solid var(--line);background:var(--soft);border-radius:10px;padding:8px 14px;min-height:44px;font-weight:600}
 main{max-width:760px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:20px}
 h1,h2,h3{margin:0;text-wrap:balance;color:var(--navy)}
 h1{font-size:26px;line-height:1.25}
@@ -187,7 +188,7 @@ details.card[open]>summary{margin-bottom:4px}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="kmGear"><rect x="87" y="4" width="26" height="36" rx="6"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(36 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(72 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(108 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(144 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(180 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(216 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(252 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(288 100 100)"/><rect x="87" y="4" width="26" height="36" rx="6" transform="rotate(324 100 100)"/><circle cx="100" cy="100" r="74"/></g></defs></svg>
 
-<button class="splash" id="splash" aria-label="Kumar Math, শুরু করতে চাপ দাও">
+<button class="splash" id="splash" aria-label="Kumar Math, tap to start">
   <span class="sp-mark" aria-hidden="true">
     <span class="sp-letter sp-k">K</span>
     <svg viewBox="-10 -10 220 220"><g class="gear"><use href="#kmGear" fill="var(--bg)" stroke="var(--bg)" stroke-width="18" stroke-linejoin="round"/><use href="#kmGear" fill="#FF7A1A"/></g><circle cx="100" cy="100" r="54" fill="var(--bg)"/><text class="pi" x="100" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="88" fill="var(--navy)">π</text></svg>
@@ -195,20 +196,22 @@ details.card[open]>summary{margin-bottom:4px}
   </span>
   <span class="sp-name">KUMAR MATH</span>
   <span class="sp-tag"><span>BE RATIONAL!</span><i></i><span>GET REAL!</span></span>
-  <span class="sp-skip">চাপ দিয়ে শুরু করো</span>
+  <span class="sp-skip" id="spSkip">Tap to start</span>
 </button>
 
 <header class="bar">
   <div class="bar-in">
     <div class="logo" aria-label="Kumar Math">K<svg viewBox="-10 -10 220 220" width="30" height="30" aria-hidden="true"><g class="gear" id="hdrGear"><use href="#kmGear" fill="#FF7A1A"/></g><circle cx="100" cy="100" r="54" fill="var(--surface)"/><text x="100" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="88" fill="var(--navy)">π</text></svg>M</div>
-    <div class="brand"><b>KUMAR MATH</b><span>এইচএসসি পদার্থ ও রসায়ন</span></div>
-    <button class="back" id="backBtn" hidden>← ফিরে যাও</button>
-    <button class="acct" id="acctBtn" hidden aria-label="আমার প্রোফাইল"><span id="acctInit">?</span></button>
+    <div class="brand"><b>KUMAR MATH</b><span id="brandSub">Learn smarter, every class</span></div>
+    <button class="back" id="backBtn" hidden>← Back</button>
+    <button class="lang" id="langBtn" type="button" aria-label="Change language / ভাষা বদলাও">বাংলা</button>
+    <button class="acct" id="acctBtn" hidden aria-label="My profile"><span id="acctInit">?</span></button>
   </div>
 </header>
 <main id="app" aria-live="polite"></main>
 
 <!-- Student login (Firebase). Fill in firebase-config.js to turn it on; without it the app runs with no login. -->
+<script src="i18n.js"></script>
 <script src="firebase-config.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -219,10 +222,10 @@ details.card[open]>summary{margin-bottom:4px}
 <script>
 /* ---------- Syllabus ---------- */
 const SUBJECTS = {
-  phy:{name:'পদার্থবিজ্ঞান', papers:{
+  phy:{name:tl('Physics','পদার্থবিজ্ঞান'), bnName:'পদার্থবিজ্ঞান', papers:{
     1:['ভৌত জগৎ ও পরিমাপ','ভেক্টর','গতিবিদ্যা','নিউটনিয়ান বলবিদ্যা','কাজ, শক্তি ও ক্ষমতা','মহাকর্ষ ও অভিকর্ষ','পদার্থের গাঠনিক ধর্ম','পর্যাবৃত্ত গতি','তরঙ্গ','আদর্শ গ্যাস ও গ্যাসের গতিতত্ত্ব'],
     2:['তাপগতিবিদ্যা','স্থির তড়িৎ','চল তড়িৎ','চৌম্বক ক্রিয়া ও চৌম্বকত্ব','তাড়িতচৌম্বক আবেশ ও পরিবর্তী প্রবাহ','জ্যামিতিক আলোকবিজ্ঞান','ভৌত আলোকবিজ্ঞান','আধুনিক পদার্থবিজ্ঞানের সূচনা','পরমাণুর মডেল ও নিউক্লিয়ার পদার্থবিজ্ঞান','সেমিকন্ডাক্টর ও ইলেকট্রনিক্স']}},
-  chem:{name:'রসায়ন', papers:{
+  chem:{name:tl('Chemistry','রসায়ন'), bnName:'রসায়ন', papers:{
     1:['ল্যাবরেটরির নিরাপদ ব্যবহার','গুণগত রসায়ন','মৌলের পর্যায়বৃত্ত ধর্ম ও রাসায়নিক বন্ধন','রাসায়নিক পরিবর্তন','কর্মমুখী রসায়ন'],
     2:['পরিবেশ রসায়ন','জৈব রসায়ন','পরিমাণগত রসায়ন','তড়িৎ রসায়ন','অর্থনৈতিক রসায়ন']}}
 };
@@ -537,16 +540,16 @@ const LECTURES = {
 
 /* ---------- Routine (matches the 30-day class routine) ---------- */
 const EXAMS = {
-  6:{title:'পরীক্ষা ১', parts:[['phy',1,[1,2,3,4,5]],['chem',1,[1,2]]]},
-  12:{title:'পরীক্ষা ২', parts:[['phy',1,[6,7,8,9,10]],['chem',1,[3,4,5]]]},
-  18:{title:'পরীক্ষা ৩', parts:[['phy',2,[1,2,3,4,5]],['chem',2,[1,2]]]},
-  24:{title:'পরীক্ষা ৪', parts:[['phy',2,[6,7,8,9,10]],['chem',2,[3,4,5]]]},
-  27:{title:'চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ১ম পত্র', parts:[['phy',1,[1,2,3,4,5,6,7,8,9,10]]]},
-  28:{title:'চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ২য় পত্র', parts:[['phy',2,[1,2,3,4,5,6,7,8,9,10]]]},
-  29:{title:'চূড়ান্ত পরীক্ষা: রসায়ন ১ম পত্র', parts:[['chem',1,[1,2,3,4,5]]]},
-  30:{title:'চূড়ান্ত পরীক্ষা: রসায়ন ২য় পত্র', parts:[['chem',2,[1,2,3,4,5]]]}
+  6:{title:tl('Test 1','পরীক্ষা ১'), parts:[['phy',1,[1,2,3,4,5]],['chem',1,[1,2]]]},
+  12:{title:tl('Test 2','পরীক্ষা ২'), parts:[['phy',1,[6,7,8,9,10]],['chem',1,[3,4,5]]]},
+  18:{title:tl('Test 3','পরীক্ষা ৩'), parts:[['phy',2,[1,2,3,4,5]],['chem',2,[1,2]]]},
+  24:{title:tl('Test 4','পরীক্ষা ৪'), parts:[['phy',2,[6,7,8,9,10]],['chem',2,[3,4,5]]]},
+  27:{title:tl('Final test: Physics 1st Paper','চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ১ম পত্র'), parts:[['phy',1,[1,2,3,4,5,6,7,8,9,10]]]},
+  28:{title:tl('Final test: Physics 2nd Paper','চূড়ান্ত পরীক্ষা: পদার্থবিজ্ঞান ২য় পত্র'), parts:[['phy',2,[1,2,3,4,5,6,7,8,9,10]]]},
+  29:{title:tl('Final test: Chemistry 1st Paper','চূড়ান্ত পরীক্ষা: রসায়ন ১ম পত্র'), parts:[['chem',1,[1,2,3,4,5]]]},
+  30:{title:tl('Final test: Chemistry 2nd Paper','চূড়ান্ত পরীক্ষা: রসায়ন ২য় পত্র'), parts:[['chem',2,[1,2,3,4,5]]]}
 };
-const REVISION = {25:'পদার্থবিজ্ঞান ১ম ও ২য় পত্র: কঠিন অধ্যায় ও সূত্র', 26:'রসায়ন ১ম ও ২য় পত্র: কঠিন অধ্যায় ও বিক্রিয়া'};
+const REVISION = {25:tl('Physics 1st & 2nd Paper: hard chapters and formulas','পদার্থবিজ্ঞান ১ম ও ২য় পত্র: কঠিন অধ্যায় ও সূত্র'), 26:tl('Chemistry 1st & 2nd Paper: hard chapters and reactions','রসায়ন ১ম ও ২য় পত্র: কঠিন অধ্যায় ও বিক্রিয়া')};
 const ROUTINE = (()=>{
   const phy=[], chem=[];
   [1,2].forEach(p=>SUBJECTS.phy.papers[p].forEach((_,i)=>phy.push(`phy-${p}-${i+1}`)));
@@ -558,13 +561,19 @@ const ROUTINE = (()=>{
 
 /* ---------- Helpers ---------- */
 const BN='০১২৩৪৫৬৭৮৯';
-const bn = n => String(n).replace(/\d/g,d=>BN[d]);
-const KEYS=['ক','খ','গ','ঘ'];
+const bn = n => KM_LANG==='bn' ? String(n).replace(/\d/g,d=>BN[d]) : String(n);   /* digits in the app's language */
+const KEYS=KM_LANG==='bn'?['ক','খ','গ','ঘ']:['A','B','C','D'];
 const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const chName = id => { const [s,p,c]=id.split('-'); return SUBJECTS[s].papers[p][c-1]; };
+const CH_EN = {
+  phy:{1:['Physical World and Measurement','Vectors','Motion (Kinematics)','Newtonian Mechanics','Work, Energy and Power','Gravitation and Gravity','Structural Properties of Matter','Periodic Motion','Waves','Ideal Gas and Kinetic Theory'],
+       2:['Thermodynamics','Static Electricity','Current Electricity','Magnetic Effects of Current and Magnetism','Electromagnetic Induction and AC','Geometrical Optics','Physical Optics','Introduction to Modern Physics','Atomic Models and Nuclear Physics','Semiconductors and Electronics']},
+  chem:{1:['Safe Use of the Laboratory','Qualitative Chemistry','Periodic Properties and Chemical Bonding','Chemical Change','Applied Chemistry'],
+        2:['Environmental Chemistry','Organic Chemistry','Quantitative Chemistry','Electrochemistry','Economic Chemistry']}};
+const chNameBn = id => { const [s,p,c]=id.split('-'); return SUBJECTS[s].papers[p][c-1]; };
+const chName = id => { const [s,p,c]=id.split('-'); return KM_LANG==='bn' ? SUBJECTS[s].papers[p][c-1] : CH_EN[s][p][c-1]; };
 const chCode = id => { const [,p,c]=id.split('-'); return bn(p)+'.'+bn(c); };
 const subjOf = id => SUBJECTS[id.split('-')[0]].name;
-const paperName = p => p==1?'১ম পত্র':'২য় পত্র';
+const paperName = p => p==1?tl('1st Paper','১ম পত্র'):tl('2nd Paper','২য় পত্র');
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
 const allQ = id => (Q[id]||[]).map((q,i)=>({id:`${id}#${i}`, ch:id, q:q[0], o:q[1], a:q[2], e:q[3]}));
 
@@ -620,8 +629,8 @@ home(){
   const totalQ=ps.total+cs.total, solved=Object.keys(S.last).length, wrong=wrongIds().length;
   app.innerHTML = `
   <section style="display:flex;flex-direction:column;gap:6px">
-    <div class="eyebrow">এইচএসসি বিজ্ঞান বিভাগ</div>
-    <h1>আজ কী পড়বে, কোথায় দুর্বল, সব এক জায়গায়</h1>
+    <div class="eyebrow" id="hscBlock">${tl(`HSC Science · Physics & Chemistry`,`এইচএসসি বিজ্ঞান · পদার্থ ও রসায়ন`)}</div>
+    <h2>${tl(`Your HSC study plan`,`তোমার এইচএসসি পড়ার পরিকল্পনা`)}</h2>
   </section>
   ${todayCard(td)}
   <div class="grid2">
@@ -629,24 +638,24 @@ home(){
     ${subjCard('chem',cs)}
   </div>
   <section class="card" style="display:flex;flex-direction:column;gap:14px">
-    <h2>তোমার অগ্রগতি</h2>
+    <h2>${tl(`Your progress`,`তোমার অগ্রগতি`)}</h2>
     <div class="stats">
-      <div class="stat"><b>${bn(solved)}/${bn(totalQ)}</b><span>প্রশ্ন চেষ্টা করেছ</span></div>
-      <div class="stat"><b>${bn(Object.values(S.last).filter(Boolean).length)}</b><span>সঠিক</span></div>
-      <div class="stat"><b>${bn(wrong)}</b><span>ভুল প্রশ্ন বাকি</span></div>
-      <div class="stat"><b>${bn(Object.keys(S.done).length)}/৩০</b><span>রুটিনের দিন শেষ</span></div>
+      <div class="stat"><b>${bn(solved)}/${bn(totalQ)}</b><span>${tl(`questions tried`,`প্রশ্ন চেষ্টা করেছ`)}</span></div>
+      <div class="stat"><b>${bn(Object.values(S.last).filter(Boolean).length)}</b><span>${tl(`correct`,`সঠিক`)}</span></div>
+      <div class="stat"><b>${bn(wrong)}</b><span>${tl(`mistakes to fix`,`ভুল প্রশ্ন বাকি`)}</span></div>
+      <div class="stat"><b>${bn(Object.keys(S.done).length)}/${bn(30)}</b><span>${tl(`routine days done`,`রুটিনের দিন শেষ`)}</span></div>
     </div>
     <div class="actions" style="justify-content:flex-start">
-      <button class="btn hot" id="mixBtn">মিশ্র অনুশীলন (১০টি)</button>
-      <button class="btn alt" id="wrongBtn" ${wrong?'':'disabled'}>ভুলগুলো আবার করো</button>
-      <button class="btn alt" id="routineBtn">৩০ দিনের রুটিন</button>
+      <button class="btn hot" id="mixBtn">${tl(`Mixed practice (10)`,`মিশ্র অনুশীলন (১০টি)`)}</button>
+      <button class="btn alt" id="wrongBtn" ${wrong?'':'disabled'}>${tl(`Redo mistakes`,`ভুলগুলো আবার করো`)}</button>
+      <button class="btn alt" id="routineBtn">${tl(`30-day routine`,`৩০ দিনের রুটিন`)}</button>
     </div>
   </section>`;
   app.querySelectorAll('[data-subj]').forEach(b=>b.onclick=()=>go('subject',{s:b.dataset.subj,p:1}));
   app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chapter',{id:b.dataset.ch, tab:'lecture'}));
   app.querySelectorAll('[data-exam]').forEach(b=>b.onclick=()=>startExam(+b.dataset.exam));
-  document.getElementById('mixBtn').onclick=()=>startQuiz({title:'মিশ্র অনুশীলন', ids:[...subjChapters('phy'),...subjChapters('chem')], limit:10});
-  document.getElementById('wrongBtn').onclick=()=>startQuiz({title:'ভুল প্রশ্নের পুনরাবৃত্তি', only:wrongIds()});
+  document.getElementById('mixBtn').onclick=()=>startQuiz({title:'' + tl(`Mixed practice`,`মিশ্র অনুশীলন`) + '', ids:[...subjChapters('phy'),...subjChapters('chem')], limit:10});
+  document.getElementById('wrongBtn').onclick=()=>startQuiz({title:'' + tl(`Mistake review`,`ভুল প্রশ্নের পুনরাবৃত্তি`) + '', only:wrongIds()});
   document.getElementById('routineBtn').onclick=()=>go('routine');
   const sb=document.getElementById('startSet'); if(sb) sb.onclick=()=>go('routine');
 },
@@ -656,26 +665,26 @@ subject({s,p}){
   <section style="display:flex;flex-direction:column;gap:6px">
     <div class="eyebrow">${SUBJECTS[s].name}</div>
     <h1>${SUBJECTS[s].name} ${paperName(p)}</h1>
-    <div class="muted">${bn(chs.length)}টি অধ্যায় · ${bn(gs.total)}টি প্রশ্ন · দক্ষতা ${bn(gs.pct)}%</div>
+    <div class="muted">${tl(`${bn(chs.length)} chapters · ${bn(gs.total)} questions · mastery ${bn(gs.pct)}%`,`${bn(chs.length)}টি অধ্যায় · ${bn(gs.total)}টি প্রশ্ন · দক্ষতা ${bn(gs.pct)}%`)}</div>
   </section>
-  <div class="tabs" role="group" aria-label="পত্র বাছাই">
-    <button class="tab" aria-pressed="${p==1}" data-p="1">১ম পত্র</button>
-    <button class="tab" aria-pressed="${p==2}" data-p="2">২য় পত্র</button>
+  <div class="tabs" role="group" aria-label="${tl(`Choose paper`,`পত্র বাছাই`)}">
+    <button class="tab" aria-pressed="${p==1}" data-p="1">${paperName(1)}</button>
+    <button class="tab" aria-pressed="${p==2}" data-p="2">${paperName(2)}</button>
   </div>
   <div class="chlist">
     ${chs.map(id=>{const st=chStats(id), nv=videosOf(id).length; return `
     <button class="ch" data-ch="${id}">
       <span class="code">${chCode(id)}</span>
-      <span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="nm">${chName(id)}${nv?` <span class="badge">▶ ${bn(nv)}টি ভিডিও</span>`:''}</span><span class="meter"><i style="width:${st.pct}%"></i></span></span>
+      <span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="nm">${chName(id)}${nv?` <span class="badge">▶ ${tl(`${bn(nv)} videos`,`${bn(nv)}টি ভিডিও`)}</span>`:''}</span><span class="meter"><i style="width:${st.pct}%"></i></span></span>
       <span class="sc">${bn(st.right)}/${bn(st.total)}</span>
     </button>`;}).join('')}
   </div>
   <div class="actions" style="justify-content:flex-start">
-    <button class="btn hot" id="paperQuiz">পুরো ${paperName(p)}ের পরীক্ষা দাও</button>
+    <button class="btn hot" id="paperQuiz">${tl(`Full ${paperName(p)} test`,`পুরো ${paperName(p)}ের পরীক্ষা দাও`)}</button>
   </div>`;
   app.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{cur.arg={s,p:+b.dataset.p}; VIEWS.subject(cur.arg);});
   app.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>go('chapter',{id:b.dataset.ch, tab:'lecture'}));
-  document.getElementById('paperQuiz').onclick=()=>startQuiz({title:`${SUBJECTS[s].name} ${paperName(p)}: পূর্ণ পরীক্ষা`, ids:chs, exam:true});
+  document.getElementById('paperQuiz').onclick=()=>startQuiz({title:`${SUBJECTS[s].name} ${paperName(p)}: ${tl(`full test`,`পূর্ণ পরীক্ষা`)}`, ids:chs, exam:true});
 },
 quiz(){ renderQuiz(); },
 result(){ renderResult(); },
@@ -686,27 +695,27 @@ routine(){
     let cells;
     if(EXAMS[d]){
       const ex=EXAMS[d];
-      cells=`<td colspan="2"><span class="pill exam">${ex.title.split(':')[0]}</span> ${examDesc(d)} <button class="btn alt" style="min-height:36px;padding:4px 12px;margin-left:6px" data-exam="${d}">শুরু</button></td>`;
+      cells=`<td colspan="2"><span class="pill exam">${ex.title.split(':')[0]}</span> ${examDesc(d)} <button class="btn alt" style="min-height:36px;padding:4px 12px;margin-left:6px" data-exam="${d}">${tl(`Start`,`শুরু`)}</button></td>`;
     }else if(REVISION[d]){
-      cells=`<td colspan="2"><span class="pill">রিভিশন</span> ${REVISION[d]}</td>`;
+      cells=`<td colspan="2"><span class="pill">${tl(`Revision`,`রিভিশন`)}</span> ${REVISION[d]}</td>`;
     }else{
       const r=ROUTINE[d];
-      cells=`<td><span class="code">${chCode(r.phy)}</span>${chName(r.phy)}</td><td><span class="code">${chCode(r.chem[0])}</span>${chName(r.chem[0])} <span class="muted">(${r.chem[1]==1?'১ম':'২য়'} ভাগ)</span></td>`;
+      cells=`<td><span class="code">${chCode(r.phy)}</span>${chName(r.phy)}</td><td><span class="code">${chCode(r.chem[0])}</span>${chName(r.chem[0])} <span class="muted">(${r.chem[1]==1?tl('part 1','১ম ভাগ'):tl('part 2','২য় ভাগ')})</span></td>`;
     }
-    rows+=`<tr class="${EXAMS[d]?'ex':''} ${td===d?'isToday':''}"><td class="d">${bn(String(d).padStart(2,'0'))}</td>${cells}<td style="text-align:center"><input type="checkbox" class="chk" id="day${d}" data-day="${d}" ${S.done[d]?'checked':''} aria-label="দিন ${bn(d)} শেষ"></td></tr>`;
+    rows+=`<tr class="${EXAMS[d]?'ex':''} ${td===d?'isToday':''}"><td class="d">${bn(String(d).padStart(2,'0'))}</td>${cells}<td style="text-align:center"><input type="checkbox" class="chk" id="day${d}" data-day="${d}" ${S.done[d]?'checked':''} aria-label="${tl(`Day ${bn(d)} done`,`দিন ${bn(d)} শেষ`)}"></td></tr>`;
   }
   app.innerHTML = `
   <section style="display:flex;flex-direction:column;gap:6px">
-    <div class="eyebrow">পদার্থবিজ্ঞান ও রসায়ন (১ম ও ২য় পত্র)</div>
-    <h1>৩০ দিনের ক্লাস রুটিন</h1>
-    <div class="muted">প্রতি ৫টি ক্লাসের পর ১টি পরীক্ষা, শেষ ৪ দিন চূড়ান্ত পরীক্ষা। ক্লাস শেষে টিক দাও।</div>
+    <div class="eyebrow">${tl(`Physics & Chemistry (1st & 2nd Paper)`,`পদার্থবিজ্ঞান ও রসায়ন (১ম ও ২য় পত্র)`)}</div>
+    <h1>${tl(`30-day class routine`,`৩০ দিনের ক্লাস রুটিন`)}</h1>
+    <div class="muted">${tl(`A test after every 5 classes, final tests in the last 4 days. Tick each day when you finish.`,`প্রতি ৫টি ক্লাসের পর ১টি পরীক্ষা, শেষ ৪ দিন চূড়ান্ত পরীক্ষা। ক্লাস শেষে টিক দাও।`)}</div>
   </section>
   <section class="card row">
-    <div class="field"><label for="startDate">শুরুর তারিখ</label><input type="date" id="startDate" value="${S.start}"></div>
-    <div class="muted" style="padding-bottom:10px">${td===null?'তারিখ দিলে আজকের দিনটি হাইলাইট হবে।':td===0?'রুটিন এখনো শুরু হয়নি।':td===31?'৩০ দিন শেষ হয়েছে।':`আজ রুটিনের ${bn(td)} নম্বর দিন।`}</div>
+    <div class="field"><label for="startDate">${tl(`Start date`,`শুরুর তারিখ`)}</label><input type="date" id="startDate" value="${S.start}"></div>
+    <div class="muted" style="padding-bottom:10px">${td===null?'' + tl(`Set a date and today will be highlighted.`,`তারিখ দিলে আজকের দিনটি হাইলাইট হবে।`) + '':td===0?tl('The routine has not started yet.','রুটিন এখনো শুরু হয়নি।'):td===31?tl('All 30 days are done.','৩০ দিন শেষ হয়েছে।'):`${tl(`Today is day ${bn(td)} of the routine.`,`আজ রুটিনের ${bn(td)} নম্বর দিন।`)}`}</div>
   </section>
   <div class="tablewrap"><table class="rt">
-    <thead><tr><th style="text-align:center">দিন</th><th>পদার্থবিজ্ঞান</th><th>রসায়ন</th><th style="text-align:center">✓</th></tr></thead>
+    <thead><tr><th style="text-align:center">${tl(`Day`,`দিন`)}</th><th>${SUBJECTS.phy.name}</th><th>${SUBJECTS.chem.name}</th><th style="text-align:center">✓</th></tr></thead>
     <tbody>${rows}</tbody>
   </table></div>`;
   document.getElementById('startDate').onchange=e=>{S.start=e.target.value; save(); VIEWS.routine();};
@@ -728,7 +737,7 @@ function onLessonsChanged(){
 function refreshTutorNote(){
   const w=document.getElementById('tnoteWrap'); if(!w || !cur || cur.view!=='chapter') return;
   const note=noteOf(cur.arg.id);
-  w.innerHTML = note ? `<section class="card lec"><h3>শিক্ষকের নোট</h3><div class="tnote">${esc(note)}</div></section>` : '';
+  w.innerHTML = note ? `<section class="card lec"><h3>${tl(`Teacher's note`,`শিক্ষকের নোট`)}</h3><div class="tnote">${esc(note)}</div></section>` : '';
 }
 
 /* ---------- Tutor's PDF lecture sheets (notes/<chapter>.pdf), drawn with pdf.js ---------- */
@@ -757,7 +766,7 @@ async function noteBytes(id){
   return noteCache[id];
 }
 async function renderNote(id, box){
-  box.innerHTML='<div class="msg">লেকচার শিট খুলছে…</div>';
+  box.innerHTML='<div class="msg">' + tl(`Opening the lecture sheet…`,`লেকচার শিট খুলছে…`) + '</div>';
   try{
     const [lib, buf] = await Promise.all([loadPdfLib(), noteBytes(id)]);
     if(!box.isConnected) return;
@@ -770,7 +779,7 @@ async function renderNote(id, box){
       const dpr=Math.min(window.devicePixelRatio||1, 2), w=en.target.clientWidth||800;
       const vp=page.getViewport({scale:(w*dpr)/page.getViewport({scale:1}).width});
       const c=document.createElement('canvas'); c.width=Math.floor(vp.width); c.height=Math.floor(vp.height);
-      c.setAttribute('aria-label','লেকচার শিট, পৃষ্ঠা '+bn(n)); c.setAttribute('role','img');
+      c.setAttribute('aria-label','' + tl(`Lecture sheet, page `,`লেকচার শিট, পৃষ্ঠা `) + ''+bn(n)); c.setAttribute('role','img');
       en.target.prepend(c);
       try{ await page.render({canvasContext:c.getContext('2d'), viewport:vp}).promise; }catch(e){}
     }), {rootMargin:'800px 0px'});
@@ -782,7 +791,7 @@ async function renderNote(id, box){
     }
   }catch(e){
     if(!box.isConnected) return;
-    box.innerHTML='<div class="msg err">লেকচার শিট খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।</div><div><button class="btn alt" id="noteRetry">আবার চেষ্টা করো</button></div>';
+    box.innerHTML='<div class="msg err">' + tl(`Could not open the lecture sheet. Check your internet connection and try again.`,`লেকচার শিট খোলা যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করো।`) + '</div><div><button class="btn alt" id="noteRetry">' + tl(`Try again`,`আবার চেষ্টা করো`) + '</button></div>';
     document.getElementById('noteRetry').onclick=()=>renderNote(id, box);
   }
 }
@@ -792,13 +801,13 @@ async function downloadNote(id){
   try{
     const buf=await noteBytes(id);
     await dlApi.save({filename:'Kumar-Math-'+id+'.pdf', data:new Blob([buf],{type:'application/pdf'})});
-    say('ডাউনলোড শুরু হয়েছে।');
+    say('' + tl(`Download started.`,`ডাউনলোড শুরু হয়েছে।`) + '');
   }catch(e){
     const c=e && e.code;
     if(c==='declined') say('');
-    else if(c==='host_unavailable') say('এই অ্যাপ থেকে ফাইল সেভ করা যায় না। কম্পিউটার বা ব্রাউজারে খুলে ডাউনলোড করো।', true);
-    else if(c==='rate_limited') say('একটু পরে আবার চাপো।', true);
-    else say('ডাউনলোড করা যায়নি। আবার চেষ্টা করো।', true);
+    else if(c==='host_unavailable') say('' + tl(`Files can't be saved from here. Open the app in a browser to download.`,`এই অ্যাপ থেকে ফাইল সেভ করা যায় না। কম্পিউটার বা ব্রাউজারে খুলে ডাউনলোড করো।`) + '', true);
+    else if(c==='rate_limited') say('' + tl(`Please try again in a moment.`,`একটু পরে আবার চাপো।`) + '', true);
+    else say('' + tl(`Download failed. Please try again.`,`ডাউনলোড করা যায়নি। আবার চেষ্টা করো।`) + '', true);
   }
 }
 /* Standalone app: videos and teacher notes come from content.json, which the teacher edits and re-uploads */
@@ -825,13 +834,13 @@ VIEWS.chapter = function({id,tab}){
   const [s,p] = id.split('-');
   app.innerHTML = `
   <section style="display:flex;flex-direction:column;gap:6px">
-    <div class="eyebrow">${SUBJECTS[s].name} ${paperName(p)} · অধ্যায় ${chCode(id)}</div>
+    <div class="eyebrow">${SUBJECTS[s].name} ${paperName(p)} · ${tl(`Chapter ${chCode(id)}`,`অধ্যায় ${chCode(id)}`)}</div>
     <h1>${chName(id)}</h1>
   </section>
-  <div class="tabs" role="group" aria-label="ক্লাসের অংশ">
-    <button class="tab" data-tab="lecture" aria-pressed="${tab==='lecture'}">লেকচার</button>
-    <button class="tab" data-tab="video" aria-pressed="${tab==='video'}">ভিডিও ক্লাস</button>
-    <button class="tab" data-tab="practice" aria-pressed="${tab==='practice'}">অনুশীলন</button>
+  <div class="tabs" role="group" aria-label="${tl(`Class sections`,`ক্লাসের অংশ`)}">
+    <button class="tab" data-tab="lecture" aria-pressed="${tab==='lecture'}">${tl(`Lecture`,`লেকচার`)}</button>
+    <button class="tab" data-tab="video" aria-pressed="${tab==='video'}">${tl(`Video class`,`ভিডিও ক্লাস`)}</button>
+    <button class="tab" data-tab="practice" aria-pressed="${tab==='practice'}">${tl(`Practice`,`অনুশীলন`)}</button>
   </div>
   <div id="pane"></div>`;
   app.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ cur.arg={id, tab:b.dataset.tab}; VIEWS.chapter(cur.arg); });
@@ -846,25 +855,25 @@ function renderPane(){
     const L=LECTURES[id];
     pane.innerHTML = `<section class="card lec">
       <div class="vrow">
-        <div><h2>লেকচার শিট</h2><div class="msg">Kumar Math ক্লাস নোট · ${bn(NOTE_PAGES[id]||'')} পৃষ্ঠা</div></div>
-        <button class="btn alt" id="dlNote" ${dlApi?'':'hidden'}>PDF ডাউনলোড</button>
+        <div><h2>${tl(`Lecture sheet`,`লেকচার শিট`)}</h2><div class="msg">${tl(`Kumar Math class notes (in Bangla) · ${bn(NOTE_PAGES[id]||'')} pages`,`Kumar Math ক্লাস নোট · ${bn(NOTE_PAGES[id]||'')} পৃষ্ঠা`)}</div></div>
+        <button class="btn alt" id="dlNote" ${dlApi?'':'hidden'}>${tl(`Download PDF`,`PDF ডাউনলোড`)}</button>
       </div>
       <div class="msg" id="dlMsg" role="status"></div>
       <div id="noteBox" class="note"></div>
     </section>
     <div id="tnoteWrap"></div>
     <details class="card lec">
-      <summary>দ্রুত রিভিশন নোট</summary>
+      <summary>${tl(`Quick revision notes`,`দ্রুত রিভিশন নোট`)}</summary>
       <p class="lead">${L.o}</p>
-      <h3>মূল ধারণা</h3>
+      <h3>${tl(`Key ideas`,`মূল ধারণা`)}</h3>
       <ul>${L.p.map(x=>`<li>${x}</li>`).join('')}</ul>
-      <h3>${L.fl||'গুরুত্বপূর্ণ সূত্র'}</h3>
+      <h3>${L.fl||tl('Key formulas','গুরুত্বপূর্ণ সূত্র')}</h3>
       <ul class="fx">${L.f.map(x=>`<li>${x}</li>`).join('')}</ul>
-      <div class="tip"><b>পরীক্ষার টিপস:</b> ${L.t}</div>
+      <div class="tip"><b>${tl(`Exam tip:`,`পরীক্ষার টিপস:`)}</b> ${L.t}</div>
     </details>
     <div class="actions" style="justify-content:flex-start">
-      <button class="btn" id="goVid">ভিডিও ক্লাস দেখো</button>
-      <button class="btn hot" id="goPrac">অনুশীলন শুরু করো</button>
+      <button class="btn" id="goVid">${tl(`Watch video class`,`ভিডিও ক্লাস দেখো`)}</button>
+      <button class="btn hot" id="goPrac">${tl(`Start practice`,`অনুশীলন শুরু করো`)}</button>
     </div>`;
     refreshTutorNote();
     renderNote(id, document.getElementById('noteBox'));
@@ -874,24 +883,24 @@ function renderPane(){
   } else if(tab==='practice'){
     const st=chStats(id), wrong=allQ(id).filter(q=>S.last[q.id]===false).map(q=>q.id);
     pane.innerHTML = `<section class="card" style="display:flex;flex-direction:column;gap:14px">
-      <h2>এই অধ্যায়ের প্রশ্ন</h2>
+      <h2>${tl(`Questions in this chapter`,`এই অধ্যায়ের প্রশ্ন`)}</h2>
       <div class="stats">
-        <div class="stat"><b>${bn(st.total)}</b><span>মোট প্রশ্ন</span></div>
-        <div class="stat"><b>${bn(st.tried)}</b><span>চেষ্টা করেছ</span></div>
-        <div class="stat"><b>${bn(st.right)}</b><span>সঠিক</span></div>
-        <div class="stat"><b>${bn(st.pct)}%</b><span>দক্ষতা</span></div>
+        <div class="stat"><b>${bn(st.total)}</b><span>${tl(`questions`,`মোট প্রশ্ন`)}</span></div>
+        <div class="stat"><b>${bn(st.tried)}</b><span>${tl(`tried`,`চেষ্টা করেছ`)}</span></div>
+        <div class="stat"><b>${bn(st.right)}</b><span>${tl(`correct`,`সঠিক`)}</span></div>
+        <div class="stat"><b>${bn(st.pct)}%</b><span>${tl(`mastery`,`দক্ষতা`)}</span></div>
       </div>
       <div class="meter"><i style="width:${st.pct}%"></i></div>
       <div class="actions" style="justify-content:flex-start">
-        <button class="btn hot" id="pStart">অনুশীলন শুরু করো</button>
-        <button class="btn alt" id="pWrong" ${wrong.length?'':'disabled'}>শুধু ভুলগুলো (${bn(wrong.length)})</button>
+        <button class="btn hot" id="pStart">${tl(`Start practice`,`অনুশীলন শুরু করো`)}</button>
+        <button class="btn alt" id="pWrong" ${wrong.length?'':'disabled'}>${tl(`Only mistakes (${bn(wrong.length)})`,`শুধু ভুলগুলো (${bn(wrong.length)})`)}</button>
       </div>
     </section>`;
     document.getElementById('pStart').onclick=()=>startQuiz({title:chName(id), ids:[id]});
-    document.getElementById('pWrong').onclick=()=>startQuiz({title:chName(id)+': ভুলগুলো', only:wrong});
+    document.getElementById('pWrong').onclick=()=>startQuiz({title:chName(id)+'' + tl(`: mistakes`,`: ভুলগুলো`) + '', only:wrong});
   } else {
     pane.innerHTML = `<section class="card" style="display:flex;flex-direction:column;gap:14px">
-      <h2>ভিডিও ক্লাস</h2>
+      <h2>${tl(`Video classes`,`ভিডিও ক্লাস`)}</h2>
       <div id="vlist" class="vlist"></div>
       ${canEdit ? tutorFormHTML(id) : ''}
     </section>`;
@@ -903,16 +912,16 @@ function renderPane(){
 function refreshVideoList(){
   const box=document.getElementById('vlist'); if(!box) return;
   const id=cur.arg.id, vids=videosOf(id);
-  if(dbState==='loading'){ box.innerHTML=`<div class="msg">ভিডিওর তালিকা আসছে…</div>`; return; }
-  if(dbState==='err'){ box.innerHTML=`<div class="msg err">ভিডিওর তালিকা আনা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার খোলো।</div>`; return; }
-  const slow = dbState==='slow' ? `<div class="msg">সংযোগ ধীর, তালিকা পুরোনো হতে পারে।</div>` : '';
-  if(!vids.length){ box.innerHTML = slow + `<div class="empty" style="padding:12px 0"><div class="muted">এই অধ্যায়ের ভিডিও ক্লাস শিগগিরই যোগ করা হবে। ততক্ষণ লেকচার পড়ে অনুশীলন করো।</div></div>`; return; }
+  if(dbState==='loading'){ box.innerHTML=`<div class="msg">${tl(`Loading videos…`,`ভিডিওর তালিকা আসছে…`)}</div>`; return; }
+  if(dbState==='err'){ box.innerHTML=`<div class="msg err">${tl(`Could not load the video list. Turn on the internet and open again.`,`ভিডিওর তালিকা আনা যায়নি। ইন্টারনেট সংযোগ চালু করে আবার খোলো।`)}</div>`; return; }
+  const slow = dbState==='slow' ? `<div class="msg">${tl(`Slow connection, the list may be out of date.`,`সংযোগ ধীর, তালিকা পুরোনো হতে পারে।`)}</div>` : '';
+  if(!vids.length){ box.innerHTML = slow + `<div class="empty" style="padding:12px 0"><div class="muted">${tl(`Video classes for this chapter are coming soon. Meanwhile read the lecture and practise.`,`এই অধ্যায়ের ভিডিও ক্লাস শিগগিরই যোগ করা হবে। ততক্ষণ লেকচার পড়ে অনুশীলন করো।`)}</div></div>`; return; }
   box.innerHTML = slow + vids.map((v,i)=>{
-    const title = esc(typeof v.title==='string' && v.title ? v.title : 'ভিডিও ক্লাস '+bn(i+1));
+    const title = esc(typeof v.title==='string' && v.title ? v.title : tl('Video class ','ভিডিও ক্লাস ')+bn(i+1));
     let media='';
     if(typeof v.src==='string' && /^videos\/[A-Za-z0-9._-]+\.(mp4|webm)$/.test(v.src)) media=`<video controls preload="metadata" src="${v.src}"></video>`;
     else if(safeUrl(v.url)){ let host=''; try{ host=new URL(v.url).hostname.replace(/^www\./,''); }catch(e){}
-      media=`<div class="vrow" style="justify-content:flex-start"><a class="btn hot" href="${esc(v.url)}" target="_blank" rel="noopener">ভিডিও দেখো ↗</a><span class="msg">${esc(host)}</span></div>`; }
+      media=`<div class="vrow" style="justify-content:flex-start"><a class="btn hot" href="${esc(v.url)}" target="_blank" rel="noopener">${tl(`Watch video ↗`,`ভিডিও দেখো ↗`)}</a><span class="msg">${esc(host)}</span></div>`; }
     return `<div class="vitem">
       <div class="vrow"><b>${bn(i+1)}. ${title}</b>${canEdit?`<button class="btn alt" data-del="${i}" style="min-height:36px;padding:4px 12px">মুছে ফেলো</button>`:''}</div>
       ${media}
@@ -937,7 +946,7 @@ function tutorFormHTML(id){
     <div class="field"><label for="vUrl">YouTube বা Google Drive লিংক</label><input id="vUrl" type="url" placeholder="https://"></div>
     ${assetsApi?`<div class="field"><label for="vFile">অথবা ভিডিও ফাইল আপলোড করো (MP4/WebM, সর্বোচ্চ ২০ MB)</label><input id="vFile" type="file" accept="video/mp4,video/webm"></div>`:''}
     <div class="actions" style="justify-content:flex-start"><button class="btn" id="vAdd">ভিডিও যোগ করো</button></div>
-    <div class="field"><label for="tNote">শিক্ষকের নোট (লেকচারের নিচে দেখাবে)</label><textarea id="tNote" maxlength="5000"></textarea></div>
+    <div class="field"><label for="tNote">${tl(`Teacher's note`,`শিক্ষকের নোট`)} (লেকচারের নিচে দেখাবে)</label><textarea id="tNote" maxlength="5000"></textarea></div>
     <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="tSave">নোট সেভ করো</button></div>
     <div class="msg" id="tMsg" role="status"></div>
   </div>`;
@@ -980,27 +989,27 @@ function wireTutorForm(id){
 }
 
 function examDesc(d){
-  return EXAMS[d].parts.map(([s,p,chs])=>`${SUBJECTS[s].name} ${paperName(p)}: অধ্যায় ${bn(chs[0])}–${bn(chs[chs.length-1])}`).join(' · ');
+  return EXAMS[d].parts.map(([s,p,chs])=>`${SUBJECTS[s].name} ${paperName(p)}${tl(`: chapters ${bn(chs[0])}–${bn(chs[chs.length-1])}`,`: অধ্যায় ${bn(chs[0])}–${bn(chs[chs.length-1])}`)}`).join(' · ');
 }
 function subjCard(s,st){
   return `<button class="subj" data-subj="${s}">
     <span class="big">${SUBJECTS[s].name}</span>
-    <span class="muted">১ম ও ২য় পত্র · ${bn(subjChapters(s).length)}টি অধ্যায় · ${bn(st.total)}টি প্রশ্ন</span>
+    <span class="muted">${tl(`1st & 2nd Paper · ${bn(subjChapters(s).length)} chapters · ${bn(st.total)} questions`,`১ম ও ২য় পত্র · ${bn(subjChapters(s).length)}টি অধ্যায় · ${bn(st.total)}টি প্রশ্ন`)}</span>
     <span class="meter"><i style="width:${st.pct}%"></i></span>
-    <span class="muted" style="font-size:13px">দক্ষতা ${bn(st.pct)}%</span>
+    <span class="muted" style="font-size:13px">${tl(`mastery ${bn(st.pct)}%`,`দক্ষতা ${bn(st.pct)}%`)}</span>
   </button>`;
 }
 function todayCard(td){
-  if(td===null) return `<section class="card today"><div class="eyebrow">আজকের ক্লাস</div><h2>রুটিনের শুরুর তারিখ দাও</h2><div class="muted">তারিখ দিলে প্রতিদিন এখানে সেই দিনের পদার্থবিজ্ঞান ও রসায়নের অধ্যায় দেখাবে।</div><div><button class="btn" id="startSet">তারিখ ঠিক করো</button></div></section>`;
-  if(td===0||td===31) return `<section class="card today"><div class="eyebrow">আজকের ক্লাস</div><h2>${td===0?'রুটিন এখনো শুরু হয়নি':'৩০ দিনের রুটিন শেষ'}</h2><div><button class="btn alt" id="startSet">রুটিন দেখো</button></div></section>`;
-  const head=`<div class="eyebrow">আজকের ক্লাস · দিন ${bn(td)}</div>`;
-  if(EXAMS[td]) return `<section class="card today">${head}<h2><span class="pill exam">${EXAMS[td].title.split(':')[0]}</span></h2><div class="muted">${examDesc(td)}</div><div><button class="btn hot" data-exam="${td}">পরীক্ষা শুরু করো</button></div></section>`;
-  if(REVISION[td]) return `<section class="card today">${head}<h2>রিভিশন</h2><div class="muted">${REVISION[td]}</div><div><button class="btn alt" id="startSet">রুটিন দেখো</button></div></section>`;
+  if(td===null) return `<section class="card today"><div class="eyebrow">${tl(`Today's class`,`আজকের ক্লাস`)}</div><h2>${tl(`Set your routine start date`,`রুটিনের শুরুর তারিখ দাও`)}</h2><div class="muted">${tl(`Once you set a date, each day's Physics and Chemistry chapters will appear here.`,`তারিখ দিলে প্রতিদিন এখানে সেই দিনের পদার্থবিজ্ঞান ও রসায়নের অধ্যায় দেখাবে।`)}</div><div><button class="btn" id="startSet">${tl(`Set date`,`তারিখ ঠিক করো`)}</button></div></section>`;
+  if(td===0||td===31) return `<section class="card today"><div class="eyebrow">${tl(`Today's class`,`আজকের ক্লাস`)}</div><h2>${td===0?tl('The routine has not started yet','রুটিন এখনো শুরু হয়নি'):tl('30-day routine finished','' + tl(`30-day routine`,`৩০ দিনের রুটিন`) + ' শেষ')}</h2><div><button class="btn alt" id="startSet">${tl(`View routine`,`রুটিন দেখো`)}</button></div></section>`;
+  const head=`<div class="eyebrow">${tl(`Today's class · Day ${bn(td)}`,`আজকের ক্লাস · দিন ${bn(td)}`)}</div>`;
+  if(EXAMS[td]) return `<section class="card today">${head}<h2><span class="pill exam">${EXAMS[td].title.split(':')[0]}</span></h2><div class="muted">${examDesc(td)}</div><div><button class="btn hot" data-exam="${td}">${tl(`Start test`,`পরীক্ষা শুরু করো`)}</button></div></section>`;
+  if(REVISION[td]) return `<section class="card today">${head}<h2>${tl(`Revision`,`রিভিশন`)}</h2><div class="muted">${REVISION[td]}</div><div><button class="btn alt" id="startSet">${tl(`View routine`,`রুটিন দেখো`)}</button></div></section>`;
   const r=ROUTINE[td];
   return `<section class="card today">${head}
     <div class="today-row">
-      <div class="task"><span class="muted" style="font-size:13px">পদার্থবিজ্ঞান</span><span><span class="code">${chCode(r.phy)}</span> ${chName(r.phy)}</span><button class="btn" data-ch="${r.phy}">ক্লাসে যাও</button></div>
-      <div class="task"><span class="muted" style="font-size:13px">রসায়ন · ${r.chem[1]==1?'১ম':'২য়'} ভাগ</span><span><span class="code">${chCode(r.chem[0])}</span> ${chName(r.chem[0])}</span><button class="btn" data-ch="${r.chem[0]}">ক্লাসে যাও</button></div>
+      <div class="task"><span class="muted" style="font-size:13px">${SUBJECTS.phy.name}</span><span><span class="code">${chCode(r.phy)}</span> ${chName(r.phy)}</span><button class="btn" data-ch="${r.phy}">${tl(`Go to class`,`ক্লাসে যাও`)}</button></div>
+      <div class="task"><span class="muted" style="font-size:13px">${SUBJECTS.chem.name} · ${r.chem[1]==1?tl('part 1','১ম ভাগ'):tl('part 2','২য় ভাগ')}</span><span><span class="code">${chCode(r.chem[0])}</span> ${chName(r.chem[0])}</span><button class="btn" data-ch="${r.chem[0]}">${tl(`Go to class`,`ক্লাসে যাও`)}</button></div>
     </div></section>`;
 }
 
@@ -1011,10 +1020,10 @@ function startExam(d){
   startQuiz({title:ex.title, ids, exam:true, day:d});
 }
 function startQuiz(opts){
-  let pool = opts.only ? opts.only.map(id=>{const [ch,i]=id.split('#'); return allQ(ch)[+i];}).filter(Boolean)
+  let pool = opts.qs ? opts.qs.slice() : opts.only ? opts.only.map(id=>{const [ch,i]=id.split('#'); return allQ(ch)[+i];}).filter(Boolean)
                        : opts.ids.flatMap(allQ);
   pool = shuffle(pool); if(opts.limit) pool=pool.slice(0,opts.limit);
-  quiz = {...opts, qs:pool, i:0, picks:Array(pool.length).fill(null), secs: opts.exam? pool.length*60 : 0, done:false};
+  quiz = {...opts, src:opts.qs, qs:pool, i:0, picks:Array(pool.length).fill(null), secs: opts.exam? pool.length*60 : 0, done:false};
   go('quiz');
   if(quiz.exam){ timerId=setInterval(()=>{ quiz.secs--; const t=document.getElementById('timer'); if(t) t.textContent=fmt(quiz.secs); if(quiz.secs<=0) finish(); },1000); }
 }
@@ -1027,10 +1036,10 @@ function renderQuiz(){
   app.innerHTML = `
   <section class="qhead">
     <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
-      <div class="eyebrow">${z.exam?'পরীক্ষা':'অনুশীলন'} · ${esc(z.title)}</div>
-      <div class="muted">প্রশ্ন ${bn(z.i+1)}/${bn(z.qs.length)} · ${subjOf(q.ch)} ${chCode(q.ch)} ${chName(q.ch)}</div>
+      <div class="eyebrow">${z.exam?tl('Test','পরীক্ষা'):tl('Practice','অনুশীলন')} · ${esc(z.title)}</div>
+      <div class="muted">${tl(`Question`,`প্রশ্ন`)} ${bn(z.i+1)}/${bn(z.qs.length)} · ${q.label ? esc(q.label) : subjOf(q.ch)+' '+chCode(q.ch)+' '+chName(q.ch)}</div>
     </div>
-    ${z.exam?`<div class="timer" id="timer" aria-label="বাকি সময়">${fmt(z.secs)}</div>`:''}
+    ${z.exam?`<div class="timer" id="timer" aria-label="${tl(`Time left`,`বাকি সময়`)}">${fmt(z.secs)}</div>`:''}
   </section>
   <div class="dots" aria-hidden="true">${dots}</div>
   <section class="card" style="display:flex;flex-direction:column;gap:16px">
@@ -1041,17 +1050,17 @@ function renderQuiz(){
         else if(pick===k) cls+=' picked';
         return `<button class="${cls}" data-k="${k}" ${locked?'disabled':''}><span class="k">${KEYS[k]}</span><span>${esc(o)}</span></button>`; }).join('')}
     </div>
-    ${locked?`<div class="explain"><b>${pick===q.a?'সঠিক!':'সঠিক উত্তর: '+KEYS[q.a]+') '+esc(q.o[q.a])}</b><br>${esc(q.e)}</div>`:''}
+    ${locked?`<div class="explain"><b>${pick===q.a?tl('Correct!','সঠিক!'):tl('Correct answer: ','সঠিক উত্তর: ')+KEYS[q.a]+') '+esc(q.o[q.a])}</b><br>${esc(q.e)}</div>`:''}
   </section>
   <div class="actions">
-    <button class="btn alt" id="prevQ" ${z.i===0?'disabled':''}>আগের প্রশ্ন</button>
+    <button class="btn alt" id="prevQ" ${z.i===0?'disabled':''}>${tl(`Previous`,`আগের প্রশ্ন`)}</button>
     ${z.i<z.qs.length-1
-      ? `<button class="btn" id="nextQ" ${!z.exam && pick===null?'disabled':''}>পরের প্রশ্ন</button>`
-      : `<button class="btn hot" id="finQ" ${!z.exam && pick===null?'disabled':''}>${z.exam?'জমা দাও':'ফলাফল দেখো'}</button>`}
+      ? `<button class="btn" id="nextQ" ${!z.exam && pick===null?'disabled':''}>${tl(`Next`,`পরের প্রশ্ন`)}</button>`
+      : `<button class="btn hot" id="finQ" ${!z.exam && pick===null?'disabled':''}>${z.exam?tl('Submit','জমা দাও'):tl('See result','ফলাফল দেখো')}</button>`}
   </div>`;
   app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
     const k=+b.dataset.k; z.picks[z.i]=k;
-    if(!z.exam){ S.last[q.id] = (k===q.a); save(); }
+    if(!z.exam && !q.ai){ S.last[q.id] = (k===q.a); save(); }
     renderQuiz();
   });
   const p=document.getElementById('prevQ'); p.onclick=()=>{z.i--; renderQuiz();};
@@ -1061,7 +1070,7 @@ function renderQuiz(){
 function finish(){
   if(timerId){clearInterval(timerId); timerId=null;}
   const z=quiz; if(z.done) return; z.done=true;
-  if(z.exam) z.qs.forEach((q,j)=>{ if(z.picks[j]!==null) S.last[q.id]=(z.picks[j]===q.a); else S.last[q.id]=false; });
+  if(z.exam) z.qs.forEach((q,j)=>{ if(q.ai) return; if(z.picks[j]!==null) S.last[q.id]=(z.picks[j]===q.a); else S.last[q.id]=false; });
   if(z.day) S.done[z.day]=1;
   const right=z.qs.filter((q,j)=>z.picks[j]===q.a).length;
   S.history.unshift({t:Date.now(), title:z.title, right, total:z.qs.length}); S.history=S.history.slice(0,30);
@@ -1070,29 +1079,29 @@ function finish(){
 }
 function renderResult(){
   const z=quiz, right=z.qs.filter((q,j)=>z.picks[j]===q.a).length, pct=Math.round(right/z.qs.length*100);
-  const msg = pct>=80?'চমৎকার! এই অংশ তোমার দখলে।':pct>=50?'ভালো হয়েছে, ভুলগুলো আরেকবার দেখে নাও।':'আরও অনুশীলন দরকার। ব্যাখ্যাগুলো মন দিয়ে পড়ো।';
+  const msg = pct>=80?'' + tl(`Excellent! You have mastered this part.`,`চমৎকার! এই অংশ তোমার দখলে।`) + '':pct>=50?'' + tl(`Good job. Review your mistakes once more.`,`ভালো হয়েছে, ভুলগুলো আরেকবার দেখে নাও।`) + '':'' + tl(`More practice needed. Read the explanations carefully.`,`আরও অনুশীলন দরকার। ব্যাখ্যাগুলো মন দিয়ে পড়ো।`) + '';
   app.innerHTML = `
   <section class="card" style="display:flex;flex-direction:column;gap:10px;align-items:flex-start">
-    <div class="eyebrow">${z.exam?'পরীক্ষার ফলাফল':'অনুশীলনের ফলাফল'} · ${esc(z.title)}</div>
+    <div class="eyebrow">${z.exam?tl('Test result','পরীক্ষার ফলাফল'):tl('Practice result','অনুশীলনের ফলাফল')} · ${esc(z.title)}</div>
     <div class="big-score">${bn(right)}/${bn(z.qs.length)}</div>
     <div class="meter" style="width:100%"><i style="width:${pct}%"></i></div>
     <div>${msg}</div>
     <div class="actions" style="justify-content:flex-start">
-      <button class="btn hot" id="again">আবার চেষ্টা করো</button>
-      <button class="btn alt" id="homeB">হোমে যাও</button>
+      <button class="btn hot" id="again">${tl(`Try again`,`আবার চেষ্টা করো`)}</button>
+      <button class="btn alt" id="homeB">${tl(`Go home`,`হোমে যাও`)}</button>
     </div>
   </section>
   <section class="card" style="display:flex;flex-direction:column;gap:12px">
-    <h2>উত্তর ও ব্যাখ্যা</h2>
+    <h2>${tl(`Answers and explanations`,`উত্তর ও ব্যাখ্যা`)}</h2>
     ${z.qs.map((q,j)=>{ const pk=z.picks[j], ok=pk===q.a; return `
     <div class="rev-item">
       <div><b>${bn(j+1)}.</b> ${esc(q.q)}</div>
-      <div class="${ok?'ok':'no'}">${ok?'✓ সঠিক':'✗ '+(pk===null?'উত্তর দাওনি':'তোমার উত্তর: '+KEYS[pk]+') '+esc(q.o[pk]))}</div>
-      ${ok?'':`<div>সঠিক উত্তর: <b>${KEYS[q.a]}) ${esc(q.o[q.a])}</b></div>`}
+      <div class="${ok?'ok':'no'}">${ok?tl('✓ Correct','✓ সঠিক'):'✗ '+(pk===null?tl('Not answered','উত্তর দাওনি'):tl('Your answer: ','তোমার উত্তর: ')+KEYS[pk]+') '+esc(q.o[pk]))}</div>
+      ${ok?'':`<div>${tl(`Correct answer:`,`সঠিক উত্তর:`)} <b>${KEYS[q.a]}) ${esc(q.o[q.a])}</b></div>`}
       <div class="muted">${esc(q.e)}</div>
     </div>`;}).join('')}
   </section>`;
-  document.getElementById('again').onclick=()=>startQuiz({title:z.title, ids:z.ids, only:z.only, exam:z.exam, limit:z.limit, day:z.day});
+  document.getElementById('again').onclick=()=>startQuiz({title:z.title, ids:z.ids, only:z.only, qs:z.src, exam:z.exam, limit:z.limit, day:z.day});
   document.getElementById('homeB').onclick=()=>go('home');
 }
 
@@ -1114,3 +1123,5 @@ if('serviceWorker' in navigator && location.protocol!=='file:'){
 }
 </script>
 <script src="kumar-ai.js"></script>
+<script src="tools.js"></script>
+<script src="learn.js"></script>
