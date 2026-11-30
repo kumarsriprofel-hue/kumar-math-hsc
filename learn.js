@@ -55,83 +55,187 @@
   const loadContent = () => CONTENT ? Promise.resolve(CONTENT) :
     fetch('content.json', {cache: 'no-cache'}).then(r => r.json()).then(j => (CONTENT = j || {})).catch(() => (CONTENT = {}));
 
+  /* ---------- look: icons and colours for classes and subjects ---------- */
+  const LV_ICON = {primary: '🎒', junior: '📘', ssc: '📝', hsc: '🎓', admission: '🏛️', skills: '🚀'};
+  const SB_ICON = {bangla: '📚', english: '🔤', math: '➗', hmath: '📐', science: '🔬', physics: '⚛️', chemistry: '🧪', biology: '🧬', ict: '💻',
+    bgs: '🌏', religion: '🕊️', accounting: '🧾', finance: '🏦', business: '💼', economics: '📈', statistics: '📊', engineering: '⚙️', medical: '🩺',
+    'varsity-sci': '🔭', 'varsity-bus': '💹', 'varsity-arts': '🎨', gk: '🗞️', 'adm-english': '✍️', spoken: '🗣️', ielts: '🎓', python: '🐍', web: '🌐',
+    office: '📑', calculus: '∫', freelancing: '🧑‍💻', studyskills: '🧠'};
+  const HUES = ['#4F46E5', '#0EA5A4', '#F97316', '#DB2777', '#16A34A', '#0284C7', '#9333EA', '#CA8A04'];
+  const sbHue = (l, s) => HUES[l.subjects.indexOf(s) % HUES.length];
+  const firstName = () => { try{ const p = window.KM_ACCOUNT && KM_ACCOUNT.api && KM_ACCOUNT.api.profile(); return ((p && p.name) || '').trim().split(/\s+/)[0] || ''; }catch(e){ return ''; } };
+  window.KM_LEARN = {levels: LEVELS, level: () => myLevel};
+
   const css = document.createElement('style');
   css.textContent = `
-.hub{display:flex;flex-direction:column;gap:14px}
-.hub-hero{background:linear-gradient(135deg,var(--navy),#3B3F8F);color:#fff;border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:12px}
-.hub-hero h1{color:#fff;font-size:24px}
-.hub-hero p{margin:0;opacity:.85}
-.hub-ask{display:flex;gap:8px}
-.hub-ask input{flex:1;min-width:0;border:0;border-radius:12px;padding:12px 14px;font:15px var(--font-body)}
-.hub-ask button{border:0;border-radius:12px;background:var(--accent-fill);color:#fff;font-weight:700;padding:0 16px;min-height:46px}
-.lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.lv{display:flex;flex-direction:column;gap:6px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;min-height:84px;color:var(--ink)}
-.lv b{font-size:15px;color:var(--navy)}
-.lv small{color:var(--muted);font-size:12.5px}
-.lv i{width:28px;height:6px;border-radius:9px;display:block}
-.lv[aria-pressed="true"]{border-color:var(--accent-fill);box-shadow:0 0 0 2px var(--accent-fill) inset}
-.sb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
-.sb{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;min-height:72px;color:var(--ink)}
-.sb b{color:var(--navy)}
-.sb .star{font-size:11.5px;font-weight:700;color:var(--accent)}
-.rowhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.rowhead a,.rowhead button.link{border:0;background:none;color:var(--accent);font-weight:700;padding:0;cursor:pointer}
+.hub{display:flex;flex-direction:column;gap:22px}
+.sec{display:flex;flex-direction:column;gap:12px}
+.greet{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.greet-hi{font-size:22px;font-weight:800;color:var(--navy);letter-spacing:-.015em;line-height:1.25}
+.greet .muted{font-size:14px}
+.streak{flex:none;display:flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:color-mix(in srgb,#FF7A1A 14%,var(--surface));color:var(--accent);font-weight:800;font-size:15px;border:1px solid color-mix(in srgb,#FF7A1A 30%,transparent)}
+.streak small{font-weight:700;font-size:11.5px;color:var(--muted)}
+.hub-hero{position:relative;overflow:hidden;background:var(--grad);color:#fff;border-radius:26px;padding:24px 22px 22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 18px 40px rgba(79,70,229,.32)}
+.hub-hero > *{position:relative;z-index:1}
+.hub-hero .art{position:absolute;z-index:0;right:-30px;top:-30px;width:220px;height:220px;opacity:.95;pointer-events:none}
+.hub-hero h1{color:#fff;font-size:27px;max-width:15ch}
+.hub-hero p{margin:0;opacity:.88;max-width:40ch;font-size:15px}
+.hero-tag{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);font-size:12.5px;font-weight:700}
+.hub-ask{display:flex;gap:8px;background:var(--surface);border-radius:18px;padding:6px;box-shadow:0 8px 24px rgba(10,10,60,.18)}
+.hub-ask input{flex:1;min-width:0;border:0;background:transparent;border-radius:12px;padding:10px 10px 10px 12px;font:15px var(--font-body);color:var(--ink);outline:0}
+.hub-ask button{border:0;border-radius:14px;background:var(--grad-hot);color:#fff;font-weight:800;padding:0 18px;min-height:46px;white-space:nowrap}
+.card .hub-ask{box-shadow:none;border:1.5px solid var(--line);background:var(--surface-2)}
+.hero-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}
+.hero-chips::-webkit-scrollbar{display:none}
+.hero-chips button{flex:none;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.12);color:#fff;border-radius:999px;padding:6px 12px;min-height:36px;font-weight:600;font-size:13px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.qa{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:none;padding:0;color:var(--ink);font-weight:700;font-size:12.5px;text-align:center;line-height:1.25}
+.qa .qi{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;font-size:26px;background:var(--surface);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 60%,transparent);transition:transform .15s}
+.qa:hover .qi{transform:translateY(-2px)}
+.lv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px}
+.lv{position:relative;display:flex;flex-direction:column;gap:10px;align-items:flex-start;text-align:left;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--surface);border-radius:20px;padding:16px;min-height:132px;color:var(--ink);box-shadow:var(--shadow-sm)}
+.lv:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.lv .lic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:25px;background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.lv b{font-size:15px;color:var(--navy);line-height:1.3}
+.lv small{color:var(--muted);font-size:12.5px;font-weight:600;margin-top:auto}
+.lv::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--c);opacity:.85}
+.lv[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset,var(--shadow)}
+.lv .mine{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;color:#fff;background:var(--c);border-radius:999px;padding:2px 8px}
+.sb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.sb{display:flex;flex-direction:column;gap:10px;text-align:left;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:var(--surface);border-radius:20px;padding:16px;min-height:120px;color:var(--ink);box-shadow:var(--shadow-sm)}
+.sb:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--c) 50%,var(--line))}
+.sb .sic{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:24px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--surface))}
+.sb b{color:var(--navy);line-height:1.3}
+.sb small{font-size:12px}
+.sb .star{align-self:flex-start;font-size:11.5px;font-weight:800;color:#fff;background:var(--grad-hot);border-radius:999px;padding:2px 9px}
+.rowhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.rowhead a,.rowhead button.link{border:0;background:var(--brand-soft);color:var(--brand);font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer}
+.feat{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px;background:linear-gradient(135deg,#FF8A3D,#FF5E62);color:#fff;box-shadow:0 14px 32px rgba(255,94,98,.28)}
+.feat .fi{flex:none;width:54px;height:54px;border-radius:18px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:28px}
+.feat b{display:block;font-size:17px}
+.feat small{opacity:.9}
+.page-hero{position:relative;overflow:hidden;border-radius:24px;padding:22px;display:flex;gap:16px;align-items:center;color:#fff;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 55%,#1E1B4B));box-shadow:0 14px 32px color-mix(in srgb,var(--c) 30%,transparent)}
+.page-hero .pic{flex:none;width:64px;height:64px;border-radius:20px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:34px;font-weight:800}
+.page-hero h1{color:#fff;font-size:25px}
+.page-hero .eyebrow{color:rgba(255,255,255,.85)}
+.page-hero p{margin:4px 0 0;opacity:.9;font-size:14.5px}
+.page-hero::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.1)}
+.sec-h{display:flex;align-items:center;gap:10px}
+.sec-h .hi{flex:none;width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:var(--brand-soft)}
 .qform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .qform .field{flex:1 1 180px}
-.qform select,.qform input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px;background:var(--surface);color:var(--ink)}
-.chiprow{display:flex;gap:6px;flex-wrap:wrap}
-.chiprow button{border:1px solid var(--line);background:var(--soft);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:600;font-size:13px;color:var(--ink)}
+.chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.chiprow button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:600;font-size:13px;color:var(--ink);text-align:left}
+.chiprow button:hover{border-color:var(--brand);color:var(--brand)}
+.card.hello{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--brand) 25%,var(--line))}
+@media (max-width:380px){.quick{gap:6px}.qa .qi{width:52px;height:52px}.hub-hero h1{font-size:24px}}
 `;
   document.head.appendChild(css);
 
-  /* ---------- home: hub on top, HSC course below ---------- */
+  const HERO_ART = `<svg class="art" viewBox="0 0 220 220" aria-hidden="true"><circle cx="140" cy="80" r="78" fill="rgba(255,255,255,.08)"/><circle cx="160" cy="60" r="44" fill="rgba(255,255,255,.08)"/>
+    <g fill="none" stroke="rgba(255,255,255,.55)" stroke-width="2.5"><ellipse cx="150" cy="78" rx="34" ry="13"/><ellipse cx="150" cy="78" rx="34" ry="13" transform="rotate(60 150 78)"/><ellipse cx="150" cy="78" rx="34" ry="13" transform="rotate(-60 150 78)"/></g>
+    <circle cx="150" cy="78" r="6" fill="#FFB27A"/><text x="74" y="150" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="30" fill="rgba(255,255,255,.35)">π</text>
+    <text x="168" y="158" font-family="Space Grotesk,sans-serif" font-weight="700" font-size="26" fill="rgba(255,255,255,.3)">∑</text></svg>`;
+
+  /* ---------- home: greeting, hero, quick actions, classes, subjects, tools, then the HSC course ---------- */
   const homeInner = VIEWS.home;
   VIEWS.home = function(arg){
     homeInner(arg);
     const lv = lvById(myLevel);
-    const hub = document.createElement('div'); hub.className = 'hub';
-    hub.innerHTML = `
+    const h = new Date().getHours(), nm = firstName();
+    const hi = h < 12 ? tl('Good morning', 'শুভ সকাল') : h < 17 ? tl('Good afternoon', 'শুভ দুপুর') : tl('Good evening', 'শুভ সন্ধ্যা');
+    const st = window.KM_UI ? KM_UI.streak() : 1;
+    const ideas = KM_LANG === 'bn'
+      ? ['x² − 5x + 6 = 0 সমাধান করো', 'সালোকসংশ্লেষণ কী?', 'নিউটনের ২য় সূত্র বুঝিয়ে দাও', 'Present perfect tense কী?']
+      : ['Solve x² − 5x + 6 = 0', 'What is photosynthesis?', "Explain Newton's 2nd law", 'When do I use present perfect?'];
+
+    // the account greeting row: keep only its teacher button
+    const hello = app.querySelector('section.hello:not(.card)');
+    if(hello){ const b = hello.querySelector('b'); if(b) b.remove(); if(!hello.querySelector('button')) hello.hidden = true; }
+
+    const top = document.createElement('div'); top.className = 'hub';
+    top.innerHTML = `
+      <section class="greet">
+        <div style="min-width:0"><div class="greet-hi">${hi}${nm ? ', ' + esc(nm) : ''} 👋</div><div class="muted">${tl('Ready to learn something new today?', 'আজ নতুন কিছু শিখতে প্রস্তুত?')}</div></div>
+        <div class="streak" title="${tl('Days in a row', 'টানা দিন')}">🔥 ${bn(st)} <small>${tl(st === 1 ? 'day' : 'days', 'দিন')}</small></div>
+      </section>
       <section class="hub-hero">
-        <div class="eyebrow" style="color:#FFB27A">${tl('Free for every student', 'সব শিক্ষার্থীর জন্য ফ্রি')}</div>
+        ${HERO_ART}
+        <span class="hero-tag">✨ ${tl('Free for every student', 'সব শিক্ষার্থীর জন্য ফ্রি')}</span>
         <h1>${tl('What do you want to learn today?', 'আজ কী শিখতে চাও?')}</h1>
-        <p>${tl('Any class, any subject. Ask Kumar AI, take AI quizzes, use free tools.', 'যেকোনো ক্লাস, যেকোনো বিষয়। Kumar AI-কে জিজ্ঞেস করো, AI কুইজ দাও, ফ্রি টুলস ব্যবহার করো।')}</p>
-        <form class="hub-ask" id="hubAsk"><input id="hubQ" placeholder="${tl('Ask anything, e.g. solve x² − 5x + 6 = 0', 'যেকোনো প্রশ্ন করো, যেমন x² − 5x + 6 = 0 সমাধান করো')}" aria-label="${tl('Ask Kumar AI', 'Kumar AI-কে জিজ্ঞেস করো')}"><button>${tl('Ask AI', 'জিজ্ঞেস করো')}</button></form>
+        <p>${tl('Any class, any subject. Ask Kumar AI, take AI quizzes and use free tools.', 'যেকোনো ক্লাস, যেকোনো বিষয়। Kumar AI-কে জিজ্ঞেস করো, AI কুইজ দাও, ফ্রি টুলস ব্যবহার করো।')}</p>
+        <form class="hub-ask" id="hubAsk"><input id="hubQ" placeholder="${tl('Ask Kumar AI anything…', 'Kumar AI-কে যেকোনো প্রশ্ন করো…')}" aria-label="${tl('Ask Kumar AI', 'Kumar AI-কে জিজ্ঞেস করো')}"><button>${tl('Ask AI', 'জিজ্ঞেস করো')}</button></form>
+        <div class="hero-chips">${ideas.map((q, i) => `<button type="button" data-idea="${i}">${esc(q)}</button>`).join('')}</div>
       </section>
-      <section style="display:flex;flex-direction:column;gap:10px">
+      <section class="quick" aria-label="${tl('Quick actions', 'দ্রুত কাজ')}">
+        <button class="qa" id="qaAI"><span class="qi">🤖</span>${tl('AI tutor', 'AI শিক্ষক')}</button>
+        <button class="qa" id="qaQuiz"><span class="qi">🎯</span>${tl('AI quiz', 'AI কুইজ')}</button>
+        <button class="qa" data-tool="desmos"><span class="qi">📈</span>${tl('Graphing', 'গ্রাফ')}</button>
+        <button class="qa" data-tool="pomofocus"><span class="qi">⏱️</span>${tl('Focus timer', 'ফোকাস টাইমার')}</button>
+      </section>`;
+
+    const rest = document.createElement('div'); rest.className = 'hub';
+    rest.innerHTML = `
+      <section class="sec">
         <div class="rowhead"><h2>${tl('Choose your class', 'তোমার ক্লাস বেছে নাও')}</h2></div>
-        <div class="lv-grid">${LEVELS.map(l => `<button class="lv" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><i style="background:${l.color}"></i><b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</small></button>`).join('')}</div>
+        <div class="lv-grid">${LEVELS.map(lvCard).join('')}</div>
       </section>
-      ${lv ? `<section style="display:flex;flex-direction:column;gap:10px">
-        <div class="rowhead"><h2>${tl('Your subjects', 'তোমার বিষয়')} · ${esc(tl(lv.short, lv.bn))}</h2><button class="link" data-lv="${lv.id}">${tl('All →', 'সব →')}</button></div>
+      ${lv ? `<section class="sec">
+        <div class="rowhead"><h2>${tl('Your subjects', 'তোমার বিষয়')} · ${esc(tl(lv.short, lv.bn))}</h2><button class="link" data-lv="${lv.id}">${tl('See all', 'সব দেখো')}</button></div>
         <div class="sb-grid">${lv.subjects.slice(0, 6).map(s => subjCard(lv, s)).join('')}</div></section>` : ''}
-      <section style="display:flex;flex-direction:column;gap:10px">
-        <div class="rowhead"><h2>${tl('Free tools', 'ফ্রি টুলস')}</h2><button class="link" id="allTools">${tl('All tools →', 'সব টুলস →')}</button></div>
+      <section class="sec">
+        <div class="rowhead"><h2>${tl('Free tools', 'ফ্রি টুলস')}</h2><button class="link" id="allTools">${tl('See all', 'সব দেখো')}</button></div>
         ${window.KM_TOOLS ? KM_TOOLS.row(['desmos', 'geogebra', 'phet', 'ptable', 'wolfram', 'khan']) : ''}
       </section>
-      <section style="display:flex;flex-direction:column;gap:4px;margin-top:6px">
-        <div class="eyebrow">${tl('Featured course', 'বিশেষ কোর্স')}</div>
-      </section>`;
-    const after = app.querySelector('.hello');
-    if(after) after.after(hub); else app.prepend(hub);
-    hub.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => { myLevel = b.dataset.lv; localStorage.setItem('km-level', myLevel); setLevelLabel(); go('level', {id: myLevel}); });
-    hub.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => openSubject(b.dataset.lvl, b.dataset.sb));
-    const at = hub.querySelector('#allTools'); if(at) at.onclick = () => go('tools');
-    if(window.KM_TOOLS) KM_TOOLS.wire(hub);
-    hub.querySelector('#hubAsk').onsubmit = e => { e.preventDefault(); const q = hub.querySelector('#hubQ').value.trim(); if(window.KUMAR_AI){ q ? KUMAR_AI.askNow(q) : KUMAR_AI.open(); } };
+      <button class="feat" id="featHsc"><span class="fi">🎓</span><span style="min-width:0;text-align:left"><small>${tl('Featured course', 'বিশেষ কোর্স')}</small><b>${tl('HSC Physics & Chemistry', 'এইচএসসি পদার্থ ও রসায়ন')}</b><small>${tl('Lecture sheets · question bank · 30-day routine', 'লেকচার শিট · প্রশ্নব্যাংক · ৩০ দিনের রুটিন')}</small></span></button>`;
+
+    app.prepend(top);
+    const hellos = app.querySelectorAll('.hello');
+    const anchor = hellos.length ? hellos[hellos.length - 1] : top;
+    anchor.after(rest);
+
+    const wireLv = root => root.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => pickLevel(b.dataset.lv));
+    wireLv(rest);
+    rest.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => openSubject(b.dataset.lvl, b.dataset.sb));
+    rest.querySelector('#allTools').onclick = () => go('tools');
+    rest.querySelector('#featHsc').onclick = () => { const t = document.getElementById('hscBlock'); if(t) t.scrollIntoView({behavior: 'smooth', block: 'start'}); };
+    if(window.KM_TOOLS){ KM_TOOLS.wire(rest); KM_TOOLS.wire(top); }
+    const ask = q => { if(window.KUMAR_AI){ q ? KUMAR_AI.askNow(q) : KUMAR_AI.open(); } };
+    top.querySelector('#hubAsk').onsubmit = e => { e.preventDefault(); ask(top.querySelector('#hubQ').value.trim()); };
+    top.querySelectorAll('[data-idea]').forEach(b => b.onclick = () => ask(ideas[+b.dataset.idea]));
+    top.querySelector('#qaAI').onclick = () => ask('');
+    top.querySelector('#qaQuiz').onclick = () => myLevel ? go('level', {id: myLevel}) : go('classes');
   };
 
-  function subjCard(l, s){
-    return `<button class="sb" data-lvl="${l.id}" data-sb="${s.id}"><b>${esc(tl(s.en, s.bn))}</b>${s.full ? `<span class="star">★ ${tl('Full course', 'পূর্ণ কোর্স')}</span>` : `<small class="muted">${tl('AI tutor · AI quiz · tools', 'AI শিক্ষক · AI কুইজ · টুলস')}</small>`}</button>`;
+  function pickLevel(id){ myLevel = id; localStorage.setItem('km-level', myLevel); setLevelLabel(); go('level', {id}); }
+  function lvCard(l){
+    return `<button class="lv" style="--c:${l.color}" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><span class="lic">${LV_ICON[l.id] || '📘'}</span>${l.id === myLevel ? `<span class="mine">${tl('Mine', 'আমার')}</span>` : ''}<b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</small></button>`;
   }
+  function subjCard(l, s){
+    return `<button class="sb" style="--c:${sbHue(l, s)}" data-lvl="${l.id}" data-sb="${s.id}"><span class="sic">${SB_ICON[s.id] || '📘'}</span><b>${esc(tl(s.en, s.bn))}</b>${s.full ? `<span class="star">★ ${tl('Full course', 'পূর্ণ কোর্স')}</span>` : `<small class="muted">${tl('AI tutor · quiz · tools', 'AI শিক্ষক · কুইজ · টুলস')}</small>`}</button>`;
+  }
+
+  /* ---------- all classes ---------- */
+  VIEWS.classes = function(){
+    app.innerHTML = `
+    <section class="page-hero" style="--c:#4F46E5"><span class="pic">🏫</span><div style="min-width:0"><div class="eyebrow">${tl('Classes', 'ক্লাস')}</div><h1>${tl('Pick your class', 'তোমার ক্লাস বেছে নাও')}</h1><p>${tl('From Class 1 to university admission and job skills.', '১ম শ্রেণি থেকে বিশ্ববিদ্যালয় ভর্তি ও চাকরির দক্ষতা পর্যন্ত।')}</p></div></section>
+    <div class="lv-grid">${LEVELS.map(lvCard).join('')}</div>
+    <button class="feat" id="featHsc"><span class="fi">🎓</span><span style="min-width:0;text-align:left"><small>${tl('Featured course', 'বিশেষ কোর্স')}</small><b>${tl('HSC Physics & Chemistry', 'এইচএসসি পদার্থ ও রসায়ন')}</b><small>${tl('Lecture sheets · question bank · 30-day routine', 'লেকচার শিট · প্রশ্নব্যাংক · ৩০ দিনের রুটিন')}</small></span></button>`;
+    app.querySelectorAll('[data-lv]').forEach(b => b.onclick = () => pickLevel(b.dataset.lv));
+    document.getElementById('featHsc').onclick = () => go('subject', {s: 'phy', p: 1});
+  };
+
   function openSubject(lid, sid){ go('course', {lv: lid, sb: sid}); }
 
   /* ---------- level page ---------- */
   VIEWS.level = function({id}){
     const l = lvById(id); if(!l){ go('home', undefined, false); return; }
     app.innerHTML = `
-    <section style="display:flex;flex-direction:column;gap:6px">
-      <div class="eyebrow">${tl('Class', 'ক্লাস')}</div>
-      <h1>${esc(tl(l.en, l.bn))}</h1>
+    <section class="page-hero" style="--c:${l.color}"><span class="pic">${LV_ICON[l.id] || '📘'}</span><div style="min-width:0">
+      <div class="eyebrow">${tl('Class', 'ক্লাস')} · ${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</div>
+      <h1>${esc(tl(l.en, l.bn))}</h1></div>
+    </section>
+    <section>
       <div class="muted">${tl('Pick a subject. Every subject has an AI tutor, AI practice quizzes and free tools; video classes are added by your teacher.', 'একটি বিষয় বেছে নাও। প্রতিটি বিষয়ে AI শিক্ষক, AI অনুশীলন কুইজ ও ফ্রি টুলস আছে; ভিডিও ক্লাস শিক্ষক যোগ করবেন।')}</div>
     </section>
     <div class="sb-grid">${l.subjects.map(s => subjCard(l, s)).join('')}</div>`;
@@ -146,19 +250,20 @@
       ? [`${s.bn}-এর গুরুত্বপূর্ণ টপিকগুলো কী কী?`, `${s.bn}-এর একটা কঠিন টপিক সহজ করে বুঝিয়ে দাও`, `${s.bn} পড়ার সেরা কৌশল কী?`, `${s.bn}-এর একটা অঙ্ক বা প্রশ্ন ধাপে ধাপে সমাধান করো`]
       : [`What are the most important topics in ${s.en}?`, `Explain a hard ${s.en} topic simply`, `How should I study ${s.en}?`, `Give me a ${s.en} problem and solve it step by step`];
     app.innerHTML = `
-    <section style="display:flex;flex-direction:column;gap:6px">
+    <section class="page-hero" style="--c:${sbHue(l, s)}"><span class="pic">${SB_ICON[s.id] || '📘'}</span><div style="min-width:0">
       <div class="eyebrow">${esc(lvName)}</div>
       <h1>${esc(subjName)}</h1>
+      <p>${tl('AI tutor · AI quizzes · videos · free tools', 'AI শিক্ষক · AI কুইজ · ভিডিও · ফ্রি টুলস')}</p></div>
     </section>
     ${s.full ? `<section class="card hello"><b>★ ${tl('Full course with Kumar Math lecture sheets, question bank and 30-day routine', 'Kumar Math লেকচার শিট, প্রশ্নব্যাংক ও ৩০ দিনের রুটিনসহ পূর্ণ কোর্স')}</b><button class="btn hot" id="fullC">${tl('Open course', 'কোর্স খোলো')}</button></section>` : ''}
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <h2>${tl('Ask your AI tutor', 'তোমার AI শিক্ষককে জিজ্ঞেস করো')}</h2>
+      <div class="sec-h"><span class="hi">🤖</span><h2>${tl('Ask your AI tutor', 'তোমার AI শিক্ষককে জিজ্ঞেস করো')}</h2></div>
       <div class="muted">${tl(`Kumar AI explains ${s.en} for ${l.short} students, solves problems step by step and answers by voice.`, `Kumar AI ${l.bn} শিক্ষার্থীদের জন্য ${s.bn} বুঝিয়ে দেয়, ধাপে ধাপে সমাধান করে আর কথা বলে উত্তর দেয়।`)}</div>
       <div class="chiprow">${prompts.map((p, i) => `<button data-p="${i}">${esc(p)}</button>`).join('')}</div>
-      <form class="hub-ask" id="cAsk"><input id="cQ" style="border:1px solid var(--line)" placeholder="${tl(`Ask about ${s.en}…`, `${s.bn} নিয়ে প্রশ্ন করো…`)}"><button>${tl('Ask', 'জিজ্ঞেস করো')}</button></form>
+      <form class="hub-ask" id="cAsk"><input id="cQ" placeholder="${tl(`Ask about ${s.en}…`, `${s.bn} নিয়ে প্রশ্ন করো…`)}"><button>${tl('Ask', 'জিজ্ঞেস করো')}</button></form>
     </section>
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <h2>${tl('AI practice quiz', 'AI অনুশীলন কুইজ')}</h2>
+      <div class="sec-h"><span class="hi">🎯</span><h2>${tl('AI practice quiz', 'AI অনুশীলন কুইজ')}</h2></div>
       <div class="muted">${tl('Kumar AI writes fresh MCQs for you every time, with answers and explanations.', 'প্রতিবার Kumar AI তোমার জন্য নতুন MCQ বানায়, উত্তর ও ব্যাখ্যাসহ।')}</div>
       <div class="qform">
         <div class="field"><label for="qTopic">${tl('Topic (optional)', 'টপিক (ইচ্ছা হলে)')}</label><input id="qTopic" maxlength="80" placeholder="${tl('e.g. fractions, Newton\'s laws, tenses', 'যেমন: ভগ্নাংশ, নিউটনের সূত্র, টেন্স')}"></div>
@@ -169,11 +274,11 @@
       <div class="msg" id="qMsg" role="status"></div>
     </section>
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
-      <h2>${tl('Video classes', 'ভিডিও ক্লাস')}</h2>
+      <div class="sec-h"><span class="hi">🎬</span><h2>${tl('Video classes', 'ভিডিও ক্লাস')}</h2></div>
       <div id="cVids" class="vlist"><div class="msg">${tl('Loading…', 'লোড হচ্ছে…')}</div></div>
     </section>
     <section style="display:flex;flex-direction:column;gap:10px">
-      <h2>${tl('Useful free tools', 'কাজের ফ্রি টুলস')}</h2>
+      <div class="sec-h"><span class="hi">🧰</span><h2>${tl('Useful free tools', 'কাজের ফ্রি টুলস')}</h2></div>
       ${window.KM_TOOLS ? KM_TOOLS.row(s.tools) : ''}
     </section>`;
     window.KM_LEVEL = `${l.en}, subject: ${s.en}`;

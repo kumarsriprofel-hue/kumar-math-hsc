@@ -58,20 +58,21 @@
 
   const css = document.createElement('style');
   css.textContent = `
-.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
-.tl-card{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:76px;cursor:pointer;color:var(--ink)}
-.tl-card:hover{border-color:var(--navy)}
-.tl-card b{display:block;color:var(--navy);font-size:15px}
+.tl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.tl-card{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:18px;padding:14px;min-height:84px;cursor:pointer;color:var(--ink);box-shadow:var(--shadow-sm)}
+.tl-card:hover{border-color:var(--brand);transform:translateY(-2px);box-shadow:var(--shadow)}
+.tl-card b{display:block;color:var(--navy);font-size:15px;font-weight:800}
 .tl-card small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}
 .tl-card .tl-ext{font-size:11px;color:var(--accent);font-weight:700;margin-top:4px;display:block}
-.tl-logo{flex:none;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;font:700 13px var(--font-display)}
-.tl-frame{width:100%;height:calc(100vh - 210px);min-height:420px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.tl-logo{flex:none;width:46px;height:46px;border-radius:14px;box-shadow:0 4px 12px rgba(0,0,0,.12);background-image:linear-gradient(135deg,rgba(255,255,255,.25),rgba(255,255,255,0)) !important;display:grid;place-items:center;color:#fff;font:700 13px var(--font-display)}
+.tl-frame{width:100%;height:calc(100vh - 250px);min-height:420px;border:1px solid var(--line);border-radius:20px;background:#fff;box-shadow:var(--shadow)}
 .tl-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .tl-sims{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
-.tl-sims button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;min-height:36px;font-weight:600;font-size:13px}
-.tl-sims button[aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
-.tl-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
-.tl-row .tl-card{flex:0 0 200px}
+.tl-sims button{flex:none;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;min-height:38px;font-weight:700;font-size:13px}
+.tl-sims button[aria-pressed="true"]{background:var(--brand);color:var(--on-brand);border-color:var(--brand)}
+.tl-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;margin:-4px -2px 0;scroll-snap-type:x mandatory;scrollbar-width:none}
+.tl-row::-webkit-scrollbar{display:none}
+.tl-row .tl-card{flex:0 0 210px;scroll-snap-align:start}
 `;
   document.head.appendChild(css);
 
@@ -87,10 +88,10 @@
 
   VIEWS.tools = function(){
     app.innerHTML = `
-    <section style="display:flex;flex-direction:column;gap:6px">
+    <section class="page-hero" style="--c:#0EA5A4"><span class="pic">🧰</span><div style="min-width:0">
       <div class="eyebrow">${tl('Free study tools', 'ফ্রি পড়ার টুলস')}</div>
       <h1>${tl('Calculators, labs and free courses', 'ক্যালকুলেটর, ল্যাব ও ফ্রি কোর্স')}</h1>
-      <div class="muted">${tl(`${TOOLS.length} free websites in one place. Most open right inside the app.`, `${bn(TOOLS.length)}টি ফ্রি ওয়েবসাইট এক জায়গায়। বেশিরভাগ অ্যাপের ভেতরেই খোলে।`)}</div>
+      <p>${tl(`${TOOLS.length} free websites in one place. Most open right inside the app.`, `${bn(TOOLS.length)}টি ফ্রি ওয়েবসাইট এক জায়গায়। বেশিরভাগ অ্যাপের ভেতরেই খোলে।`)}</p></div>
     </section>
     ${CATS.map(([c, en, b]) => `<section style="display:flex;flex-direction:column;gap:10px"><h2>${tl(en, b)}</h2><div class="tl-grid">${TOOLS.filter(t => t.cat === c).map(card).join('')}</div></section>`).join('')}
     <div class="msg">${tl('These tools are free websites run by their own owners. Kumar Math only links to them.', 'এই টুলগুলো তাদের নিজস্ব মালিকদের ফ্রি ওয়েবসাইট; Kumar Math শুধু লিংক দেয়।')}</div>`;

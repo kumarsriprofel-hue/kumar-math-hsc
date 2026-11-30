@@ -17,35 +17,38 @@
   css.textContent = `
 .kai-fab{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:30;
   display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:8px 16px 8px 8px;min-height:52px;
-  background:var(--navy);color:var(--surface);font:700 15px var(--font-body);box-shadow:0 6px 20px rgba(20,22,60,.28);cursor:pointer}
-.kai-fab .kai-face{width:38px;height:38px;border-radius:50%;background:var(--accent-fill);display:grid;place-items:center;color:#fff;font:700 15px var(--font-display)}
+  background:var(--grad);color:#fff;font:700 15px var(--font-body);box-shadow:0 10px 26px rgba(79,70,229,.4);cursor:pointer}
+.kai-fab .kai-face{width:38px;height:38px;border-radius:50%;background:var(--grad-hot);display:grid;place-items:center;color:#fff;font:700 15px var(--font-display)}
 .kai-fab.talking .kai-face,.kai-head .kai-face.talking{animation:kaiPulse 1s ease-in-out infinite}
 @keyframes kaiPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,122,26,.55)}50%{box-shadow:0 0 0 9px rgba(255,122,26,0)}}
 @media (prefers-reduced-motion: reduce){.kai-fab.talking .kai-face,.kai-head .kai-face.talking{animation:none}}
 .kai-panel{position:fixed;left:50%;transform:translateX(-50%);bottom:0;z-index:31;width:min(760px,100%);height:min(78vh,640px);
   background:var(--surface);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;
-  box-shadow:0 -10px 40px rgba(20,22,60,.25);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
-.kai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.kai-head .kai-face{width:36px;height:36px;border-radius:50%;background:var(--accent-fill);display:grid;place-items:center;color:#fff;font:700 14px var(--font-display);flex:none}
+  box-shadow:0 -10px 40px rgba(20,22,60,.25);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px);border-radius:26px 26px 0 0;overflow:hidden}
+.kai-head{display:flex;align-items:center;gap:10px;padding:14px;background:var(--grad);color:#fff}
+.kai-head small{color:rgba(255,255,255,.8)!important}
+.kai-head .kai-ib{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.25);color:#fff}
+.kai-head .kai-ib[aria-pressed="true"]{background:#fff;color:#4F46E5;border-color:#fff}
+.kai-head .kai-face{width:40px;height:40px;border-radius:14px;background:var(--grad-hot);display:grid;place-items:center;color:#fff;font:700 14px var(--font-display);flex:none}
 .kai-head b{display:block;font-size:16px}.kai-head small{color:var(--muted);font-size:12px}
 .kai-head .sp{flex:1}
-.kai-ib{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;min-width:44px;min-height:40px;padding:4px 10px;font:600 13px var(--font-body);cursor:pointer}
+.kai-ib{border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:12px;min-width:44px;min-height:40px;padding:4px 10px;font:600 13px var(--font-body);cursor:pointer}
 @media (max-width:440px){.kai-head small{display:none}.kai-head{gap:6px;padding:10px}.kai-ib{padding:4px 7px;font-size:12px;min-width:38px}}
 .kai-ib[aria-pressed="true"]{background:var(--navy);color:var(--surface);border-color:var(--navy)}
-.kai-log{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
-.kai-m{max-width:88%;padding:10px 13px;border-radius:14px;line-height:1.55;white-space:pre-line;font-size:15px}
-.kai-m.ai{background:var(--soft);align-self:flex-start;border-top-left-radius:4px}
-.kai-m.me{background:var(--navy);color:var(--surface);align-self:flex-end;border-top-right-radius:4px}
+.kai-log{flex:1;overflow-y:auto;padding:16px 14px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.kai-m{max-width:88%;padding:11px 14px;border-radius:18px;box-shadow:var(--shadow-sm);line-height:1.55;white-space:pre-line;font-size:15px}
+.kai-m.ai{background:var(--surface);align-self:flex-start;border-top-left-radius:4px}
+.kai-m.me{background:var(--grad);color:#fff;align-self:flex-end;border-top-right-radius:4px}
 .kai-m .kai-acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.kai-m .kai-acts button{border:0;border-radius:8px;min-height:36px;padding:4px 12px;background:var(--accent-fill);color:#fff;font:700 13px var(--font-body);cursor:pointer}
+.kai-m .kai-acts button{border:0;border-radius:999px;min-height:36px;padding:4px 14px;background:var(--grad-hot);color:#fff;font:700 13px var(--font-body);cursor:pointer}
 .kai-m .kai-say{border:0;background:none;color:var(--accent);font:600 12px var(--font-body);padding:4px 0 0;cursor:pointer}
-.kai-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;border-top:1px solid var(--line)}
+.kai-chips{display:flex;gap:6px;overflow-x:auto;padding:10px 14px 4px;scrollbar-width:none}
 .kai-chips button{flex:none;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;min-height:36px;padding:4px 12px;font:600 13px var(--font-body);cursor:pointer}
 .kai-in{display:flex;gap:8px;padding:10px 14px 14px}
-.kai-in input{flex:1;min-width:0;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px var(--font-body);background:var(--bg);color:var(--ink)}
-.kai-mic{width:48px;min-height:46px;border:0;border-radius:12px;background:var(--accent-fill);color:#fff;font-size:20px;cursor:pointer}
+.kai-in input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:999px;padding-left:16px !important;padding:10px 12px;font:15px var(--font-body);background:var(--bg);color:var(--ink)}
+.kai-mic{width:46px;min-height:46px;border:0;border-radius:50%;background:var(--grad-hot);box-shadow:0 4px 12px rgba(255,106,61,.35);color:#fff;font-size:20px;cursor:pointer}
 .kai-mic.on{background:var(--bad);animation:kaiPulse 1s infinite}
-.kai-send{min-height:46px;border:0;border-radius:12px;background:var(--navy);color:var(--surface);padding:0 14px;font:700 14px var(--font-body);cursor:pointer}
+.kai-send{min-height:46px;border:0;border-radius:999px;background:var(--brand);color:var(--on-brand);padding:0 14px;font:700 14px var(--font-body);cursor:pointer}
 .kai-note{font-size:12px;color:var(--muted);padding:0 14px 6px}
 .kai-tag{font-size:11px;color:var(--muted);margin-top:6px}
 .kai-legal{font-size:10.5px;color:var(--muted);padding:0 14px 8px;line-height:1.4}

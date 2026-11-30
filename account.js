@@ -63,7 +63,19 @@
   .chrow{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
   .chrow .code{font-family:var(--font-display);font-weight:700;color:var(--accent)}
   .chrow .sc{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
-  .danger{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}`;
+  .danger{background:var(--bad-bg);color:var(--bad);border:1px solid var(--bad)}
+  .login{background:var(--surface);border-radius:28px;overflow:hidden;box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
+  .login-top{position:relative;height:190px;background:var(--grad);display:grid;place-items:center;overflow:hidden}
+  .login-top::before{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.08);right:-70px;top:-90px}
+  .login-top::after{content:"";position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.07);left:-60px;bottom:-80px}
+  .login-mark{position:relative;z-index:1;display:flex;align-items:center;font:700 64px/1 'Space Grotesk',sans-serif;color:#fff;letter-spacing:-.04em}
+  .login-mark svg{margin:0 -8px}
+  .login-top span{position:absolute;z-index:1;width:46px;height:46px;border-radius:15px;display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25)}
+  .lb1{left:8%;top:22px;transform:rotate(-8deg)}.lb2{right:9%;top:30px;transform:rotate(8deg)}.lb3{left:14%;bottom:20px;transform:rotate(6deg)}.lb4{right:15%;bottom:16px;transform:rotate(-6deg)}
+  .login-body{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;padding:26px 22px 30px}
+  .login-feats{list-style:none;margin:4px 0;padding:0;display:flex;flex-direction:column;gap:8px;width:100%;max-width:320px;text-align:left}
+  .login-feats li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:14.5px;padding:8px 12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line)}
+  .login-feats span{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--brand-soft);font-size:18px;flex:none}`;
   document.head.appendChild(css);
 
   const GOOGLE_G = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
@@ -277,14 +289,25 @@
 
     VIEWS.login = function(){
       app.innerHTML = `
-      <section class="card" style="display:flex;flex-direction:column;gap:16px;align-items:center;text-align:center;padding-block:36px">
+      <section class="login">
+        <div class="login-top" aria-hidden="true">
+          <span class="lb1">⚛️</span><span class="lb2">📐</span><span class="lb3">🧬</span><span class="lb4">💻</span>
+          <div class="login-mark">K<svg viewBox="-10 -10 220 220" width="56" height="56"><use href="#kmGear" fill="#FF9A3D"/><circle cx="100" cy="100" r="54" fill="#3B35B8"/><text x="100" y="124" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="88" fill="#fff">π</text></svg>M</div>
+        </div>
+        <div class="login-body">
         <div class="eyebrow">${tl(`Free learning for every student`,`সব শিক্ষার্থীর জন্য ফ্রি পড়াশোনা`)}</div>
         <h1>${tl(`Welcome to Kumar Math`,`Kumar Math-এ স্বাগতম`)}</h1>
         <p class="muted" style="margin:0;max-width:36ch">${tl(`Log in to keep your practice, exam results and routine saved on any phone or computer.`,`লগইন করলে তোমার অনুশীলন, পরীক্ষার ফলাফল আর রুটিন যেকোনো ফোন বা কম্পিউটারে সেভ থাকবে।`)}</p>
+        <ul class="login-feats">
+          <li><span>🤖</span>${tl(`Kumar AI tutor that talks`,`কথা বলা Kumar AI শিক্ষক`)}</li>
+          <li><span>🎯</span>${tl(`AI quizzes for every subject`,`সব বিষয়ে AI কুইজ`)}</li>
+          <li><span>📈</span>${tl(`Free graphing and science tools`,`ফ্রি গ্রাফ ও বিজ্ঞানের টুলস`)}</li>
+        </ul>
         <div id="gisBtn" style="min-height:44px;width:100%;max-width:320px;display:flex;justify-content:center"></div>
         <button class="btn gbtn" id="gLogin" hidden>${GOOGLE_G}<span>${tl(`Continue with Google`,`Google দিয়ে লগইন করো`)}</span></button>
         <div class="msg" id="loginMsg" role="status"></div>
         <a class="msg" href="privacy.html" target="_blank" rel="noopener">${tl(`Privacy policy`,`প্রাইভেসি পলিসি`)}</a>
+        </div>
       </section>`;
       document.getElementById('gLogin').onclick = signIn;
       renderGis().then(ok => { if(!ok){ const b = document.getElementById('gLogin'); if(b) b.hidden = false; } });
