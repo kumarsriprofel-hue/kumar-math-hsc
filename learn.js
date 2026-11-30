@@ -53,7 +53,7 @@
   const ORD = ['', '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম', '১১শ', '১২শ'];
   const gradeName = g => tl(`Class ${g}`, `${ORD[g] || bn(g)} শ্রেণি`);
   // Class 1 and 2 (NCTB) study only Bangla, English and Mathematics
-  const subjectsOf = l => (l.id === 'primary' && gradeIn(l) && gradeIn(l) <= 2) ? l.subjects.filter(x => ['bangla', 'english', 'math'].includes(x.id)) : l.subjects;
+  const subjectsOf = l => { const g = gradeIn(l); return ((l.id === 'primary' && g && g <= 2) ? l.subjects.filter(x => x.custom || ['bangla', 'english', 'math'].includes(x.id)) : l.subjects).filter(x => !x.grade || !g || +x.grade === g); };
   const setLevelLabel = () => { const l = lvById(myLevel); window.KM_LEVEL = l ? l.en + (gradeIn(l) ? ', Class ' + gradeIn(l) : '') : ''; };
   setLevelLabel();
 
@@ -218,10 +218,10 @@
 
   function pickLevel(id){ myLevel = id; localStorage.setItem('km-level', myLevel); setLevelLabel(); go('level', {id}); }
   function lvCard(l){
-    return `<button class="lv" style="--c:${l.color}" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><span class="lic">${LV_ICON[l.id] || '📘'}</span>${l.id === myLevel ? `<span class="mine">${gradeIn(l) ? esc(gradeName(gradeIn(l))) : tl('Mine', 'আমার')}</span>` : ''}<b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</small></button>`;
+    return `<button class="lv" style="--c:${l.color}" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><span class="lic">${l.icon || LV_ICON[l.id] || '📘'}</span>${l.id === myLevel ? `<span class="mine">${gradeIn(l) ? esc(gradeName(gradeIn(l))) : tl('Mine', 'আমার')}</span>` : ''}<b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl(l.subjects.length === 1 ? 'subject' : 'subjects', 'বিষয়')}</small></button>`;
   }
   function subjCard(l, s){
-    return `<button class="sb" style="--c:${sbHue(l, s)}" data-lvl="${l.id}" data-sb="${s.id}"><span class="sic">${SB_ICON[s.id] || '📘'}</span><b>${esc(tl(s.en, s.bn))}</b>${s.full ? `<span class="star">★ ${tl('Full course', 'পূর্ণ কোর্স')}</span>` : `<small class="muted">${tl('AI tutor · quiz · tools', 'AI শিক্ষক · কুইজ · টুলস')}</small>`}</button>`;
+    return `<button class="sb" style="--c:${sbHue(l, s)}" data-lvl="${l.id}" data-sb="${s.id}"><span class="sic">${s.icon || SB_ICON[s.id] || '📘'}</span><b>${esc(tl(s.en, s.bn))}</b>${s.full ? `<span class="star">★ ${tl('Full course', 'পূর্ণ কোর্স')}</span>` : `<small class="muted">${tl('AI tutor · quiz · tools', 'AI শিক্ষক · কুইজ · টুলস')}</small>`}</button>`;
   }
 
   /* ---------- all classes ---------- */
@@ -240,7 +240,7 @@
   VIEWS.level = function({id}){
     const l = lvById(id); if(!l){ go('home', undefined, false); return; }
     app.innerHTML = `
-    <section class="page-hero" style="--c:${l.color}"><span class="pic">${LV_ICON[l.id] || '📘'}</span><div style="min-width:0">
+    <section class="page-hero" style="--c:${l.color}"><span class="pic">${l.icon || LV_ICON[l.id] || '📘'}</span><div style="min-width:0">
       <div class="eyebrow">${tl('Class', 'ক্লাস')} · ${bn((myLevel === l.id ? subjectsOf(l) : l.subjects).length)} ${tl('subjects', 'বিষয়')}</div>
       <h1>${esc(gradeIn(l) && myLevel === l.id ? gradeName(gradeIn(l)) : tl(l.en, l.bn))}</h1></div>
     </section>
@@ -263,7 +263,7 @@
       ? [`${s.bn}-এর গুরুত্বপূর্ণ টপিকগুলো কী কী?`, `${s.bn}-এর একটা কঠিন টপিক সহজ করে বুঝিয়ে দাও`, `${s.bn} পড়ার সেরা কৌশল কী?`, `${s.bn}-এর একটা অঙ্ক বা প্রশ্ন ধাপে ধাপে সমাধান করো`]
       : [`What are the most important topics in ${s.en}?`, `Explain a hard ${s.en} topic simply`, `How should I study ${s.en}?`, `Give me a ${s.en} problem and solve it step by step`];
     app.innerHTML = `
-    <section class="page-hero" style="--c:${sbHue(l, s)}"><span class="pic">${SB_ICON[s.id] || '📘'}</span><div style="min-width:0">
+    <section class="page-hero" style="--c:${sbHue(l, s)}"><span class="pic">${s.icon || SB_ICON[s.id] || '📘'}</span><div style="min-width:0">
       <div class="eyebrow">${esc(lvName)}</div>
       <h1>${esc(subjName)}</h1>
       <p>${tl('AI tutor · AI quizzes · videos · free tools', 'AI শিক্ষক · AI কুইজ · ভিডিও · ফ্রি টুলস')}</p></div>

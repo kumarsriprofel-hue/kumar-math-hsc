@@ -28,14 +28,41 @@
   let VIDS = [];
   try{ VIDS = JSON.parse(localStorage.getItem('km-videos') || '[]'); }catch(e){}
   let loadP = null;
+  // teacher-made courses and class levels (kind:'course'), shown in the class lists for everyone
+  let COURSES = [];
+  try{ COURSES = JSON.parse(localStorage.getItem('km-courses') || '[]'); }catch(e){}
+  let applied = '';
+  function applyCourses(){
+    const L = LV(); if(!L.length) return false;
+    const sig = JSON.stringify(COURSES.map(c => [c.id, c.en, c.bn, c.icon, c.level, c.newLevel, c.grade, c.tools, c.hidden, c.order]));
+    if(sig === applied) return false;
+    applied = sig;
+    for(let i = L.length - 1; i >= 0; i--){ if(L[i].custom) L.splice(i, 1); else L[i].subjects = L[i].subjects.filter(s => !s.custom); }
+    COURSES.filter(c => !c.hidden).sort((x, y) => (x.order || 0) - (y.order || 0)).forEach(c => {
+      let lv = L.find(l => l.id === c.level);
+      if(!lv && c.newLevel && c.newLevel.en){
+        const lid = 'cl-' + c.newLevel.en.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 30);
+        lv = L.find(l => l.id === lid);
+        if(!lv){ lv = {id: lid, en: c.newLevel.en, bn: c.newLevel.bn || c.newLevel.en, short: c.newLevel.en, color: c.newLevel.color || '#0EA5A4', icon: c.newLevel.icon || '🌟', subjects: [], custom: true}; L.push(lv); }
+      }
+      if(!lv) return;
+      lv.subjects.push({id: 'c-' + c.id, en: c.en, bn: c.bn || c.en, icon: c.icon || '📘', tools: Array.isArray(c.tools) && c.tools.length ? c.tools : ['wiki', 'khan'], grade: +c.grade || 0, custom: true});
+    });
+    return true;
+  }
+  function redrawLists(){ if(cur && ['home', 'classes', 'level'].includes(cur.view)) try{ VIEWS[cur.view](cur.arg); }catch(e){} }
+  if(applyCourses() && COURSES.length) redrawLists();
+
   function load(force){
     const a = API(); if(!a || !a.db || !a.user || !a.user()) return Promise.resolve(VIDS);
     if(loadP && !force) return loadP;
-    loadP = a.timeout(a.db.collection('exams').where('kind', '==', 'video').get(), 10000).then(snap => {
+    loadP = a.timeout(a.db.collection('exams').where('kind', 'in', ['video', 'course']).get(), 10000).then(snap => {
       if(!snap) return VIDS;
-      VIDS = snap.docs.map(d => Object.assign({id: d.id}, d.data())).filter(v => v.yt).sort((x, y) => (x.order || 0) - (y.order || 0));
-      try{ localStorage.setItem('km-videos', JSON.stringify(VIDS)); }catch(e){}
-      merge(); refreshOpen();
+      const docs = snap.docs.map(d => Object.assign({id: d.id}, d.data()));
+      VIDS = docs.filter(v => v.kind === 'video' && v.yt).sort((x, y) => (x.order || 0) - (y.order || 0));
+      COURSES = docs.filter(v => v.kind === 'course' && v.en);
+      try{ localStorage.setItem('km-videos', JSON.stringify(VIDS)); localStorage.setItem('km-courses', JSON.stringify(COURSES)); }catch(e){}
+      merge(); if(applyCourses()) redrawLists(); refreshOpen();
       return VIDS;
     }).catch(() => { loadP = null; return VIDS; });
     return loadP;
@@ -212,6 +239,87 @@
     await load(true); if(cur && cur.view === 'videos') draw();
   };
 
+
+  /* ---------- teacher: add your own courses and class levels ---------- */
+  const ICONS = ['📘', '📗', '📙', '📕', '🧮', '➗', '📐', '🔬', '🧪', '⚛️', '🧬', '💻', '🐍', '🌍', '🗣️', '✍️', '🎨', '📈', '💹', '🏛️', '🎯', '🎓', '🩺', '⚙️', '🌟', '🎵', '🕌', '🛕'];
+  VIEWS.courses = async function(){
+    if(!isT()){ go('home'); return; }
+    await load(true);
+    const L = LV(), tools = window.KM_TOOLS ? KM_TOOLS.list : [];
+    app.innerHTML = `
+    <section class="page-hero" style="--c:#7C3AED"><span class="pic">📚</span><div style="min-width:0"><div class="eyebrow">${tl('Teachers only', 'শুধু শিক্ষকের জন্য')}</div>
+      <h1>${tl('Courses & classes', 'কোর্স ও ক্লাস')}</h1><p>${tl('Add a new course to any class, or a whole new class level. It appears for every student with an AI tutor, AI quiz, videos and tools.', 'যেকোনো ক্লাসে নতুন কোর্স বা একদম নতুন লেভেল যোগ করো। সব শিক্ষার্থী AI শিক্ষক, AI কুইজ, ভিডিও ও টুলসসহ দেখবে।')}</p></div></section>
+    <section class="card xform">
+      <h2>${tl('Add a course', 'কোর্স যোগ করো')}</h2>
+      <div class="xrow">
+        <div class="field"><label for="cLv">${tl('Class level', 'লেভেল')}</label><select id="cLv">${L.map(l => `<option value="${l.id}">${E(tl(l.en, l.bn))}</option>`).join('')}<option value="__new">➕ ${tl('New class level…', 'নতুন লেভেল…')}</option></select></div>
+        <div class="field" id="cGBox"><label for="cG">${tl('Class', 'শ্রেণি')}</label><select id="cG"></select></div>
+      </div>
+      <div class="xrow" id="cNewLv" hidden>
+        <div class="field"><label for="cLvEn">${tl('New level name (English)', 'নতুন লেভেলের নাম (ইংরেজি)')}</label><input id="cLvEn" maxlength="50" placeholder="${tl('e.g. Job Preparation', 'যেমন: Job Preparation')}"></div>
+        <div class="field"><label for="cLvBn">${tl('New level name (Bangla)', 'নতুন লেভেলের নাম (বাংলা)')}</label><input id="cLvBn" maxlength="50" placeholder="যেমন: চাকরির প্রস্তুতি"></div>
+      </div>
+      <div class="xrow">
+        <div class="field"><label for="cEn">${tl('Course name (English) *', 'কোর্সের নাম (ইংরেজি) *')}</label><input id="cEn" maxlength="70" placeholder="${tl('e.g. BCS Preliminary', 'যেমন: BCS Preliminary')}"></div>
+        <div class="field"><label for="cBn">${tl('Course name (Bangla)', 'কোর্সের নাম (বাংলা)')}</label><input id="cBn" maxlength="70" placeholder="যেমন: বিসিএস প্রিলিমিনারি"></div>
+      </div>
+      <div class="field"><label>${tl('Icon', 'আইকন')}</label><div class="chiprow" id="cIcons">${ICONS.map((i, k) => `<button type="button" data-icon="${i}" aria-pressed="${k === 0}" style="font-size:20px;min-width:44px">${i}</button>`).join('')}</div></div>
+      <div class="field"><label>${tl('Free tools for this course (optional)', 'এই কোর্সের ফ্রি টুলস (ইচ্ছা হলে)')}</label><div class="chiprow" id="cTools">${tools.map(t => `<label style="display:flex;gap:6px;align-items:center;font-size:13.5px;border:1px solid var(--line);border-radius:999px;padding:4px 10px"><input type="checkbox" value="${t.id}"> ${E(tl(t.name, t.bn))}</label>`).join('')}</div></div>
+      <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="cAdd">➕ ${tl('Add course', 'কোর্স যোগ করো')}</button></div>
+      <div class="msg" id="cMsg" role="status"></div>
+    </section>
+    <section class="card xform"><h2>${tl('Your courses', 'তোমার কোর্স')}</h2><div id="cList" class="yv-list"></div>
+      <div class="msg">${tl('Built-in courses (Bangla, Physics, ICT…) are always there. Courses you add here can be hidden or deleted.', 'আগে থেকে থাকা কোর্সগুলো (বাংলা, পদার্থ, আইসিটি…) সবসময় থাকবে। এখানে যোগ করা কোর্স লুকানো বা মোছা যায়।')}</div></section>`;
+    const say = (t, err) => { const m = document.getElementById('cMsg'); m.textContent = t; m.classList.toggle('err', !!err); };
+    const lvSel = document.getElementById('cLv'), gSel = document.getElementById('cG');
+    const syncLv = () => {
+      const lv = L.find(l => l.id === lvSel.value);
+      document.getElementById('cNewLv').hidden = lvSel.value !== '__new';
+      const gs = lv && lv.grades ? lv.grades : [];
+      document.getElementById('cGBox').hidden = gs.length < 2;
+      gSel.innerHTML = `<option value="">${tl('All classes', 'সব শ্রেণি')}</option>` + gs.map(g => `<option value="${g}">${E(gName(g))}</option>`).join('');
+    };
+    lvSel.onchange = syncLv; syncLv();
+    let icon = ICONS[0];
+    app.querySelectorAll('[data-icon]').forEach(b => b.onclick = () => { icon = b.dataset.icon; app.querySelectorAll('[data-icon]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    const draw = () => {
+      const box = document.getElementById('cList');
+      box.innerHTML = COURSES.length ? COURSES.slice().sort((x, y) => (x.order || 0) - (y.order || 0)).map(c => {
+        const lv = L.find(l => l.id === c.level);
+        const where = lv ? tl(lv.en, lv.bn) : (c.newLevel ? tl(c.newLevel.en, c.newLevel.bn || c.newLevel.en) + ' · ' + tl('new level', 'নতুন লেভেল') : '');
+        return `<div class="yv-adm" data-cid="${E(c.id)}"><span style="font-size:34px;text-align:center">${E(c.icon || '📘')}</span><div style="min-width:0"><b>${E(tl(c.en, c.bn || c.en))}</b><small>${E(where)}${c.grade ? ' · ' + E(gName(c.grade)) : ''}${c.hidden ? ' · ' + tl('hidden', 'লুকানো') : ''}</small></div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap"><button class="btn alt" data-open style="min-height:36px;padding:4px 10px">${tl('Open', 'খোলো')}</button><button class="btn alt" data-hide style="min-height:36px;padding:4px 10px">${c.hidden ? tl('Show', 'দেখাও') : tl('Hide', 'লুকাও')}</button><button class="btn alt" data-del style="min-height:36px;padding:4px 10px" aria-label="${tl('Delete', 'মুছে ফেলো')}">✕</button></div></div>`;
+      }).join('') : `<div class="muted">${tl('No courses added yet.', 'এখনো কোনো কোর্স যোগ করা হয়নি।')}</div>`;
+      const a = API();
+      box.querySelectorAll('[data-cid]').forEach(row => {
+        const c = COURSES.find(x => x.id === row.dataset.cid), ref = a.db.collection('exams').doc(c.id);
+        row.querySelector('[data-open]').onclick = () => { const lv = LV().find(l => l.subjects.some(s => s.id === 'c-' + c.id)); if(lv) go('course', {lv: lv.id, sb: 'c-' + c.id}); else say(tl('Show the course first.', 'আগে কোর্সটি দেখাও।'), true); };
+        row.querySelector('[data-hide]').onclick = async () => { try{ await ref.update({hidden: !c.hidden}); await load(true); draw(); }catch(e){ say(tl('Could not change.', 'বদলানো যায়নি।'), true); } };
+        const del = row.querySelector('[data-del]'); del.onclick = async () => { if(!del.dataset.sure){ del.dataset.sure = '1'; del.textContent = tl('Sure?', 'নিশ্চিত?'); return; } try{ await ref.delete(); await load(true); draw(); }catch(e){ say(tl('Could not delete.', 'মুছতে পারিনি।'), true); } };
+      });
+    };
+    document.getElementById('cAdd').onclick = async e => {
+      const en = document.getElementById('cEn').value.trim(), bnn = document.getElementById('cBn').value.trim();
+      if(!en) return say(tl('Write the course name in English.', 'কোর্সের ইংরেজি নাম লেখো।'), true);
+      const isNew = lvSel.value === '__new', lvEn = document.getElementById('cLvEn').value.trim(), lvBn = document.getElementById('cLvBn').value.trim();
+      if(isNew && !lvEn) return say(tl('Write the new level name in English.', 'নতুন লেভেলের ইংরেজি নাম লেখো।'), true);
+      const tsel = [...document.querySelectorAll('#cTools input:checked')].map(i => i.value);
+      const b = e.currentTarget; b.disabled = true; say(tl('Adding…', 'যোগ হচ্ছে…'));
+      try{
+        const a = API();
+        await a.timeout(a.db.collection('exams').doc().set({kind: 'course', en: en.slice(0, 70), bn: (bnn || en).slice(0, 70), icon, level: isNew ? '' : lvSel.value,
+          newLevel: isNew ? {en: lvEn.slice(0, 50), bn: (lvBn || lvEn).slice(0, 50), icon} : null, grade: gSel.value ? +gSel.value : 0, tools: tsel.slice(0, 8), hidden: false,
+          order: Date.now(), date: new Date().toISOString().slice(0, 10), results: {}, subjects: [], createdAt: a.TS()}), 8000);
+        document.getElementById('cEn').value = ''; document.getElementById('cBn').value = '';
+        document.querySelectorAll('#cTools input:checked').forEach(i => { i.checked = false; }); document.getElementById('cLvEn').value = ''; document.getElementById('cLvBn').value = '';
+        say(tl('Added. Students can see it now. Add its videos in 🎬 Video classes.', 'যোগ হয়েছে। শিক্ষার্থীরা এখন দেখতে পাবে। এর ভিডিও 🎬 ভিডিও ক্লাস থেকে যোগ করো।'));
+        await load(true); draw();
+      }catch(err){ say(tl('Could not add. Check the internet.', 'যোগ করা যায়নি। ইন্টারনেট দেখো।'), true); }
+      b.disabled = false;
+    };
+    draw();
+  };
+
   /* ---------- teacher dashboard: video and guide tiles, app capacity ---------- */
   const GIB = 1024 * 1024 * 1024;
   async function capacity(box, students){
@@ -249,8 +357,9 @@
       const tiles = document.querySelector('.tiles');
       if(tiles && !tiles.querySelector('[data-go="videos"]')){
         tiles.insertAdjacentHTML('afterbegin', `<button class="tile" data-go="videos"><span>🎬</span>${tl('Video classes', 'ভিডিও ক্লাস')}<small>${tl('add YouTube links', 'YouTube লিংক যোগ')}</small></button>`);
+        tiles.insertAdjacentHTML('afterbegin', `<button class="tile" data-go="courses"><span>📚</span>${tl('Courses & classes', 'কোর্স ও ক্লাস')}<small>${tl('add your own', 'নিজের কোর্স যোগ')}</small></button>`);
         tiles.insertAdjacentHTML('beforeend', `<button class="tile" data-go="teacherHelp"><span>❓</span>${tl('Teacher guide', 'শিক্ষক গাইড')}<small>${tl('do it yourself', 'নিজে নিজে করো')}</small></button>`);
-        tiles.querySelectorAll('[data-go="videos"],[data-go="teacherHelp"]').forEach(b => b.onclick = () => go(b.dataset.go));
+        tiles.querySelectorAll('[data-go="videos"],[data-go="teacherHelp"],[data-go="courses"]').forEach(b => b.onclick = () => go(b.dataset.go));
       }
     };
   }
@@ -266,6 +375,11 @@
       <li>${tl('Choose the class level, class, subject and (for HSC Physics/Chemistry) the chapter.', 'লেভেল, শ্রেণি, বিষয় এবং (এইচএসসি পদার্থ/রসায়নে) অধ্যায় বেছে নাও।')}</li>
       <li>${tl('Paste the link; the title fills in by itself. Tap "Add video". Students see it at once on that course.', 'লিংক পেস্ট করো; শিরোনাম নিজে আসবে। "ভিডিও যোগ করো" চাপো। শিক্ষার্থীরা সাথে সাথে সেই কোর্সে দেখবে।')}</li>
       <li>${tl('Use ▲ to change the order, ✏️ to rename and ✕ to delete.', 'ক্রম বদলাতে ▲, নাম বদলাতে ✏️, মুছতে ✕ চাপো।')}</li></ol></section>
+    <section class="card gd"><h3>📚 ${tl('Add a new course or class level', 'নতুন কোর্স বা লেভেল যোগ করা')}</h3><ol>
+      <li>${tl('Teacher dashboard → 📚 Courses & classes.', 'শিক্ষক ড্যাশবোর্ড → 📚 কোর্স ও ক্লাস।')}</li>
+      <li>${tl('Pick the class level (or "➕ New class level…" and type its name), the class if needed, the course name in English and Bangla, an icon and its free tools.', 'লেভেল বেছে নাও (অথবা "➕ নতুন লেভেল…" দিয়ে নাম লেখো), দরকার হলে শ্রেণি, ইংরেজি ও বাংলায় কোর্সের নাম, আইকন ও ফ্রি টুলস।')}</li>
+      <li>${tl('Tap "Add course". It appears at once with an AI tutor and AI quiz. Then add its videos in 🎬 Video classes.', '"কোর্স যোগ করো" চাপো। সাথে সাথে AI শিক্ষক ও AI কুইজসহ দেখা যাবে। তারপর 🎬 ভিডিও ক্লাস থেকে এর ভিডিও যোগ করো।')}</li>
+      <li>${tl('Hide a course to take it off for a while, or ✕ to delete it.', 'কিছুদিন বন্ধ রাখতে "লুকাও", একেবারে মুছতে ✕।')}</li></ol></section>
     <section class="card gd"><h3>📝 ${tl('Exams, students and notices', 'পরীক্ষা, শিক্ষার্থী ও নোটিশ')}</h3><ol>
       <li>${tl('📝 Exam marks: add a test, tick subjects, add a whole batch, type right/wrong counts, Save. Tick "Draft" to hide it until ready.', '📝 পরীক্ষার নম্বর: পরীক্ষা যোগ করো, বিষয় টিক দাও, পুরো ব্যাচ যোগ করো, সঠিক/ভুল সংখ্যা লিখে সেভ করো। প্রস্তুত না হলে "খসড়া" টিক দাও।')}</li>
       <li>${tl('🗂️ Student list & codes: add names with a batch, then "Copy codes" and send them on WhatsApp. Students link their account with the code.', '🗂️ শিক্ষার্থী তালিকা ও কোড: ব্যাচসহ নাম যোগ করো, তারপর "কোড কপি" করে WhatsApp-এ পাঠাও। শিক্ষার্থীরা কোড দিয়ে অ্যাকাউন্ট যুক্ত করবে।')}</li>
