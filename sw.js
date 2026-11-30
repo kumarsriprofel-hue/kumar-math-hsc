@@ -1,6 +1,6 @@
 /* Kumar Math HSC offline worker.
    Bump VERSION whenever you upload changed files, so students get the update. */
-const VERSION = 'km-v26';
+const VERSION = 'km-v27';
 const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'privacy.html', 'content.json', 'account.js', 'exams.js', 'firebase-config.js', 'kumar-ai.js', 'i18n.js', 'tools.js', 'learn.js', 'ui.js', 'charts.js', 'solver.js', 'extras.js', 'people.js', 'videos.js', 'class4.js', 'class4.json', 'mascot.js', 'assets/founder.jpg', 'assets/kumar-math-logo.png', 'assets/signature.png'];
 
 self.addEventListener('install', e => {

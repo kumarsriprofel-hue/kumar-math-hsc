@@ -115,29 +115,41 @@ body.has-nav main{padding-bottom:28px!important}
 .pj div{border-radius:16px;padding:14px;background:var(--surface-2);border:1px solid var(--line)}
 .pj b{color:var(--navy);display:block;margin-bottom:4px}
 .pj small{color:var(--muted);font-size:13px;line-height:1.45}
-/* student ID card: everything sized in card-width units (cqw) so it scales like a real card */
+/* student ID card, in the Kumar Math logo style: navy + orange gear with the photo where the π sits.
+   Everything is sized in card-width units (cqw) so it scales like a real card */
 .idc-wrap{perspective:1100px;display:flex;justify-content:center;container-type:inline-size}
-.idc{position:relative;width:min(100%,460px);aspect-ratio:1.586;border-radius:5.5cqw;overflow:hidden;color:#fff;transform-style:preserve-3d;transition:transform .2s ease-out;container-type:inline-size;
-  background:radial-gradient(circle at 92% 8%,rgba(255,154,61,.55),transparent 34%),radial-gradient(circle at 0% 100%,rgba(124,92,255,.7),transparent 45%),linear-gradient(135deg,#1C1A55,#3B32B8);
-  box-shadow:0 30px 50px rgba(20,16,80,.45),0 2px 0 rgba(255,255,255,.25) inset;font-family:var(--font-body)}
+.idc{position:relative;width:min(100%,460px);aspect-ratio:1.586;border-radius:5cqw;overflow:hidden;color:#fff;transform-style:preserve-3d;transition:transform .2s ease-out;container-type:inline-size;
+  background:radial-gradient(circle at 18% 52%,rgba(244,121,22,.28),transparent 32%),linear-gradient(140deg,#262A72 0%,#1E205A 48%,#14163F 100%);
+  box-shadow:0 30px 50px rgba(20,22,70,.45),0 2px 0 rgba(255,255,255,.2) inset;font-family:var(--font-body)}
 @supports not (width:1cqw){.idc{border-radius:22px}}
-.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.28),rgba(255,255,255,0) 38%);pointer-events:none}
-.idc-top{position:absolute;left:5%;right:5%;top:5.5%;display:flex;align-items:center;gap:2.6cqw}
-.idc-top img{height:9cqw;width:auto;background:#fff;border-radius:2.4cqw;padding:.6cqw 1.4cqw}
-.idc-top b{display:block;letter-spacing:.2em;font-size:3.6cqw;line-height:1.2}
-.idc-top small{display:block;letter-spacing:.24em;font-size:2.3cqw;opacity:.85;font-weight:700}
-.idc-chip{margin-left:auto;width:9.5cqw;height:7cqw;border-radius:1.6cqw;background:linear-gradient(135deg,#F6D38A,#C99A2E);box-shadow:inset 0 0 0 2px rgba(0,0,0,.12)}
-.idc-mid{position:absolute;left:5%;right:5%;top:29%;display:flex;gap:3.6cqw;align-items:center}
-.idc-ph{flex:none;width:23cqw;aspect-ratio:1;border-radius:3.6cqw;overflow:hidden;background:linear-gradient(135deg,#FFB27A,#FF6A3D);display:grid;place-items:center;font-size:10cqw;font-weight:800;border:.8cqw solid rgba(255,255,255,.85)}
+.idc::before{content:"";position:absolute;inset:0;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='76'%3E%3Cg fill='%23fff' font-family='Georgia,serif' font-size='17'%3E%3Ctext x='6' y='22'%3E%CF%80%3C/text%3E%3Ctext x='46' y='30'%3E%E2%88%9A%3C/text%3E%3Ctext x='86' y='18'%3E%E2%88%91%3C/text%3E%3Ctext x='22' y='62'%3E%C3%B7%3C/text%3E%3Ctext x='64' y='68'%3E%E2%88%9E%3C/text%3E%3Ctext x='100' y='54'%3E%CE%B8%3C/text%3E%3C/g%3E%3C/svg%3E");background-size:26cqw auto;pointer-events:none}
+.idc::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(255,255,255,0) 36%);pointer-events:none}
+.idc-wm{position:absolute;right:-16cqw;top:-17cqw;width:56cqw;height:56cqw;opacity:.13;animation:idcSpin 40s linear infinite;pointer-events:none}
+@keyframes idcSpin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.idc-wm,.idc-gear svg{animation:none}}
+.idc-stripe{position:absolute;left:0;top:0;bottom:0;width:1.6cqw;background:linear-gradient(#FF9A3D,#F47916)}
+.idc-top{position:absolute;left:5.5%;right:5%;top:5%;display:flex;align-items:center;gap:2.4cqw;z-index:1}
+.idc-top img{height:9.5cqw;width:auto;background:#fff;border-radius:2.2cqw;padding:.6cqw 1.3cqw;box-shadow:0 1cqw 2cqw rgba(0,0,0,.2)}
+.idc-top b{display:block;font-family:var(--font-logo);font-weight:700;letter-spacing:.32em;font-size:3.8cqw;line-height:1.15}
+.idc-top small{display:block;letter-spacing:.28em;font-size:2.1cqw;font-weight:800;color:#FF9A3D}
+.idc-yr{margin-left:auto;font-family:var(--font-logo);font-weight:700;font-size:2.4cqw;letter-spacing:.12em;padding:.8cqw 2cqw;border-radius:999px;border:1.5px solid rgba(255,154,61,.8);color:#FFB27A;white-space:nowrap}
+.idc-gear{position:absolute;left:5%;top:25%;width:31cqw;height:31cqw;z-index:1}
+.idc-gear svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 1.2cqw 2cqw rgba(0,0,0,.35));animation:idcSpin 60s linear infinite}
+.idc-ph{position:absolute;inset:20%;border-radius:50%;overflow:hidden;background:#fff;display:grid;place-items:center;font-family:var(--font-logo);font-size:9cqw;font-weight:700;color:#1E205A;box-shadow:0 0 0 .9cqw #fff}
 .idc-ph img{width:100%;height:100%;object-fit:cover}
-.idc-nm{font-size:5.4cqw;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.idc-ln{font-size:3cqw;opacity:.92;font-weight:600;margin-top:.6cqw;line-height:1.3}
-.idc-ln b{font-weight:800;letter-spacing:.04em}
-.idc-stats{position:absolute;left:5%;right:5%;bottom:17%;display:flex;gap:1.6cqw;flex-wrap:nowrap}
-.idc-stats span{font-size:2.6cqw;font-weight:700;padding:.7cqw 2cqw;border-radius:999px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
-.idc-bot{position:absolute;left:0;right:0;bottom:0;height:12%;display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:0 5%;background:rgba(0,0,0,.3);font-size:2.5cqw;font-weight:700;letter-spacing:.03em;white-space:nowrap}
-.idc-bot .idc-st{display:flex;align-items:center;gap:1.4cqw}
-.idc-bot .idc-st i{width:2cqw;height:2cqw;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80}
+.idc-info{position:absolute;left:40%;right:5%;top:27%;z-index:1;min-width:0}
+.idc-lb{font-size:1.9cqw;letter-spacing:.24em;font-weight:800;color:#FF9A3D;text-transform:uppercase}
+.idc-nm{font-family:var(--font-logo);font-size:5.6cqw;font-weight:700;line-height:1.1;overflow-wrap:anywhere;margin:.4cqw 0 1.6cqw}
+.idc-ln{font-size:2.9cqw;font-weight:600;line-height:1.35;opacity:.94;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.idc-id{display:inline-block;margin-top:1.2cqw;font-family:ui-monospace,Consolas,monospace;font-weight:800;font-size:3cqw;letter-spacing:.12em;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);border-radius:1.4cqw;padding:.5cqw 1.6cqw}
+.idc-stats{position:absolute;left:40%;right:4%;bottom:17%;display:flex;gap:1.4cqw;flex-wrap:nowrap;z-index:1}
+.idc-stats span{font-size:2.4cqw;font-weight:800;padding:.7cqw 1.7cqw;border-radius:999px;background:rgba(244,121,22,.18);border:1px solid rgba(255,154,61,.55);white-space:nowrap}
+.idc-bot{position:absolute;left:0;right:0;bottom:0;height:12.5%;display:flex;justify-content:space-between;align-items:center;gap:2cqw;padding:0 4.5% 0 6%;background:#fff;color:#1E205A;font-size:2.3cqw;font-weight:800;letter-spacing:.14em;white-space:nowrap;z-index:1}
+.idc-bot .idc-st{display:flex;align-items:center;gap:1.2cqw;letter-spacing:.06em}
+.idc-bot .idc-st i{width:1.9cqw;height:1.9cqw;border-radius:50%;background:#22C55E;box-shadow:0 0 0 .5cqw rgba(34,197,94,.2)}
+.idc-bot .tg em{font-style:normal;color:#F47916}
+.idc-bar{height:5.4cqw;width:22cqw;flex:none}
+@container (max-width:340px){.idc-bot .tg{display:none}}
 /* skills and certificates */
 .ach-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .ach{display:flex;flex-direction:column;gap:10px;border-radius:20px;padding:16px;background:var(--surface);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:var(--shadow-sm)}
@@ -332,62 +344,118 @@ body.has-nav main{padding-bottom:28px!important}
   /* ---------- student ID card ---------- */
   function cardData(sample){
     const u = user(), p = prof();
-    if(sample || !u) return {name: tl('Your Name', 'তোমার নাম'), cls: tl('Class / batch', 'ক্লাস / ব্যাচ'), id: 'KM-26-XXXXXX', since: '', photo: '', init: '?', streak: 7, solved: 120, certs: 3, sample: true};
+    if(sample || !u) return {name: tl('Your Name', 'তোমার নাম'), cls: tl('Class / batch', 'ক্লাস / ব্যাচ'), id: 'KM-26-XXXXXX', since: '', photo: '', init: '?', streak: 7, solved: 120, certs: 3, sample: true, yr: String(new Date().getFullYear())};
     const L = window.KM_LEARN, lv = L && L.levels.find(l => l.id === L.level());
     const g = L && L.grade && L.grade();
     const cls = [p.batch, lv ? (g ? tl(`Class ${g}`, `${bn(g)} শ্রেণি`) : tl(lv.short, lv.bn)) : ''].filter(Boolean).join(' · ') || tl('Kumar Math student', 'Kumar Math শিক্ষার্থী');
     const created = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : new Date();
     const yy = String(created.getFullYear()).slice(2);
-    return {name: myName() || 'Student', cls, id: `KM-${yy}-${code(u.uid, 6)}`, since: created.toLocaleDateString(KM_LANG === 'bn' ? 'bn-BD' : 'en-GB', {month: 'short', year: 'numeric'}),
+    return {yr: String(created.getFullYear()), name: myName() || 'Student', cls, id: `KM-${yy}-${code(u.uid, 6)}`, since: created.toLocaleDateString(KM_LANG === 'bn' ? 'bn-BD' : 'en-GB', {month: 'short', year: 'numeric'}),
       photo: S.photo || u.photoURL || '', init: (myName() || '?').charAt(0).toUpperCase(), streak: window.KM_UI ? KM_UI.streak() : 1, solved: Object.keys(S.last || {}).length, certs: Object.keys(S.ach || {}).length};
   }
+  // gear outline like the logo's: n teeth around a circle (also used to draw the downloadable card)
+  const gearD = (cx, cy, rI, rO, n = 10) => {
+    const P = Math.PI * 2 / n; let d = '';
+    for(let i = 0; i < n; i++){
+      const a = i * P - Math.PI / 2;
+      [[a - P * .5, rI], [a - P * .37, rI], [a - P * .24, rI], [a - P * .15, rO], [a + P * .15, rO], [a + P * .24, rI], [a + P * .37, rI]]
+        .forEach(([t, r], j) => { d += (i === 0 && j === 0 ? 'M' : 'L') + (cx + Math.cos(t) * r).toFixed(2) + ' ' + (cy + Math.sin(t) * r).toFixed(2) + ' '; });
+    }
+    return d + 'Z';
+  };
+  // a barcode made from the student ID (same ID, same bars)
+  const barsOf = id => { const out = []; String(id).split('').forEach(ch => { let c = ch.charCodeAt(0); for(let k = 0; k < 5; k++){ out.push(1 + (c & 1) * 2); c >>= 1; } out.push(1); }); return out; };
+  const barSVG = id => { let x = 0, s = ''; barsOf(id).forEach((w, i) => { if(i % 2 === 0) s += `<rect x="${x}" y="0" width="${w}" height="20"/>`; x += w + 1; }); return `<svg class="idc-bar" preserveAspectRatio="none" viewBox="0 0 ${x} 20" fill="#1E205A" aria-hidden="true">${s}</svg>`; };
   function cardHTML(sample){
     const d = cardData(sample);
+    const gear = `<path d="${gearD(50, 50, 40, 49)}" fill="#F47916"/><circle cx="50" cy="50" r="31.5" fill="#fff"/>`;
     return `<div class="idc" ${sample ? 'aria-hidden="true"' : 'id="idCard"'}>
-      <div class="idc-top"><img src="assets/kumar-math-logo.png" alt=""><div><b>KUMAR MATH</b><small>STUDENT ID CARD</small></div><span class="idc-chip"></span></div>
-      <div class="idc-mid"><div class="idc-ph">${d.photo ? `<img src="${E(d.photo)}" alt="" referrerpolicy="no-referrer">` : E(d.init)}</div>
-        <div style="min-width:0"><div class="idc-nm">${E(d.name)}</div><div class="idc-ln">${E(d.cls)}</div><div class="idc-ln">ID <b>${E(d.id)}</b></div>${d.since ? `<div class="idc-ln">${tl('Member since', 'সদস্য')} ${E(d.since)}</div>` : ''}</div></div>
-      <div class="idc-stats"><span>🔥 ${bn(d.streak)} ${tl('days', 'দিন')}</span><span>✅ ${bn(d.solved)} ${tl('solved', 'সমাধান')}</span><span>🏅 ${bn(d.certs)} ${tl('certificates', 'সার্টিফিকেট')}</span></div>
-      <div class="idc-bot"><span class="idc-st"><i></i>${tl('ACTIVE STUDENT', 'সক্রিয় শিক্ষার্থী')}</span><span>Kumar Math™ · Be rational! Get real!</span></div></div>`;
+      <svg class="idc-wm" viewBox="0 0 100 100" aria-hidden="true"><path d="${gearD(50, 50, 38, 49)}" fill="#F47916"/><circle cx="50" cy="50" r="27" fill="#1E205A"/><text x="50" y="62" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="#F47916">π</text></svg>
+      <span class="idc-stripe"></span>
+      <div class="idc-top"><img src="assets/kumar-math-logo.png" alt=""><div><b>KUMAR MATH</b><small>${tl('STUDENT ID CARD', 'স্টুডেন্ট আইডি কার্ড')}</small></div><span class="idc-yr">${E(d.yr)}</span></div>
+      <div class="idc-gear"><svg viewBox="0 0 100 100" aria-hidden="true">${gear}</svg><div class="idc-ph">${d.photo ? `<img src="${E(d.photo)}" alt="" referrerpolicy="no-referrer">` : E(d.init)}</div></div>
+      <div class="idc-info"><div class="idc-lb">${tl('Student', 'শিক্ষার্থী')}</div><div class="idc-nm">${E(d.name)}</div><div class="idc-ln">🎓 ${E(d.cls)}</div>${d.since ? `<div class="idc-ln">📅 ${tl('Member since', 'সদস্য')} ${E(d.since)}</div>` : ''}<div class="idc-id">${E(d.id)}</div></div>
+      <div class="idc-stats"><span>🔥 ${bn(d.streak)} ${tl('days', 'দিন')}</span><span>✅ ${bn(d.solved)}</span><span>🏅 ${bn(d.certs)}</span></div>
+      <div class="idc-bot"><span class="idc-st"><i></i>${tl('ACTIVE', 'সক্রিয়')}</span><span class="tg">BE RATIONAL! <em>●</em> GET REAL!</span>${barSVG(d.id)}</div></div>`;
   }
   const rr = (g, x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
   async function drawCard(){
-    const d = cardData(false), W = 1012, H = 638, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const d = cardData(false), W = 1012, H = 638, u = W / 100, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-    rr(g, 0, 0, W, H, 44); g.clip();
-    let gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#1C1A55'); gr.addColorStop(1, '#3B32B8'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    gr = g.createRadialGradient(W * .92, H * .08, 0, W * .92, H * .08, W * .4); gr.addColorStop(0, 'rgba(255,154,61,.55)'); gr.addColorStop(1, 'rgba(255,154,61,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-    gr = g.createRadialGradient(0, H, 0, 0, H, W * .5); gr.addColorStop(0, 'rgba(124,92,255,.7)'); gr.addColorStop(1, 'rgba(124,92,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if(document.fonts && document.fonts.ready) try{ await document.fonts.ready; }catch(e){}
+    const LOGO = '"Space Grotesk", "Hind Siliguri", sans-serif', BODY = '"Plus Jakarta Sans", "Hind Siliguri", sans-serif';
+    const gearAt = (x, y, s, rI, rO, fill) => { g.save(); g.translate(x, y); g.scale(s / 100, s / 100); g.fillStyle = fill; g.fill(new Path2D(gearD(50, 50, rI, rO))); g.restore(); };
+    rr(g, 0, 0, W, H, 5 * u); g.clip();
+    let gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#262A72'); gr.addColorStop(.48, '#1E205A'); gr.addColorStop(1, '#14163F'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    gr = g.createRadialGradient(W * .18, H * .52, 0, W * .18, H * .52, W * .32); gr.addColorStop(0, 'rgba(244,121,22,.28)'); gr.addColorStop(1, 'rgba(244,121,22,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    // faint math symbols
+    g.fillStyle = 'rgba(255,255,255,.07)'; g.font = `${2.2 * u}px Georgia, serif`;
+    const sym = ['π', '√', '∑', '÷', '∞', 'θ'];
+    for(let y = 0, r = 0; y < H; y += 6.4 * u, r++) for(let x = (r % 2) * 5 * u, k = r; x < W; x += 10 * u, k++) g.fillText(sym[k % 6], x + u, y + 4 * u);
+    // big watermark gear top right
+    g.globalAlpha = .13; gearAt(W - 40 * u, -17 * u, 56 * u, 38, 49, '#F47916');
+    g.fillStyle = '#1E205A'; g.beginPath(); g.arc(W - 12 * u, 11 * u, 27 / 100 * 56 * u, 0, 7); g.fill();
+    g.fillStyle = '#F47916'; g.font = `700 ${19 * u}px Georgia, serif`; g.textAlign = 'center'; g.fillText('π', W - 12 * u, 17.5 * u); g.textAlign = 'left'; g.globalAlpha = 1;
+    // orange edge stripe
+    gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#FF9A3D'); gr.addColorStop(1, '#F47916'); g.fillStyle = gr; g.fillRect(0, 0, 1.6 * u, H);
     const [logo, photo] = await Promise.all([loadImg('assets/kumar-math-logo.png'), d.photo ? loadImg(d.photo, true) : null]);
-    g.fillStyle = '#fff'; rr(g, 50, 38, 118, 90, 18); g.fill(); if(logo) g.drawImage(logo, 58, 44, 102, 102 * logo.height / logo.width);
-    g.fillStyle = '#fff'; g.font = '800 34px "Plus Jakarta Sans", sans-serif'; g.fillText('K U M A R   M A T H', 190, 78);
-    g.font = '700 20px "Plus Jakarta Sans", sans-serif'; g.globalAlpha = .85; g.fillText('S T U D E N T   I D   C A R D', 192, 112); g.globalAlpha = 1;
-    gr = g.createLinearGradient(870, 50, 950, 110); gr.addColorStop(0, '#F6D38A'); gr.addColorStop(1, '#C99A2E'); g.fillStyle = gr; rr(g, 868, 50, 92, 68, 14); g.fill();
-    // photo
-    const px = 50, py = 200, ps = 230;
-    g.save(); rr(g, px, py, ps, ps, 30); g.clip();
+    // header
+    const lh = 9.5 * u, lw = logo ? lh * .8 * logo.width / logo.height + 2.6 * u : lh;
+    g.fillStyle = '#fff'; rr(g, 5.5 * u, 3.2 * u, lw, lh, 2.2 * u); g.fill();
+    if(logo) g.drawImage(logo, 5.5 * u + 1.3 * u, 3.2 * u + lh * .1, lh * .8 * logo.width / logo.height, lh * .8);
+    const tx0 = 5.5 * u + lw + 2.4 * u;
+    g.fillStyle = '#fff'; g.font = `700 ${3.8 * u}px ${LOGO}`; if('letterSpacing' in g) g.letterSpacing = `${1.2 * u}px`; g.fillText('KUMAR MATH', tx0, 7.6 * u);
+    g.fillStyle = '#FF9A3D'; g.font = `800 ${2.1 * u}px ${BODY}`; if('letterSpacing' in g) g.letterSpacing = `${.6 * u}px`; g.fillText(tl('STUDENT ID CARD', 'স্টুডেন্ট আইডি কার্ড'), tx0, 11 * u);
+    if('letterSpacing' in g) g.letterSpacing = '0px';
+    g.font = `700 ${2.4 * u}px ${LOGO}`; const yw = g.measureText(d.yr).width + 4 * u;
+    g.strokeStyle = 'rgba(255,154,61,.8)'; g.lineWidth = 2; rr(g, W - 5 * u - yw, 5.4 * u, yw, 5 * u, 2.5 * u); g.stroke();
+    g.fillStyle = '#FFB27A'; g.fillText(d.yr, W - 5 * u - yw + 2 * u, 8.8 * u);
+    // the gear with the photo inside (like π in the logo)
+    const gx = 5 * u, gy = .25 * H, gs = 31 * u, cx = gx + gs / 2, cy = gy + gs / 2, pr = gs * .3;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 2 * u; g.shadowOffsetY = 1.2 * u; gearAt(gx, gy, gs, 40, 49, '#F47916'); g.restore();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(cx, cy, gs * .315, 0, 7); g.fill();
+    g.save(); g.beginPath(); g.arc(cx, cy, pr, 0, 7); g.clip();
     let drawn = false;
-    if(photo){ try{ g.drawImage(photo, px, py, ps, ps); g.getImageData(0, 0, 1, 1); drawn = true; }catch(e){ drawn = false; } }
-    if(!drawn){ gr = g.createLinearGradient(px, py, px + ps, py + ps); gr.addColorStop(0, '#FFB27A'); gr.addColorStop(1, '#FF6A3D'); g.fillStyle = gr; g.fillRect(px, py, ps, ps);
-      g.fillStyle = '#fff'; g.font = '800 120px "Plus Jakarta Sans", sans-serif'; g.textAlign = 'center'; g.fillText(d.init, px + ps / 2, py + ps / 2 + 42); g.textAlign = 'left'; }
-    g.restore(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 6; rr(g, px, py, ps, ps, 30); g.stroke();
-    // text
-    const tx = 320; g.fillStyle = '#fff'; let fs = 48; g.font = `800 ${fs}px "Plus Jakarta Sans", "Hind Siliguri", sans-serif`;
-    while(g.measureText(d.name).width > 640 && fs > 28){ fs -= 2; g.font = `800 ${fs}px "Plus Jakarta Sans", "Hind Siliguri", sans-serif`; }
-    g.fillText(d.name, tx, 250);
-    g.font = '600 26px "Plus Jakarta Sans", "Hind Siliguri", sans-serif'; g.globalAlpha = .92;
-    g.fillText(d.cls, tx, 298); g.fillText(`ID  ${d.id}`, tx, 340); if(d.since) g.fillText(`${tl('Member since', 'সদস্য')} ${d.since}`, tx, 382); g.globalAlpha = 1;
+    if(photo){ try{ g.drawImage(photo, cx - pr, cy - pr, pr * 2, pr * 2); g.getImageData(0, 0, 1, 1); drawn = true; }catch(e){ drawn = false; } }
+    if(!drawn){ g.fillStyle = '#fff'; g.fillRect(cx - pr, cy - pr, pr * 2, pr * 2); g.fillStyle = '#1E205A'; g.font = `700 ${9 * u}px ${LOGO}`; g.textAlign = 'center'; g.fillText(d.init, cx, cy + 3.2 * u); g.textAlign = 'left'; }
+    g.restore();
+    // name and details
+    const tx = .4 * W, maxW = .55 * W;
+    g.fillStyle = '#FF9A3D'; g.font = `800 ${1.9 * u}px ${BODY}`; if('letterSpacing' in g) g.letterSpacing = `${.45 * u}px`; g.fillText(tl('STUDENT', 'শিক্ষার্থী'), tx, .27 * H + 2 * u); if('letterSpacing' in g) g.letterSpacing = '0px';
+    let fs = 5.6 * u; g.font = `700 ${fs}px ${LOGO}`;
+    while(g.measureText(d.name).width > maxW && fs > 3 * u){ fs -= 2; g.font = `700 ${fs}px ${LOGO}`; }
+    g.fillStyle = '#fff'; g.fillText(d.name, tx, .27 * H + 2.4 * u + fs);
+    let ly = .27 * H + 2.4 * u + fs + 4.6 * u;
+    g.font = `600 ${2.9 * u}px ${BODY}`; g.globalAlpha = .94;
+    const fit = s => { let t = s; while(g.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t === s ? s : t + '…'; };
+    g.fillText(fit('🎓 ' + d.cls), tx, ly); ly += 4 * u;
+    if(d.since){ g.fillText(fit(`📅 ${tl('Member since', 'সদস্য')} ${d.since}`), tx, ly); ly += 4 * u; }
+    g.globalAlpha = 1;
+    g.font = `800 ${3 * u}px Consolas, ui-monospace, monospace`; if('letterSpacing' in g) g.letterSpacing = `${.36 * u}px`;
+    const iw = g.measureText(d.id).width + 3.6 * u;
+    g.fillStyle = 'rgba(255,255,255,.1)'; rr(g, tx, ly - 2.6 * u, iw, 5 * u, 1.4 * u); g.fill(); g.strokeStyle = 'rgba(255,255,255,.22)'; g.lineWidth = 1.5; g.stroke();
+    g.fillStyle = '#fff'; g.fillText(d.id, tx + 1.6 * u, ly + 1.1 * u); if('letterSpacing' in g) g.letterSpacing = '0px';
     // stats pills
-    let x = 50; g.font = '700 22px "Plus Jakarta Sans", "Hind Siliguri", sans-serif';
-    [`🔥 ${bn(d.streak)} ${tl('days', 'দিন')}`, `✅ ${bn(d.solved)} ${tl('solved', 'সমাধান')}`, `🏅 ${bn(d.certs)} ${tl('certificates', 'সার্টিফিকেট')}`].forEach(t => {
-      const w = g.measureText(t).width + 32; g.fillStyle = 'rgba(255,255,255,.16)'; rr(g, x, 466, w, 44, 22); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x + 16, 496); x += w + 12; });
-    // bottom strip with status and trade mark
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, H - 76, W, 76);
-    g.fillStyle = '#4ADE80'; g.beginPath(); g.arc(64, H - 38, 9, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#fff'; g.font = '800 22px "Plus Jakarta Sans", "Hind Siliguri", sans-serif'; g.fillText(tl('ACTIVE STUDENT', 'সক্রিয় শিক্ষার্থী'), 84, H - 30);
-    g.textAlign = 'right'; g.fillText('Kumar Math™ · Be rational! Get real!', W - 46, H - 30); g.textAlign = 'left';
+    let x = tx; g.font = `800 ${2.4 * u}px ${BODY}`;
+    [`🔥 ${bn(d.streak)} ${tl('days', 'দিন')}`, `✅ ${bn(d.solved)}`, `🏅 ${bn(d.certs)}`].forEach(s => {
+      const w = g.measureText(s).width + 3.4 * u, y = H * .83 - 4.6 * u;
+      g.fillStyle = 'rgba(244,121,22,.18)'; rr(g, x, y, w, 4.6 * u, 2.3 * u); g.fill(); g.strokeStyle = 'rgba(255,154,61,.55)'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = '#fff'; g.fillText(s, x + 1.7 * u, y + 3.2 * u); x += w + 1.4 * u; });
+    // white footer: status, tagline, barcode
+    const fy = H * .875, fh = H - fy, my = fy + fh / 2;
+    g.fillStyle = '#fff'; g.fillRect(0, fy, W, fh);
+    g.fillStyle = '#22C55E'; g.beginPath(); g.arc(6 * u + .95 * u, my, .95 * u, 0, 7); g.fill();
+    g.fillStyle = '#1E205A'; g.font = `800 ${2.3 * u}px ${BODY}`; g.fillText(tl('ACTIVE', 'সক্রিয়'), 6 * u + 3.1 * u, my + .85 * u);
+    if('letterSpacing' in g) g.letterSpacing = `${.32 * u}px`;
+    const t1 = 'BE RATIONAL! ', t2 = '● ', t3 = 'GET REAL!';
+    const tw = g.measureText(t1 + t2 + t3).width; let tg = W / 2 - tw / 2 + 2 * u;
+    g.fillText(t1, tg, my + .85 * u); tg += g.measureText(t1).width; g.fillStyle = '#F47916'; g.fillText(t2, tg, my + .85 * u); tg += g.measureText(t2).width; g.fillStyle = '#1E205A'; g.fillText(t3, tg, my + .85 * u);
+    if('letterSpacing' in g) g.letterSpacing = '0px';
+    const bars = barsOf(d.id), bw = bars.reduce((a, w) => a + w + 1, 0), bh = 6 * u, scale = Math.min(.5 * u, 22 * u / bw);
+    let bx = W - 4.5 * u - bw * scale;
+    bars.forEach((w, i) => { if(i % 2 === 0) g.fillRect(bx, my - bh / 2, w * scale, bh); bx += (w + 1) * scale; });
     // gloss
-    gr = g.createLinearGradient(0, 0, W * .5, H * .6); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    gr = g.createLinearGradient(0, 0, W * .5, H * .6); gr.addColorStop(0, 'rgba(255,255,255,.18)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     return cv;
   }
   // student's own photo for the ID card: choose / take a photo, crop to a square, keep it small (saved with the progress)
