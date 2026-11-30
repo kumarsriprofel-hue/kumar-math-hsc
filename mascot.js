@@ -46,7 +46,7 @@ body.tl-fs .km-mascot,body.tl-fs .km-mbub,body.tl-fs .km-mback,body.kai-open .km
   document.body.append(box, back);
   let bubble = null, bubTimer = null, hidden = localStorage.getItem(OFF_KEY) === '1';
 
-  const HIDE_VIEWS = ['login', 'setup', 'quiz'];
+  const HIDE_VIEWS = ['login', 'setup', 'quiz', 'community', 'story', 'storyNew'];
   function sync(){
     const v = cur && cur.view;
     const away = !v || HIDE_VIEWS.includes(v);
