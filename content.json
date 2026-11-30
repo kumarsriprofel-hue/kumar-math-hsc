@@ -1,11 +1,92 @@
 {
-  "_help": "Add video classes and teacher notes here. Chapter ids: phy-1-1 ... phy-1-10, phy-2-1 ... phy-2-10, chem-1-1 ... chem-1-5, chem-2-1 ... chem-2-5. A video is {\"title\": \"...\", \"url\": \"https://youtu.be/...\"} or, for a file you put in the videos folder, {\"title\": \"...\", \"src\": \"videos/name.mp4\"}. After editing, upload this file to GitHub again.",
-  "chapters": {
-    "phy-1-1": {
-      "videos": [],
-      "note": ""
-    }
+ "_help": "Add video classes and teacher notes here. Chapter ids: phy-1-1 ... phy-1-10, phy-2-1 ... phy-2-10, chem-1-1 ... chem-1-5, chem-2-1 ... chem-2-5. A video is {\"title\": \"...\", \"url\": \"https://youtu.be/...\"} or, for a file you put in the videos folder, {\"title\": \"...\", \"src\": \"videos/name.mp4\"}. After editing, upload this file to GitHub again.",
+ "chapters": {
+  "phy-1-1": {
+   "videos": [],
+   "note": ""
+  }
+ },
+ "subjects": {},
+ "_subjects_help": "Videos for any class/subject: \"subjects\": {\"ssc-physics\": {\"videos\": [{\"title\": \"Motion, class 1\", \"url\": \"https://youtu.be/...\"}]}}. Keys are <class>-<subject>, e.g. primary-math, junior-science, ssc-hmath, hsc-biology, admission-engineering, skills-python.",
+ "_courses_help": "Pre-order courses shown on the home page. Edit names, prices (taka), old price, lessons and launch month. Pre-order opens WhatsApp to 01304532777 with the course name. Remove a course by deleting its block. id must be unique.",
+ "courses": [
+  {
+   "id": "hsc-phy",
+   "icon": "⚛️",
+   "color": "#4F46E5",
+   "en": "HSC Physics Complete Course",
+   "bn": "এইচএসসি পদার্থবিজ্ঞান সম্পূর্ণ কোর্স",
+   "level": "HSC",
+   "lessons": 60,
+   "price": 1499,
+   "old": 2500,
+   "launch": "January 2027",
+   "launchBn": "জানুয়ারি ২০২৭"
   },
-  "subjects": {},
-  "_subjects_help": "Videos for any class/subject: \"subjects\": {\"ssc-physics\": {\"videos\": [{\"title\": \"Motion, class 1\", \"url\": \"https://youtu.be/...\"}]}}. Keys are <class>-<subject>, e.g. primary-math, junior-science, ssc-hmath, hsc-biology, admission-engineering, skills-python."
+  {
+   "id": "hsc-chem",
+   "icon": "🧪",
+   "color": "#0EA5A4",
+   "en": "HSC Chemistry Complete Course",
+   "bn": "এইচএসসি রসায়ন সম্পূর্ণ কোর্স",
+   "level": "HSC",
+   "lessons": 55,
+   "price": 1499,
+   "old": 2500,
+   "launch": "January 2027",
+   "launchBn": "জানুয়ারি ২০২৭"
+  },
+  {
+   "id": "hsc-hmath",
+   "icon": "📐",
+   "color": "#F97316",
+   "en": "HSC Higher Math Complete Course",
+   "bn": "এইচএসসি উচ্চতর গণিত সম্পূর্ণ কোর্স",
+   "level": "HSC",
+   "lessons": 60,
+   "price": 1499,
+   "old": 2500,
+   "launch": "February 2027",
+   "launchBn": "ফেব্রুয়ারি ২০২৭"
+  },
+  {
+   "id": "eng-adm",
+   "icon": "⚙️",
+   "color": "#DB2777",
+   "en": "Engineering Admission (BUET, RUET, CUET, KUET)",
+   "bn": "ইঞ্জিনিয়ারিং ভর্তি (বুয়েট, রুয়েট, চুয়েট, কুয়েট)",
+   "level": "Admission",
+   "lessons": 80,
+   "price": 2999,
+   "old": 4500,
+   "launch": "March 2027",
+   "launchBn": "মার্চ ২০২৭"
+  },
+  {
+   "id": "med-adm",
+   "icon": "🩺",
+   "color": "#16A34A",
+   "en": "Medical Admission Course",
+   "bn": "মেডিকেল ভর্তি কোর্স",
+   "level": "Admission",
+   "lessons": 70,
+   "price": 2999,
+   "old": 4500,
+   "launch": "March 2027",
+   "launchBn": "মার্চ ২০২৭"
+  },
+  {
+   "id": "ssc-sci",
+   "icon": "🔬",
+   "color": "#0284C7",
+   "en": "SSC Science Complete Course",
+   "bn": "এসএসসি বিজ্ঞান সম্পূর্ণ কোর্স",
+   "level": "SSC",
+   "lessons": 50,
+   "price": 999,
+   "old": 1800,
+   "launch": "February 2027",
+   "launchBn": "ফেব্রুয়ারি ২০২৭"
+  }
+ ]
 }

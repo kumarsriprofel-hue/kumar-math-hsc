@@ -250,6 +250,7 @@ Rules:
       const ai = getAI(fapp, {backend: new GoogleAIBackend()});
       const chat = name => getGenerativeModel(ai, {model: name, systemInstruction: AI_SYSTEM, generationConfig: {maxOutputTokens: 700, temperature: 0.4}});
       chat.json = (temp, model) => getGenerativeModel(ai, {model: model || AI_MODELS[0], generationConfig: {responseMimeType: 'application/json', temperature: temp ?? 0.7, maxOutputTokens: 6000}});
+      chat.search = () => getGenerativeModel(ai, {model: AI_MODELS[0], tools: [{googleSearch: {}}], generationConfig: {temperature: 0.3, maxOutputTokens: 8000}});
       chat.tts = () => getGenerativeModel(ai, {model: 'gemini-3.8-flash-lite-tts',
         generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Charon'}}}}});
       return chat;
@@ -601,7 +602,7 @@ Rules:
     if(/^(hi|hello|হাই|হ্যালো|আসসালামু|সালাম|নমস্কার|আদাব)/.test(q)){ greet(); return; }
     if(has(q, 'founder', 'ফাউন্ডার', 'প্রতিষ্ঠাতা', 'বানিয়েছে', 'বানাইছে', 'বানাইসে', 'বানিয়েছেন', 'তৈরি করেছে', 'তৈরি করেছেন', 'বানালো', 'কে বানাল', 'who made', 'who created', 'who built', 'owner', 'মালিক',
         'প্রফেল', 'profal', 'about kumar', 'who is kumar', 'about the founder', 'about you', 'কুমার স্যার', 'kumar sir', 'স্যার সম্পর্কে', 'স্যারের সম্পর্কে', 'স্যার কে', 'শিক্ষক কে', 'kumar math কী', 'kumar math কি', 'কুমার ম্যাথ')){
-      say(FOUNDER, [{label: '' + tl(`Call`,`ফোন করো`) + '', run: () => { location.href = 'tel:+8801304532777'; }}], [tl('What can you do?', 'তুমি কী পারো?'), tl('What should I study today?', 'আজ কী পড়বো?')]); return;
+      say(FOUNDER, [{label: tl('Founder page', 'প্রতিষ্ঠাতার পাতা'), run: () => { toggle(false); go('founder'); }}, {label: tl('Website', 'ওয়েবসাইট'), run: () => window.open('https://kumarsriprofel-hue.github.io/', '_blank', 'noopener')}, {label: '' + tl(`Call`,`ফোন করো`) + '', run: () => { location.href = 'tel:+8801304532777'; }}], [tl('What can you do?', 'তুমি কী পারো?'), tl('What should I study today?', 'আজ কী পড়বো?')]); return;
     }
     if(has(q, 'তুমি কী পারো', 'তুমি কি পারো', 'কী করতে পারো', 'কি করতে পারো', 'help', 'সাহায্য', 'কে তুমি', 'তুমি কে', 'what can you do', 'who are you')){
       if(KM_LANG !== 'bn'){ say("Here's what I can do:\n1. Answer questions in any subject, for any class, with step-by-step maths.\n2. Tell you what to study today from your routine.\n3. Find your weak chapters.\n4. Explain chapters and formulas.\n5. Read questions aloud, give hints and explanations during practice.\n6. Show your progress and exam results.\nI was created by Profal Kumar, founder of Kumar Math. Tap the mic and speak, or type."); return; }
@@ -712,6 +713,17 @@ Options: ${qq.o.map((o, k) => KEYS[k] + ') ' + o).join(', ')}`); return; }
     const t = res.response.text().replace(/^```(json)?|```$/g, '').trim();
     return JSON.parse(t);
   }
-  window.KUMAR_AI = { ask, speak, genJSON, aiReady, open: () => toggle(true), close: () => toggle(false),
+  // Grounded with Google Search: returns {data, sources:[{uri,title}], suggest: Google's search-suggestion HTML}
+  async function genSearchJSON(prompt){
+    if(!aiReady()) throw new Error('login');
+    if(!navigator.onLine) throw new Error('offline');
+    const k = await loadAI();
+    const res = await Promise.race([k.search().generateContent(prompt), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 90000))]);
+    const r = res.response, t = r.text();
+    const data = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    const gm = (r.candidates && r.candidates[0] && r.candidates[0].groundingMetadata) || {};
+    return {data, sources: (gm.groundingChunks || []).map(c => c.web).filter(w => w && w.uri), suggest: (gm.searchEntryPoint && gm.searchEntryPoint.renderedContent) || ''};
+  }
+  window.KUMAR_AI = { ask, speak, genJSON, genSearchJSON, aiReady, open: () => toggle(true), close: () => toggle(false),
     askNow: text => { toggle(true); ask(text); } };
 })();

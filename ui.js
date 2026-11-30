@@ -22,6 +22,7 @@
     classes: '<path d="M2 7.5 12 3l10 4.5-10 4.5z"/><path d="M6 9.8V15c0 1.7 2.7 3 6 3s6-1.3 6-3V9.8"/><path d="M22 7.5V13"/>',
     tools: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
     me: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/>',
+    founder: '<circle cx="12" cy="7.5" r="3.5"/><path d="M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7"/><path d="m18 3 .7 1.5L20.2 5l-1.5.7L18 7.2l-.7-1.5L15.8 5l1.5-.5z"/>',
     spark: '<path d="M12 3c.6 4.2 2.8 6.4 7 7-4.2.6-6.4 2.8-7 7-.6-4.2-2.8-6.4-7-7 4.2-.6 6.4-2.8 7-7z"/><path d="M19 15c.3 1.6 1 2.3 2.5 2.5-1.5.3-2.2 1-2.5 2.5-.3-1.5-1-2.2-2.5-2.5 1.5-.2 2.2-.9 2.5-2.5z"/>'
   };
   const icon = n => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
@@ -63,22 +64,19 @@ body.has-nav .kai-fab{display:none!important}
     <button data-tab="classes"><span class="ic">${icon('classes')}</span><span>${tl('Classes', 'ক্লাস')}</span></button>
     <button data-tab="ai" class="ai" aria-label="${tl('Kumar AI tutor', 'Kumar AI শিক্ষক')}"><span class="ic">${icon('spark')}</span><span>Kumar AI</span></button>
     <button data-tab="tools"><span class="ic">${icon('tools')}</span><span>${tl('Tools', 'টুলস')}</span></button>
-    <button data-tab="me"><span class="ic">${icon('me')}</span><span>${tl('Me', 'আমি')}</span></button>`;
+    <button data-tab="founder"><span class="ic">${icon('founder')}</span><span>${tl('Founder', 'প্রতিষ্ঠাতা')}</span></button>`;
   document.body.appendChild(nav);
 
   const acctBtn = document.getElementById('acctBtn');
   const TAB = {home: 'home', classes: 'classes', level: 'classes', course: 'classes', subject: 'classes', chapter: 'classes', routine: 'classes',
-               tools: 'tools', tool: 'tools', solver: 'tools', profile: 'me', results: 'me', teacher: 'me', examAdmin: 'me', examEdit: 'me', roster: 'me', student: 'me', notices: 'me'};
+               tools: 'tools', tool: 'tools', solver: 'tools', founder: 'founder', card: '', achieve: '', cert: ''};
   const NO_NAV = ['login', 'setup', 'quiz'];
 
   nav.querySelector('[data-tab="home"]').onclick = () => go('home');
   nav.querySelector('[data-tab="classes"]').onclick = () => go('classes');
   nav.querySelector('[data-tab="tools"]').onclick = () => go('tools');
   nav.querySelector('[data-tab="ai"]').onclick = () => { if(window.KUMAR_AI) KUMAR_AI.open(); };
-  nav.querySelector('[data-tab="me"]').onclick = () => {
-    if(acctBtn && !acctBtn.hidden) acctBtn.click();
-    else if(VIEWS.profile) go('profile'); else go('home');
-  };
+  nav.querySelector('[data-tab="founder"]').onclick = () => go('founder');
 
   function sync(){
     const v = cur && cur.view;
@@ -86,8 +84,6 @@ body.has-nav .kai-fab{display:none!important}
     nav.hidden = !show; document.body.classList.toggle('has-nav', show);
     const t = TAB[v] || '';
     nav.querySelectorAll('[data-tab]').forEach(b => { if(b.dataset.tab === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-    const me = nav.querySelector('[data-tab="me"]');
-    me.hidden = !(acctBtn && !acctBtn.hidden) && !VIEWS.profile;
   }
 
   /* mirror the AI "talking" pulse from the floating button */

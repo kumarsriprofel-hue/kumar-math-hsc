@@ -18,18 +18,18 @@
   const MATH = ['desmos', 'geogebra', 'desmos-sci', 'solver'], PHY = ['phet', 'falstad', 'desmos', 'solver'], CHEM = ['ptable', 'molview', 'phet', 'solver'],
         BIO = ['khan', 'wiki', 'nctb'], ENG = ['dict', 'bbcle', 'wiki'], ICT = ['python', 'webplay', 'khan'], BOOK = ['nctb', 'wiki', 'khan'];
   const LEVELS = [
-    {id:'primary', en:'Primary (Class 1–5)', bn:'প্রাথমিক (১ম–৫ম শ্রেণি)', short:'Class 1–5', color:'#2B8A3E', subjects:[
+    {id:'primary', en:'Primary (Class 1–5)', bn:'প্রাথমিক (১ম–৫ম শ্রেণি)', short:'Class 1–5', color:'#2B8A3E', grades:[1, 2, 3, 4, 5], subjects:[
       S_('bangla','Bangla','বাংলা',BOOK), S_('english','English','ইংরেজি',ENG), S_('math','Mathematics','গণিত',['desmos-sci','geogebra','khan']),
       S_('science','Primary Science','প্রাথমিক বিজ্ঞান',BIO), S_('bgs','Bangladesh & Global Studies','বাংলাদেশ ও বিশ্বপরিচয়',BOOK), S_('religion','Religion & Moral Education','ধর্ম ও নৈতিক শিক্ষা',BOOK)]},
-    {id:'junior', en:'Class 6–8', bn:'৬ষ্ঠ–৮ম শ্রেণি', short:'Class 6–8', color:'#1971C2', subjects:[
+    {id:'junior', en:'Class 6–8', bn:'৬ষ্ঠ–৮ম শ্রেণি', short:'Class 6–8', color:'#1971C2', grades:[6, 7, 8], subjects:[
       S_('bangla','Bangla','বাংলা',BOOK), S_('english','English','ইংরেজি',ENG), S_('math','Mathematics','গণিত',MATH), S_('science','Science','বিজ্ঞান',['phet','ptable','khan']),
       S_('ict','ICT','তথ্য ও যোগাযোগ প্রযুক্তি',ICT), S_('bgs','Bangladesh & Global Studies','বাংলাদেশ ও বিশ্বপরিচয়',BOOK), S_('religion','Religion & Moral Education','ধর্ম ও নৈতিক শিক্ষা',BOOK)]},
-    {id:'ssc', en:'SSC (Class 9–10)', bn:'এসএসসি (৯ম–১০ম শ্রেণি)', short:'SSC', color:'#5F3DC4', subjects:[
+    {id:'ssc', en:'SSC (Class 9–10)', bn:'এসএসসি (৯ম–১০ম শ্রেণি)', short:'SSC', color:'#5F3DC4', grades:[9, 10], subjects:[
       S_('math','General Mathematics','সাধারণ গণিত',MATH), S_('hmath','Higher Mathematics','উচ্চতর গণিত',MATH), S_('physics','Physics','পদার্থবিজ্ঞান',PHY),
       S_('chemistry','Chemistry','রসায়ন',CHEM), S_('biology','Biology','জীববিজ্ঞান',BIO), S_('english','English','ইংরেজি',ENG), S_('bangla','Bangla','বাংলা',BOOK),
       S_('ict','ICT','তথ্য ও যোগাযোগ প্রযুক্তি',ICT), S_('accounting','Accounting','হিসাববিজ্ঞান',['khan','wiki']), S_('finance','Finance & Banking','ফিন্যান্স ও ব্যাংকিং',['khan','wiki']),
       S_('business','Business Entrepreneurship','ব্যবসায় উদ্যোগ',['khan','wiki']), S_('bgs','Bangladesh & Global Studies','বাংলাদেশ ও বিশ্বপরিচয়',BOOK)]},
-    {id:'hsc', en:'HSC (Class 11–12)', bn:'এইচএসসি (১১শ–১২শ শ্রেণি)', short:'HSC', color:'#C2410C', subjects:[
+    {id:'hsc', en:'HSC (Class 11–12)', bn:'এইচএসসি (১১শ–১২শ শ্রেণি)', short:'HSC', color:'#C2410C', grades:[11, 12], subjects:[
       S_('physics','Physics','পদার্থবিজ্ঞান',PHY,{full:'phy'}), S_('chemistry','Chemistry','রসায়ন',CHEM,{full:'chem'}), S_('hmath','Higher Mathematics','উচ্চতর গণিত',MATH),
       S_('biology','Biology','জীববিজ্ঞান',BIO), S_('ict','ICT','তথ্য ও যোগাযোগ প্রযুক্তি',ICT), S_('english','English','ইংরেজি',ENG), S_('bangla','Bangla','বাংলা',BOOK),
       S_('accounting','Accounting','হিসাববিজ্ঞান',['khan','wiki']), S_('economics','Economics','অর্থনীতি',['khan','wiki']), S_('statistics','Statistics','পরিসংখ্যান',['desmos','khan','solver'])]},
@@ -47,7 +47,14 @@
   const lvById = id => LEVELS.find(l => l.id === id);
   const sbById = (l, id) => l && l.subjects.find(s => s.id === id);
   let myLevel = localStorage.getItem('km-level') || '';
-  const setLevelLabel = () => { const l = lvById(myLevel); window.KM_LEVEL = l ? l.en : ''; };
+  // the exact class inside a level (Class 1 … Class 12)
+  let myGrade = +localStorage.getItem('km-grade') || 0;
+  const gradeIn = l => (l && l.grades && l.grades.includes(myGrade)) ? myGrade : 0;
+  const ORD = ['', '১ম', '২য়', '৩য়', '৪র্থ', '৫ম', '৬ষ্ঠ', '৭ম', '৮ম', '৯ম', '১০ম', '১১শ', '১২শ'];
+  const gradeName = g => tl(`Class ${g}`, `${ORD[g] || bn(g)} শ্রেণি`);
+  // Class 1 and 2 (NCTB) study only Bangla, English and Mathematics
+  const subjectsOf = l => (l.id === 'primary' && gradeIn(l) && gradeIn(l) <= 2) ? l.subjects.filter(x => ['bangla', 'english', 'math'].includes(x.id)) : l.subjects;
+  const setLevelLabel = () => { const l = lvById(myLevel); window.KM_LEVEL = l ? l.en + (gradeIn(l) ? ', Class ' + gradeIn(l) : '') : ''; };
   setLevelLabel();
 
   /* teacher-added videos per subject: content.json → "subjects": {"ssc-physics": {"videos":[{title,url}]}} */
@@ -64,7 +71,7 @@
   const HUES = ['#4F46E5', '#0EA5A4', '#F97316', '#DB2777', '#16A34A', '#0284C7', '#9333EA', '#CA8A04'];
   const sbHue = (l, s) => HUES[l.subjects.indexOf(s) % HUES.length];
   const firstName = () => { try{ const p = window.KM_ACCOUNT && KM_ACCOUNT.api && KM_ACCOUNT.api.profile(); return ((p && p.name) || '').trim().split(/\s+/)[0] || ''; }catch(e){ return ''; } };
-  window.KM_LEARN = {levels: LEVELS, level: () => myLevel};
+  window.KM_LEARN = {levels: LEVELS, level: () => myLevel, grade: () => gradeIn(lvById(myLevel))};
 
   const css = document.createElement('style');
   css.textContent = `
@@ -125,6 +132,8 @@
 .qform{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .qform .field{flex:1 1 180px}
 .chiprow{display:flex;gap:8px;flex-wrap:wrap}
+.gtabs{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));border-radius:18px!important;align-self:stretch!important}
+.gtabs .tab{border-radius:14px}
 .chiprow button{border:1px solid var(--line);background:var(--surface-2);border-radius:999px;padding:7px 13px;min-height:38px;font-weight:600;font-size:13px;color:var(--ink);text-align:left}
 .chiprow button:hover{border-color:var(--brand);color:var(--brand)}
 .card.hello{background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 10%,var(--surface)),var(--surface));border-color:color-mix(in srgb,var(--brand) 25%,var(--line))}
@@ -181,8 +190,8 @@
         <div class="lv-grid">${LEVELS.map(lvCard).join('')}</div>
       </section>
       ${lv ? `<section class="sec">
-        <div class="rowhead"><h2>${tl('Your subjects', 'তোমার বিষয়')} · ${esc(tl(lv.short, lv.bn))}</h2><button class="link" data-lv="${lv.id}">${tl('See all', 'সব দেখো')}</button></div>
-        <div class="sb-grid">${lv.subjects.slice(0, 6).map(s => subjCard(lv, s)).join('')}</div></section>` : ''}
+        <div class="rowhead"><h2>${tl('Your subjects', 'তোমার বিষয়')} · ${esc(gradeIn(lv) ? gradeName(gradeIn(lv)) : tl(lv.short, lv.bn))}</h2><button class="link" data-lv="${lv.id}">${tl('See all', 'সব দেখো')}</button></div>
+        <div class="sb-grid">${subjectsOf(lv).slice(0, 6).map(s => subjCard(lv, s)).join('')}</div></section>` : ''}
       <section class="sec">
         <div class="rowhead"><h2>${tl('Free tools', 'ফ্রি টুলস')}</h2><button class="link" id="allTools">${tl('See all', 'সব দেখো')}</button></div>
         ${window.KM_TOOLS ? KM_TOOLS.row(['desmos', 'geogebra', 'phet', 'ptable', 'solver', 'khan']) : ''}
@@ -209,7 +218,7 @@
 
   function pickLevel(id){ myLevel = id; localStorage.setItem('km-level', myLevel); setLevelLabel(); go('level', {id}); }
   function lvCard(l){
-    return `<button class="lv" style="--c:${l.color}" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><span class="lic">${LV_ICON[l.id] || '📘'}</span>${l.id === myLevel ? `<span class="mine">${tl('Mine', 'আমার')}</span>` : ''}<b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</small></button>`;
+    return `<button class="lv" style="--c:${l.color}" data-lv="${l.id}" aria-pressed="${l.id === myLevel}"><span class="lic">${LV_ICON[l.id] || '📘'}</span>${l.id === myLevel ? `<span class="mine">${gradeIn(l) ? esc(gradeName(gradeIn(l))) : tl('Mine', 'আমার')}</span>` : ''}<b>${esc(tl(l.en, l.bn))}</b><small>${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</small></button>`;
   }
   function subjCard(l, s){
     return `<button class="sb" style="--c:${sbHue(l, s)}" data-lvl="${l.id}" data-sb="${s.id}"><span class="sic">${SB_ICON[s.id] || '📘'}</span><b>${esc(tl(s.en, s.bn))}</b>${s.full ? `<span class="star">★ ${tl('Full course', 'পূর্ণ কোর্স')}</span>` : `<small class="muted">${tl('AI tutor · quiz · tools', 'AI শিক্ষক · কুইজ · টুলস')}</small>`}</button>`;
@@ -232,20 +241,24 @@
     const l = lvById(id); if(!l){ go('home', undefined, false); return; }
     app.innerHTML = `
     <section class="page-hero" style="--c:${l.color}"><span class="pic">${LV_ICON[l.id] || '📘'}</span><div style="min-width:0">
-      <div class="eyebrow">${tl('Class', 'ক্লাস')} · ${bn(l.subjects.length)} ${tl('subjects', 'বিষয়')}</div>
-      <h1>${esc(tl(l.en, l.bn))}</h1></div>
+      <div class="eyebrow">${tl('Class', 'ক্লাস')} · ${bn((myLevel === l.id ? subjectsOf(l) : l.subjects).length)} ${tl('subjects', 'বিষয়')}</div>
+      <h1>${esc(gradeIn(l) && myLevel === l.id ? gradeName(gradeIn(l)) : tl(l.en, l.bn))}</h1></div>
     </section>
+    ${l.grades && l.grades.length > 1 ? `<section class="card" style="display:flex;flex-direction:column;gap:10px"><b style="color:var(--navy)">${tl('Which class are you in?', 'তুমি কোন শ্রেণিতে পড়ো?')}</b>
+      <div class="tabs gtabs" role="group" aria-label="${tl('Choose your class', 'শ্রেণি বেছে নাও')}">${l.grades.map(g => `<button class="tab" data-grade="${g}" aria-pressed="${myLevel === l.id && gradeIn(l) === g}">${esc(gradeName(g))}</button>`).join('')}</div></section>` : ''}
     <section>
       <div class="muted">${tl('Pick a subject. Every subject has an AI tutor, AI practice quizzes and free tools; video classes are added by your teacher.', 'একটি বিষয় বেছে নাও। প্রতিটি বিষয়ে AI শিক্ষক, AI অনুশীলন কুইজ ও ফ্রি টুলস আছে; ভিডিও ক্লাস শিক্ষক যোগ করবেন।')}</div>
     </section>
-    <div class="sb-grid">${l.subjects.map(s => subjCard(l, s)).join('')}</div>`;
+    <div class="sb-grid">${(myLevel === l.id ? subjectsOf(l) : l.subjects).map(s => subjCard(l, s)).join('')}</div>`;
     app.querySelectorAll('[data-sb]').forEach(b => b.onclick = () => openSubject(b.dataset.lvl, b.dataset.sb));
+    app.querySelectorAll('[data-grade]').forEach(b => b.onclick = () => { myLevel = l.id; myGrade = +b.dataset.grade; localStorage.setItem('km-level', myLevel); localStorage.setItem('km-grade', String(myGrade)); setLevelLabel(); VIEWS.level({id}); });
   };
 
   /* ---------- subject page ---------- */
   VIEWS.course = function({lv, sb}){
     const l = lvById(lv), s = sbById(l, sb); if(!s){ go('home', undefined, false); return; }
-    const subjName = tl(s.en, s.bn), lvName = tl(l.en, l.bn);
+    const g = myLevel === l.id ? gradeIn(l) : 0;
+    const subjName = tl(s.en, s.bn), lvName = tl(l.en, l.bn) + (g ? ' · ' + gradeName(g) : '');
     const prompts = KM_LANG === 'bn'
       ? [`${s.bn}-এর গুরুত্বপূর্ণ টপিকগুলো কী কী?`, `${s.bn}-এর একটা কঠিন টপিক সহজ করে বুঝিয়ে দাও`, `${s.bn} পড়ার সেরা কৌশল কী?`, `${s.bn}-এর একটা অঙ্ক বা প্রশ্ন ধাপে ধাপে সমাধান করো`]
       : [`What are the most important topics in ${s.en}?`, `Explain a hard ${s.en} topic simply`, `How should I study ${s.en}?`, `Give me a ${s.en} problem and solve it step by step`];
@@ -271,7 +284,9 @@
         <div class="field" style="flex:0 1 140px"><label for="qD">${tl('Level', 'মান')}</label><select id="qD"><option value="easy">${tl('Easy', 'সহজ')}</option><option value="medium" selected>${tl('Medium', 'মাঝারি')}</option><option value="hard">${tl('Hard', 'কঠিন')}</option></select></div>
         <button class="btn hot" id="qGo">${tl('Make my quiz', 'কুইজ বানাও')}</button>
       </div>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px"><input type="checkbox" class="chk" id="qReal" checked> 🔎 ${tl('Real exam questions: Kumar AI searches Google for board, admission and textbook questions', 'আসল পরীক্ষার প্রশ্ন: Kumar AI গুগলে বোর্ড, ভর্তি ও পাঠ্যবইয়ের প্রশ্ন খুঁজে আনে')}</label>
       <div class="msg" id="qMsg" role="status"></div>
+      <div id="qSrc"></div>
     </section>
     <section class="card" style="display:flex;flex-direction:column;gap:12px">
       <div class="sec-h"><span class="hi">🎬</span><h2>${tl('Video classes', 'ভিডিও ক্লাস')}</h2></div>
@@ -281,7 +296,7 @@
       <div class="sec-h"><span class="hi">🧰</span><h2>${tl('Useful free tools', 'কাজের ফ্রি টুলস')}</h2></div>
       ${window.KM_TOOLS ? KM_TOOLS.row(s.tools) : ''}
     </section>`;
-    window.KM_LEVEL = `${l.en}, subject: ${s.en}`;
+    window.KM_LEVEL = `${l.en}${g ? ', Class ' + g : ''}, subject: ${s.en}`;
     const fc = document.getElementById('fullC'); if(fc) fc.onclick = () => go('subject', {s: s.full, p: 1});
     const askT = q => { if(window.KUMAR_AI) KUMAR_AI.askNow(q); };
     app.querySelectorAll('[data-p]').forEach(b => b.onclick = () => askT(prompts[+b.dataset.p]));
@@ -300,25 +315,40 @@
   let busy = false;
   async function makeQuiz(l, s){
     if(busy) return;
-    const msg = document.getElementById('qMsg'), btn = document.getElementById('qGo');
+    const msg = document.getElementById('qMsg'), btn = document.getElementById('qGo'), src = document.getElementById('qSrc');
     const say = (t, err) => { if(msg){ msg.textContent = t; msg.classList.toggle('err', !!err); } };
     if(!window.KUMAR_AI || !KUMAR_AI.aiReady()){ say(tl('Log in to make AI quizzes.', 'AI কুইজ বানাতে লগইন করো।'), true); return; }
     if(!navigator.onLine){ say(tl('AI quizzes need the internet.', 'AI কুইজের জন্য ইন্টারনেট লাগবে।'), true); return; }
     const topic = document.getElementById('qTopic').value.trim().slice(0, 80), n = +document.getElementById('qN').value, d = document.getElementById('qD').value;
-    busy = true; btn.disabled = true; say(tl('Kumar AI is writing your quiz… (about 10–20 seconds)', 'Kumar AI তোমার কুইজ বানাচ্ছে… (১০–২০ সেকেন্ড)'));
+    const real = document.getElementById('qReal').checked && KUMAR_AI.genSearchJSON;
+    const g = myLevel === l.id ? gradeIn(l) : 0;
+    busy = true; btn.disabled = true; if(src) src.innerHTML = '';
+    say(real ? tl('Kumar AI is searching Google for real exam questions… (about 20–40 seconds)', 'Kumar AI গুগলে আসল পরীক্ষার প্রশ্ন খুঁজছে… (২০–৪০ সেকেন্ড)') : tl('Kumar AI is writing your quiz… (about 10–20 seconds)', 'Kumar AI তোমার কুইজ বানাচ্ছে… (১০–২০ সেকেন্ড)'));
     const lang = KM_LANG === 'bn' ? 'Bangla' : 'English';
-    const prompt = `Create ${n} multiple-choice questions for a student in Bangladesh.
-Level: ${l.en}. Subject: ${s.en}.${topic ? ' Topic: ' + topic + '.' : ' Cover a mix of important topics from the Bangladesh NCTB syllabus for this level.'}
-Difficulty: ${d}. Language of questions, options and explanations: ${lang} (keep formulas, symbols and English-subject content natural).
-Rules: exactly 4 options each; one correct answer; facts must be accurate; no trick or ambiguous questions; explanation 1-2 short sentences; no markdown.
-Return only JSON: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"explain":"why"}]} where answer is the 0-based index of the correct option.`;
+    const who = `Level: ${l.en}${g ? ', Class ' + g : ''} (Bangladesh, NCTB syllabus). Subject: ${s.en}.${topic ? ' Topic: ' + topic + '.' : ' Cover a mix of important topics for this class.'}`;
+    const shape = `Return only JSON: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"explain":"why","source":"where it comes from, e.g. Dhaka Board 2023, BUET 2019, NCTB textbook exercise 3.2, or empty"}]} where answer is the 0-based index of the correct option.`;
+    const plain = `Create ${n} multiple-choice questions for a student in Bangladesh.\n${who}\nDifficulty: ${d}. Language of questions, options and explanations: ${lang} (keep formulas, symbols and English-subject content natural).\nRules: exactly 4 options each; one correct answer; facts must be accurate; no trick or ambiguous questions; explanation 1-2 short sentences; no markdown.\n${shape}`;
+    const search = `Use Google Search to find REAL multiple-choice questions that were asked in Bangladesh exams for this class and subject: education board exams (SSC / HSC / JSC / PSC / class tests), university and medical admission tests, or NCTB textbook exercises.\n${who}\nPick ${n} questions of ${d} difficulty. Keep each question as it really appeared (fix only obvious typos). If a real question has fewer than 4 options, add sensible wrong options. Verify every correct answer yourself. Write questions, options and explanations in ${lang} (keep formulas and English-subject content natural). Give a short explanation (1-2 sentences) and the source (board and year, admission test and year, or textbook) for each.\n${shape}`;
+    const toQs = j => (j && Array.isArray(j.questions) ? j.questions : []).filter(x => x && typeof x.q === 'string' && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4)
+      .slice(0, n).map((x, i) => ({id: `ai-${Date.now()}-${i}`, ch: null, ai: true, label: `${tl(s.en, s.bn)} · AI`, q: String(x.q) + (x.source ? ` (${String(x.source).slice(0, 60)})` : ''), o: x.options.map(String), a: x.answer, e: String(x.explain || '')}));
+    const title = `${tl(s.en, s.bn)}${g ? ' · ' + gradeName(g) : ''}${topic ? ': ' + topic : ''} (AI)`;
     try{
-      const j = await KUMAR_AI.genJSON(prompt);
-      const qs = (j && Array.isArray(j.questions) ? j.questions : []).filter(x => x && typeof x.q === 'string' && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4)
-        .slice(0, n).map((x, i) => ({id: `ai-${Date.now()}-${i}`, ch: null, ai: true, label: `${tl(s.en, s.bn)} · AI`, q: String(x.q), o: x.options.map(String), a: x.answer, e: String(x.explain || '')}));
+      let qs = [], found = null;
+      if(real){
+        try{ found = await KUMAR_AI.genSearchJSON(search); qs = toQs(found.data); }catch(e){ found = null; }
+        if(qs.length < 3) say(tl('Could not find enough real questions online; Kumar AI is writing exam-style ones instead…', 'অনলাইনে যথেষ্ট আসল প্রশ্ন পাওয়া যায়নি; Kumar AI পরীক্ষার ধাঁচে প্রশ্ন বানাচ্ছে…'));
+      }
+      if(qs.length < 3){ found = null; qs = toQs(await KUMAR_AI.genJSON(plain)); }
       if(qs.length < 3) throw new Error('bad');
       say('');
-      startQuiz({title: `${tl(s.en, s.bn)}${topic ? ': ' + topic : ''} (AI)`, qs});
+      if(found && (found.sources.length || found.suggest)){
+        // Google requires showing its search suggestions with grounded answers
+        src.innerHTML = `<div class="card" style="display:flex;flex-direction:column;gap:10px;background:var(--surface-2)"><b style="color:var(--navy)">🔎 ${tl(`${qs.length} real questions found with Google Search`, `গুগল সার্চে ${bn(qs.length)}টি আসল প্রশ্ন পাওয়া গেছে`)}</b>
+          ${found.sources.length ? `<div class="msg">${tl('Sources:', 'উৎস:')} ${found.sources.slice(0, 6).map(w => `<a href="${esc(w.uri)}" target="_blank" rel="noopener">${esc(w.title || w.uri)}</a>`).join(' · ')}</div>` : ''}
+          <div id="qSugg"></div><div><button class="btn hot" id="qStart">${tl('Start the quiz', 'কুইজ শুরু করো')}</button></div></div>`;
+        if(found.suggest){ const host = document.getElementById('qSugg'); const sh = host.attachShadow({mode: 'open'}); sh.innerHTML = found.suggest; }
+        document.getElementById('qStart').onclick = () => startQuiz({title, qs});
+      } else startQuiz({title, qs});
     }catch(e){
       const m = String(e && e.message || e);
       say(/429|quota|exhaust/i.test(m) ? tl("Today's free AI limit is used up. Try again tomorrow.", 'আজকের ফ্রি AI সীমা শেষ। কাল আবার চেষ্টা করো।')
