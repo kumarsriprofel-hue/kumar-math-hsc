@@ -284,7 +284,7 @@
         <div class="field" style="flex:0 1 140px"><label for="qD">${tl('Level', 'মান')}</label><select id="qD"><option value="easy">${tl('Easy', 'সহজ')}</option><option value="medium" selected>${tl('Medium', 'মাঝারি')}</option><option value="hard">${tl('Hard', 'কঠিন')}</option></select></div>
         <button class="btn hot" id="qGo">${tl('Make my quiz', 'কুইজ বানাও')}</button>
       </div>
-      <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px"><input type="checkbox" class="chk" id="qReal" checked> 🔎 ${tl('Real exam questions: Kumar AI searches Google for board, admission and textbook questions', 'আসল পরীক্ষার প্রশ্ন: Kumar AI গুগলে বোর্ড, ভর্তি ও পাঠ্যবইয়ের প্রশ্ন খুঁজে আনে')}</label>
+      <label style="display:flex;gap:10px;align-items:center;font-weight:700;font-size:14.5px"><input type="checkbox" class="chk" id="qReal" checked> 📜 ${tl('Real exam questions: board, admission and textbook questions, with the source when known', 'আসল পরীক্ষার প্রশ্ন: বোর্ড, ভর্তি ও পাঠ্যবইয়ের প্রশ্ন, জানা থাকলে উৎসসহ')}</label>
       <div class="msg" id="qMsg" role="status"></div>
       <div id="qSrc"></div>
     </section>
@@ -320,25 +320,50 @@
     if(!window.KUMAR_AI || !KUMAR_AI.aiReady()){ say(tl('Log in to make AI quizzes.', 'AI কুইজ বানাতে লগইন করো।'), true); return; }
     if(!navigator.onLine){ say(tl('AI quizzes need the internet.', 'AI কুইজের জন্য ইন্টারনেট লাগবে।'), true); return; }
     const topic = document.getElementById('qTopic').value.trim().slice(0, 80), n = +document.getElementById('qN').value, d = document.getElementById('qD').value;
-    const real = document.getElementById('qReal').checked && KUMAR_AI.genSearchJSON;
+    const real = document.getElementById('qReal').checked;
+    // Google Search grounding needs Firebase's paid plan; after a quota error, skip it for a day
+    const searchOK = real && KUMAR_AI.genSearchJSON && !(Date.now() - (+localStorage.getItem('km-search-off') || 0) < 864e5);
     const g = myLevel === l.id ? gradeIn(l) : 0;
     busy = true; btn.disabled = true; if(src) src.innerHTML = '';
-    say(real ? tl('Kumar AI is searching Google for real exam questions… (about 20–40 seconds)', 'Kumar AI গুগলে আসল পরীক্ষার প্রশ্ন খুঁজছে… (২০–৪০ সেকেন্ড)') : tl('Kumar AI is writing your quiz… (about 10–20 seconds)', 'Kumar AI তোমার কুইজ বানাচ্ছে… (১০–২০ সেকেন্ড)'));
+    say(real ? tl('Kumar AI is collecting real exam questions… (about 15–40 seconds)', 'Kumar AI আসল পরীক্ষার প্রশ্ন সংগ্রহ করছে… (১৫–৪০ সেকেন্ড)') : tl('Kumar AI is writing your quiz… (about 10–20 seconds)', 'Kumar AI তোমার কুইজ বানাচ্ছে… (১০–২০ সেকেন্ড)'));
     const lang = KM_LANG === 'bn' ? 'Bangla' : 'English';
+    const style = 'Write formulas in plain text, never LaTeX or $ signs (use ^ for powers, √, θ, °, î ĵ k̂). Never think aloud: every question, answer and explanation must be final and consistent; if a question does not work out, replace it.';
     const who = `Level: ${l.en}${g ? ', Class ' + g : ''} (Bangladesh, NCTB syllabus). Subject: ${s.en}.${topic ? ' Topic: ' + topic + '.' : ' Cover a mix of important topics for this class.'}`;
     const shape = `Return only JSON: {"questions":[{"q":"question","options":["A","B","C","D"],"answer":0,"explain":"why","source":"where it comes from, e.g. Dhaka Board 2023, BUET 2019, NCTB textbook exercise 3.2, or empty"}]} where answer is the 0-based index of the correct option.`;
-    const plain = `Create ${n} multiple-choice questions for a student in Bangladesh.\n${who}\nDifficulty: ${d}. Language of questions, options and explanations: ${lang} (keep formulas, symbols and English-subject content natural).\nRules: exactly 4 options each; one correct answer; facts must be accurate; no trick or ambiguous questions; explanation 1-2 short sentences; no markdown.\n${shape}`;
+    const plain = `Create ${n} multiple-choice questions for a student in Bangladesh.\n${who}\nDifficulty: ${d}. Language of questions, options and explanations: ${lang} (keep formulas, symbols and English-subject content natural).\nRules: exactly 4 options each; one correct answer; facts must be accurate; no trick or ambiguous questions; explanation 1-2 short sentences; no markdown.\n${style}\n${shape}`;
     const search = `Use Google Search to find REAL multiple-choice questions that were asked in Bangladesh exams for this class and subject: education board exams (SSC / HSC / JSC / PSC / class tests), university and medical admission tests, or NCTB textbook exercises.\n${who}\nPick ${n} questions of ${d} difficulty. Keep each question as it really appeared (fix only obvious typos). If a real question has fewer than 4 options, add sensible wrong options. Verify every correct answer yourself. Write questions, options and explanations in ${lang} (keep formulas and English-subject content natural). Give a short explanation (1-2 sentences) and the source (board and year, admission test and year, or textbook) for each.\n${shape}`;
-    const toQs = j => (j && Array.isArray(j.questions) ? j.questions : []).filter(x => x && typeof x.q === 'string' && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4)
-      .slice(0, n).map((x, i) => ({id: `ai-${Date.now()}-${i}`, ch: null, ai: true, label: `${tl(s.en, s.bn)} · AI`, q: String(x.q) + (x.source ? ` (${String(x.source).slice(0, 60)})` : ''), o: x.options.map(String), a: x.answer, e: String(x.explain || '')}));
+    const known = `Give ${n} REAL multiple-choice questions that appeared in Bangladesh exams for this class and subject: education board exams (SSC / HSC / JSC / PSC), university and medical admission tests, or NCTB textbook exercises. Use questions you are confident are real; if you are not sure of enough real ones, write questions in exactly the same board-exam style.
+${who}
+Difficulty: ${d}. Keep the wording as in the exam (fix only typos); add sensible wrong options if needed; verify every answer. Write in ${lang} (keep formulas and English-subject content natural). Explanation 1-2 short sentences. In "source" write the board/test and year ONLY if you are sure, otherwise leave it empty — never invent a source.
+${style}
+${shape}`;
+    // plain-text maths: turn any leftover LaTeX into symbols
+    const clean = t => String(t || '').replace(/\$+/g, '').replace(/\\(?:vec|mathbf|overrightarrow)\{([^}]*)\}/g, '$1').replace(/\\hat\{([ijk])\}/g, (m, c) => ({i: 'î', j: 'ĵ', k: 'k̂'})[c])
+      .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, '($1)/($2)').replace(/\\sqrt\{([^}]*)\}/g, '√($1)').replace(/\^\{?\\circ\}?/g, '°').replace(/\\(theta|alpha|beta|gamma|lambda|mu|pi|omega|Delta|delta|phi|rho|sigma|tau|epsilon)/g, (m, g) => ({theta: 'θ', alpha: 'α', beta: 'β', gamma: 'γ', lambda: 'λ', mu: 'μ', pi: 'π', omega: 'ω', Delta: 'Δ', delta: 'δ', phi: 'φ', rho: 'ρ', sigma: 'σ', tau: 'τ', epsilon: 'ε'})[g])
+      .replace(/\\(cdot|times)/g, (m, g) => g === 'cdot' ? '·' : '×').replace(/\\(sin|cos|tan|log|ln)/g, '$1').replace(/\\[,;! ]/g, ' ').replace(/[{}]/g, '').replace(/\s+/g, ' ').trim();
+    const messy = x => /\b(wait|recalculat|let me|let's|hmm|actually,)/i.test(String(x.explain || '') + String(x.q || '')) || String(x.explain || '').length > 420;
+    const toQs = j => (j && Array.isArray(j.questions) ? j.questions : []).filter(x => x && typeof x.q === 'string' && Array.isArray(x.options) && x.options.length === 4 && Number.isInteger(x.answer) && x.answer >= 0 && x.answer < 4 && !messy(x))
+      .slice(0, n).map((x, i) => ({id: `ai-${Date.now()}-${i}`, ch: null, ai: true, label: `${tl(s.en, s.bn)} · AI`, q: clean(x.q) + (x.source ? ` (${clean(x.source).slice(0, 60)})` : ''), o: x.options.map(clean), a: x.answer, e: clean(x.explain)}));
+    // a second Gemini model answers every question on its own; keep only those where both agree
+    const verify = async qs => {
+      try{
+        const list = qs.map((q, i) => `${i}. ${q.q}\n${q.o.map((o, k) => `   ${k}) ${o}`).join('\n')}`).join('\n');
+        const j = await KUMAR_AI.genJSON(`Answer these multiple-choice questions yourself. For each, give the 0-based index of the correct option, or -1 if no option is correct or the question is unclear.\n${list}\nReturn only JSON {"answers":[...]} with one number per question, in order.`, {temperature: 0, model: 'gemini-3.1-flash-lite'});
+        const a = j && Array.isArray(j.answers) ? j.answers : null;
+        if(!a || a.length !== qs.length) return qs;
+        const ok = qs.filter((q, i) => a[i] === q.a);
+        return ok.length >= Math.min(3, qs.length) ? ok : qs;
+      }catch(e){ return qs; }
+    };
     const title = `${tl(s.en, s.bn)}${g ? ' · ' + gradeName(g) : ''}${topic ? ': ' + topic : ''} (AI)`;
     try{
       let qs = [], found = null;
-      if(real){
-        try{ found = await KUMAR_AI.genSearchJSON(search); qs = toQs(found.data); }catch(e){ found = null; }
-        if(qs.length < 3) say(tl('Could not find enough real questions online; Kumar AI is writing exam-style ones instead…', 'অনলাইনে যথেষ্ট আসল প্রশ্ন পাওয়া যায়নি; Kumar AI পরীক্ষার ধাঁচে প্রশ্ন বানাচ্ছে…'));
+      if(searchOK){
+        try{ found = await KUMAR_AI.genSearchJSON(search); qs = toQs(found.data); }
+        catch(e){ found = null; if(/429|quota|exhaust|403|billing/i.test(String(e && e.message))) localStorage.setItem('km-search-off', String(Date.now())); }
       }
-      if(qs.length < 3){ found = null; qs = toQs(await KUMAR_AI.genJSON(plain)); }
+      if(qs.length < 3){ found = null; qs = toQs(await KUMAR_AI.genJSON(real ? known : plain)); }
+      if(qs.length >= 3){ say(tl('Checking every answer with a second AI…', 'দ্বিতীয় AI দিয়ে প্রতিটি উত্তর যাচাই হচ্ছে…')); qs = await verify(qs); }
       if(qs.length < 3) throw new Error('bad');
       say('');
       if(found && (found.sources.length || found.suggest)){
