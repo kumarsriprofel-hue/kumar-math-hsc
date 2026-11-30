@@ -15,8 +15,8 @@
   /* ---------- tracks and subjects ---------- */
   // tools: ids from tools.js that fit the subject
   const S_ = (id, en, bnn, tools, extra) => Object.assign({id, en, bn: bnn, tools: tools || ['wiki', 'khan']}, extra || {});
-  const MATH = ['desmos', 'geogebra', 'desmos-sci', 'wolfram'], PHY = ['phet', 'falstad', 'desmos', 'wolfram'], CHEM = ['ptable', 'molview', 'phet', 'wolfram'],
-        BIO = ['khan', 'wiki', 'nctb'], ENG = ['dict', 'duolingo', 'wiki'], ICT = ['python', 'w3', 'khan'], BOOK = ['nctb', 'wiki', 'khan'];
+  const MATH = ['desmos', 'geogebra', 'desmos-sci', 'solver'], PHY = ['phet', 'falstad', 'desmos', 'solver'], CHEM = ['ptable', 'molview', 'phet', 'solver'],
+        BIO = ['khan', 'wiki', 'nctb'], ENG = ['dict', 'bbcle', 'wiki'], ICT = ['python', 'webplay', 'khan'], BOOK = ['nctb', 'wiki', 'khan'];
   const LEVELS = [
     {id:'primary', en:'Primary (Class 1–5)', bn:'প্রাথমিক (১ম–৫ম শ্রেণি)', short:'Class 1–5', color:'#2B8A3E', subjects:[
       S_('bangla','Bangla','বাংলা',BOOK), S_('english','English','ইংরেজি',ENG), S_('math','Mathematics','গণিত',['desmos-sci','geogebra','khan']),
@@ -32,17 +32,17 @@
     {id:'hsc', en:'HSC (Class 11–12)', bn:'এইচএসসি (১১শ–১২শ শ্রেণি)', short:'HSC', color:'#C2410C', subjects:[
       S_('physics','Physics','পদার্থবিজ্ঞান',PHY,{full:'phy'}), S_('chemistry','Chemistry','রসায়ন',CHEM,{full:'chem'}), S_('hmath','Higher Mathematics','উচ্চতর গণিত',MATH),
       S_('biology','Biology','জীববিজ্ঞান',BIO), S_('ict','ICT','তথ্য ও যোগাযোগ প্রযুক্তি',ICT), S_('english','English','ইংরেজি',ENG), S_('bangla','Bangla','বাংলা',BOOK),
-      S_('accounting','Accounting','হিসাববিজ্ঞান',['khan','wiki']), S_('economics','Economics','অর্থনীতি',['khan','wiki']), S_('statistics','Statistics','পরিসংখ্যান',['desmos','khan','wolfram'])]},
+      S_('accounting','Accounting','হিসাববিজ্ঞান',['khan','wiki']), S_('economics','Economics','অর্থনীতি',['khan','wiki']), S_('statistics','Statistics','পরিসংখ্যান',['desmos','khan','solver'])]},
     {id:'admission', en:'University Admission', bn:'বিশ্ববিদ্যালয় ভর্তি', short:'Admission', color:'#0B7285', subjects:[
-      S_('engineering','Engineering (BUET, RUET, CUET, KUET)','ইঞ্জিনিয়ারিং (বুয়েট, রুয়েট, চুয়েট, কুয়েট)',['desmos','phet','ptable','wolfram']),
+      S_('engineering','Engineering (BUET, RUET, CUET, KUET)','ইঞ্জিনিয়ারিং (বুয়েট, রুয়েট, চুয়েট, কুয়েট)',['desmos','phet','ptable','solver']),
       S_('medical','Medical (MBBS)','মেডিকেল (এমবিবিএস)',['khan','ptable','wiki']), S_('varsity-sci','University Science Unit','বিশ্ববিদ্যালয় বিজ্ঞান ইউনিট',['desmos','phet','ptable']),
       S_('varsity-bus','University Business Unit','বিশ্ববিদ্যালয় ব্যবসায় ইউনিট',['khan','wiki']), S_('varsity-arts','University Arts Unit','বিশ্ববিদ্যালয় মানবিক ইউনিট',['wiki','dict']),
       S_('gk','General Knowledge & Current Affairs','সাধারণ জ্ঞান ও সাম্প্রতিক বিষয়',['wiki']), S_('adm-english','English for Admission','ভর্তি পরীক্ষার ইংরেজি',ENG)]},
     {id:'skills', en:'Skills & University', bn:'দক্ষতা ও বিশ্ববিদ্যালয়', short:'Skills', color:'#AE3EC9', subjects:[
-      S_('spoken','Spoken English','স্পোকেন ইংলিশ',['duolingo','dict']), S_('ielts','IELTS Preparation','আইইএলটিএস প্রস্তুতি',['dict','duolingo','wiki']),
-      S_('python','Programming with Python','পাইথন প্রোগ্রামিং',['python','w3']), S_('web','Web Design','ওয়েব ডিজাইন',['w3']),
-      S_('office','Microsoft Office & Excel','মাইক্রোসফট অফিস ও এক্সেল',['w3','khan']), S_('calculus','Calculus & Linear Algebra','ক্যালকুলাস ও লিনিয়ার অ্যালজেবরা',['desmos','geogebra','wolfram','mitocw']),
-      S_('freelancing','Freelancing Basics','ফ্রিল্যান্সিং বেসিক',['w3','wiki']), S_('studyskills','Study Skills','পড়াশোনার কৌশল',['pomofocus','excalidraw'])]}
+      S_('spoken','Spoken English','স্পোকেন ইংলিশ',['bbcle','dict']), S_('ielts','IELTS Preparation','আইইএলটিএস প্রস্তুতি',['dict','bbcle','wiki']),
+      S_('python','Programming with Python','পাইথন প্রোগ্রামিং',['python','webplay']), S_('web','Web Design','ওয়েব ডিজাইন',['webplay']),
+      S_('office','Microsoft Office & Excel','মাইক্রোসফট অফিস ও এক্সেল',['webplay','khan']), S_('calculus','Calculus & Linear Algebra','ক্যালকুলাস ও লিনিয়ার অ্যালজেবরা',['desmos','geogebra','solver','mitocw']),
+      S_('freelancing','Freelancing Basics','ফ্রিল্যান্সিং বেসিক',['webplay','wiki']), S_('studyskills','Study Skills','পড়াশোনার কৌশল',['pomofocus','excalidraw'])]}
   ];
   const lvById = id => LEVELS.find(l => l.id === id);
   const sbById = (l, id) => l && l.subjects.find(s => s.id === id);
@@ -171,7 +171,7 @@
         <button class="qa" id="qaAI"><span class="qi">🤖</span>${tl('AI tutor', 'AI শিক্ষক')}</button>
         <button class="qa" id="qaQuiz"><span class="qi">🎯</span>${tl('AI quiz', 'AI কুইজ')}</button>
         <button class="qa" data-tool="desmos"><span class="qi">📈</span>${tl('Graphing', 'গ্রাফ')}</button>
-        <button class="qa" data-tool="pomofocus"><span class="qi">⏱️</span>${tl('Focus timer', 'ফোকাস টাইমার')}</button>
+        <button class="qa" data-tool="solver"><span class="qi">🧮</span>${tl('Math solver', 'অঙ্ক সমাধান')}</button>
       </section>`;
 
     const rest = document.createElement('div'); rest.className = 'hub';
@@ -185,7 +185,7 @@
         <div class="sb-grid">${lv.subjects.slice(0, 6).map(s => subjCard(lv, s)).join('')}</div></section>` : ''}
       <section class="sec">
         <div class="rowhead"><h2>${tl('Free tools', 'ফ্রি টুলস')}</h2><button class="link" id="allTools">${tl('See all', 'সব দেখো')}</button></div>
-        ${window.KM_TOOLS ? KM_TOOLS.row(['desmos', 'geogebra', 'phet', 'ptable', 'wolfram', 'khan']) : ''}
+        ${window.KM_TOOLS ? KM_TOOLS.row(['desmos', 'geogebra', 'phet', 'ptable', 'solver', 'khan']) : ''}
       </section>
       <button class="feat" id="featHsc"><span class="fi">🎓</span><span style="min-width:0;text-align:left"><small>${tl('Featured course', 'বিশেষ কোর্স')}</small><b>${tl('HSC Physics & Chemistry', 'এইচএসসি পদার্থ ও রসায়ন')}</b><small>${tl('Lecture sheets · question bank · 30-day routine', 'লেকচার শিট · প্রশ্নব্যাংক · ৩০ দিনের রুটিন')}</small></span></button>`;
 

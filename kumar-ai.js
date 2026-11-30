@@ -249,7 +249,7 @@ Rules:
       initializeAppCheck(fapp, {provider: new ReCaptchaEnterpriseProvider(AI_SITE_KEY), isTokenAutoRefreshEnabled: true});
       const ai = getAI(fapp, {backend: new GoogleAIBackend()});
       const chat = name => getGenerativeModel(ai, {model: name, systemInstruction: AI_SYSTEM, generationConfig: {maxOutputTokens: 700, temperature: 0.4}});
-      chat.json = () => getGenerativeModel(ai, {model: AI_MODELS[0], generationConfig: {responseMimeType: 'application/json', temperature: 0.7, maxOutputTokens: 6000}});
+      chat.json = (temp, model) => getGenerativeModel(ai, {model: model || AI_MODELS[0], generationConfig: {responseMimeType: 'application/json', temperature: temp ?? 0.7, maxOutputTokens: 6000}});
       chat.tts = () => getGenerativeModel(ai, {model: 'gemini-3.8-flash-lite-tts',
         generationConfig: {responseModalities: ['AUDIO'], speechConfig: {voiceConfig: {prebuiltVoiceConfig: {voiceName: 'Charon'}}}}});
       return chat;
@@ -363,6 +363,19 @@ Rules:
   }
 
   // One AI message: text, optional action buttons [{label, run}], optional chips.
+  async function solveInChat(text){
+    stopSpeaking();
+    const m = bubble(tl('Solving with two AIs…', 'দুটি AI দিয়ে সমাধান করছি…')), body = m.querySelector('.kai-txt');
+    let out = null;
+    try{
+      out = await KM_SOLVER.solve(text, o => { body.textContent = KM_SOLVER.asText(o).split('\n\n').slice(0, 2).join('\n\n') + '\n\n' + tl('Checking with the second AI…', 'দ্বিতীয় AI দিয়ে মিলিয়ে দেখছি…'); log.scrollTop = log.scrollHeight; });
+      body.textContent = KM_SOLVER.asText(out);
+    }catch(e){ body.textContent = tl('Could not solve it right now. Please try again.', 'এখন সমাধান করা গেল না। আবার চেষ্টা করো।'); }
+    const acts = document.createElement('div'); acts.className = 'kai-acts';
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = tl('Open in Math Solver', 'ম্যাথ সলভারে খোলো');
+    b.onclick = () => { toggle(false); go('solver', {q: text}); }; acts.appendChild(b); m.appendChild(acts);
+    finishBubble(m, out && out.primary ? tl('Answer: ', 'উত্তর: ') + out.primary.final : body.textContent);
+  }
   function bubble(text){
     const m = document.createElement('div'); m.className = 'kai-m ai';
     const t = document.createElement('span'); t.className = 'kai-txt'; t.textContent = text; m.appendChild(t);
@@ -637,6 +650,9 @@ Options: ${qq.o.map((o, k) => KEYS[k] + ') ' + o).join(', ')}`); return; }
     }
     if(has(q, 'ভিডিও', 'video')){ const id = findChapter(tokens(q)).id || id0; id ? say(tl(`Opening video classes for ${chName(id)}.`, `${chName(id)} অধ্যায়ের ভিডিও ক্লাস খুলছি।`), [{label: tl('Open videos', 'ভিডিও খোলো'), run: () => openCh(id, 'video')}]) : say('' + tl(`Which chapter's video? For example say "vector video".`,`কোন অধ্যায়ের ভিডিও দেখবে? যেমন বলো "ভেক্টরের ভিডিও"।`) + ''); return; }
 
+    // A maths problem: solve it with two AIs (free GPT + Gemini) that check each other.
+    if(window.KM_SOLVER && navigator.onLine && KM_SOLVER.isMath(text)){ solveInChat(text); return; }
+
     const qt = tokens(q);
     const fc = findChapter(qt), idQ = fc.id, pure = idQ && fc.rest.length === 0 && fc.byName;   // pure: only the chapter was named
     const id = idQ || id0;
@@ -688,11 +704,11 @@ Options: ${qq.o.map((o, k) => KEYS[k] + ') ' + o).join(', ')}`); return; }
   new MutationObserver(() => { const h = hiddenHere(); if(!open) fab.hidden = h; }).observe(document.getElementById('app'), {childList: true});
   onView();
 
-  async function genJSON(prompt){
+  async function genJSON(prompt, opts){
     if(!aiReady()) throw new Error('login');
     if(!navigator.onLine) throw new Error('offline');
     const k = await loadAI();
-    const res = await Promise.race([k.json().generateContent(prompt), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 60000))]);
+    const res = await Promise.race([k.json(opts && opts.temperature, opts && opts.model).generateContent(prompt), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 60000))]);
     const t = res.response.text().replace(/^```(json)?|```$/g, '').trim();
     return JSON.parse(t);
   }

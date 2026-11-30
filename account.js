@@ -280,7 +280,7 @@
       if(!user || !profile) return;
       const hi = document.createElement('section');
       hi.className = 'hello';
-      hi.innerHTML = `<b>${tl(`Welcome, ${esc(profile.name)}`,`স্বাগতম, ${esc(profile.name)}`)}</b>${isTeacher() ? '<button class="btn alt" id="toDash">' + tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`) + '</button>' : ''}`;
+      hi.innerHTML = `<b>${tl(`Welcome, ${esc(profile.name)}`,`স্বাগতম, ${esc(profile.name)}`)}</b>`;
       app.prepend(hi);
       const t = document.getElementById('toDash'); if(t) t.onclick = () => go('teacher');
       if(window.KM_EXAMS) KM_EXAMS.homeCard(hi);
@@ -345,7 +345,7 @@
         <div class="av" aria-hidden="true">${esc((p.name || '?').charAt(0).toUpperCase())}</div>
         <div style="min-width:0"><div class="nm">${esc(p.name || '')}</div><div class="muted">${esc(user.email || '')}</div>${p.batch ? `<div class="muted">${tl(`Batch: ${esc(p.batch)}`,`ব্যাচ: ${esc(p.batch)}`)}</div>` : ''}</div>
       </section>
-      ${isTeacher() ? `<section class="card hello"><b>${tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`)}</b><button class="btn" id="toDash">${tl(`View students' results`,`শিক্ষার্থীদের ফলাফল দেখো`)}</button></section>` : ''}
+      ${isTeacher() ? `<section class="card hello"><b>🧑‍🏫 ${tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`)}</b><button class="btn" id="toDash">${tl(`Open dashboard`,`ড্যাশবোর্ড খোলো`)}</button></section>` : ''}
       <section class="card" style="display:flex;flex-direction:column;gap:14px">
         <h2>${tl(`Profile`,`প্রোফাইল`)}</h2>
         ${profileFields(p)}
@@ -395,47 +395,74 @@
     VIEWS.teacher = async function(){
       if(!isTeacher()){ go('home'); return; }
       app.innerHTML = `
-      <section style="display:flex;flex-direction:column;gap:6px">
+      <section class="page-hero" style="--c:#4F46E5"><span class="pic">🧑‍🏫</span><div style="min-width:0">
         <div class="eyebrow">${tl(`Teachers only`,`শুধু শিক্ষকের জন্য`)}</div>
-        <h1>${tl(`Students' results`,`শিক্ষার্থীদের ফলাফল`)}</h1>
-        <div class="muted" id="tSum">${tl(`Loading…`,`লোড হচ্ছে…`)}</div>
+        <h1>${tl(`Teacher dashboard`,`শিক্ষক ড্যাশবোর্ড`)}</h1>
+        <p id="tSum">${tl(`Loading…`,`লোড হচ্ছে…`)}</p></div></section>
+      <section class="tiles" aria-label="${tl('Teacher tools', 'শিক্ষকের টুলস')}">
+        <button class="tile" data-go="examAdmin"><span>📝</span>${tl('Exam marks', 'পরীক্ষার নম্বর')}<small>${tl('add, edit, drafts', 'যোগ, সম্পাদনা, খসড়া')}</small></button>
+        <button class="tile" data-go="roster"><span>🗂️</span>${tl('Student list & codes', 'তালিকা ও কোড')}<small>${tl('batches, edit, codes', 'ব্যাচ, সম্পাদনা, কোড')}</small></button>
+        <button class="tile" data-go="notices"><span>📢</span>${tl('Notice board', 'নোটিশ বোর্ড')}<small>${tl('message students', 'শিক্ষার্থীদের জানাও')}</small></button>
+        <button class="tile" data-res="stats"><span>📈</span>${tl('Class graphs', 'ক্লাসের গ্রাফ')}<small>${tl('batch & subject', 'ব্যাচ ও বিষয়')}</small></button>
+        <button class="tile" data-res="overall"><span>🏆</span>${tl('Leaderboard', 'লিডারবোর্ড')}<small>${tl('CSV download', 'CSV ডাউনলোড')}</small></button>
+        <button class="tile" data-res="exam"><span>📋</span>${tl('Merit lists', 'মেধাতালিকা')}<small>${tl('per test', 'প্রতি পরীক্ষা')}</small></button>
       </section>
-      <div class="filters">
-        <div class="field"><label for="tFind">${tl(`Search name or phone`,`নাম বা ফোন খোঁজো`)}</label><input id="tFind" type="search"></div>
-        <div class="field"><label for="tBatch">${tl(`Batch`,`ব্যাচ`)}</label><select id="tBatch"><option value="">${tl(`All batches`,`সব ব্যাচ`)}</option></select></div>
-      </div>
-      <div id="tList" class="chlist"></div>
-      <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="tReload">${tl(`Reload`,`আবার লোড করো`)}</button></div>`;
+      <div id="tOver" style="display:flex;flex-direction:column;gap:16px"><section class="card empty"><div class="muted">${tl('Loading…', 'লোড হচ্ছে…')}</div></section></div>
+      <section class="card xcard">
+        <div class="xhead"><h2>📱 ${tl('Students on the app', 'অ্যাপের শিক্ষার্থী')}</h2><div class="actions"><button class="btn alt" id="tCsv">⬇ CSV</button><button class="btn alt" id="tReload">↻ ${tl(`Reload`,`আবার লোড`)}</button></div></div>
+        <div class="filters">
+          <div class="field"><label for="tFind">${tl(`Search name, phone or email`,`নাম, ফোন বা ইমেইল খোঁজো`)}</label><input id="tFind" type="search"></div>
+          <div class="field"><label for="tBatch">${tl(`Batch`,`ব্যাচ`)}</label><select id="tBatch"><option value="">${tl(`All batches`,`সব ব্যাচ`)}</option></select></div>
+          <div class="field"><label for="tSort">${tl('Sort by', 'সাজাও')}</label><select id="tSort">
+            <option value="seen">${tl('Last active', 'শেষ সক্রিয়')}</option><option value="name">${tl('Name', 'নাম')}</option>
+            <option value="acc">${tl('Correct %', 'সঠিক %')}</option><option value="tried">${tl('Questions practised', 'অনুশীলিত প্রশ্ন')}</option><option value="days">${tl('Routine days', 'রুটিনের দিন')}</option></select></div>
+        </div>
+        <div id="tList" class="chlist"></div>
+      </section>`;
+      app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+      app.querySelectorAll('[data-res]').forEach(b => b.onclick = () => go('results', {tab: b.dataset.res}));
       document.getElementById('tReload').onclick = () => VIEWS.teacher();
       try{
         const snap = await db.collection('students').orderBy('lastSeen', 'desc').limit(1000).get();
         teacherRows = snap.docs.map(d => Object.assign({id: d.id}, d.data()))
           .filter(r => r.id !== user.uid && !TEACHERS.includes(String(r.email || '').toLowerCase()));
       }catch(e){
-        document.getElementById('tSum').textContent = '' + tl(`Could not load the list. Check the internet and Firebase rules.`,`তালিকা আনা যায়নি। ইন্টারনেট সংযোগ ও Firebase নিয়ম (rules) দেখো।`) + '';
-        document.getElementById('tSum').classList.add('err'); return;
+        document.getElementById('tSum').textContent = tl(`Could not load the list. Check the internet and Firebase rules.`,`তালিকা আনা যায়নি। ইন্টারনেট সংযোগ ও Firebase নিয়ম (rules) দেখো।`);
+        return;
       }
+      if(!cur || cur.view !== 'teacher') return;
+      if(window.KM_EXAMS && KM_EXAMS.teacherOverview) KM_EXAMS.teacherOverview(document.getElementById('tOver'), teacherRows);
       const batches = [...new Set(teacherRows.map(r => r.batch || '').filter(Boolean))].sort();
       const sel = document.getElementById('tBatch');
       batches.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = b; sel.appendChild(o); });
-      const draw = () => {
-        const q = document.getElementById('tFind').value.trim().toLowerCase(), bt = sel.value;
+      const acc = r => { const s = r.stats || {}; return s.tried ? s.right / s.tried : -1; };
+      const current = () => {
+        const q = document.getElementById('tFind').value.trim().toLowerCase(), bt = sel.value, so = document.getElementById('tSort').value;
         const rows = teacherRows.filter(r => (!bt || r.batch === bt) && (!q || (r.name || '').toLowerCase().includes(q) || (r.phone || '').includes(q) || (r.email || '').includes(q)));
+        const by = {seen: (a, b) => seen(b) - seen(a), name: (a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'bn'), acc: (a, b) => acc(b) - acc(a),
+          tried: (a, b) => ((b.stats || {}).tried || 0) - ((a.stats || {}).tried || 0), days: (a, b) => ((b.stats || {}).days || 0) - ((a.stats || {}).days || 0)};
+        return rows.slice().sort(by[so] || by.seen);
+      };
+      const draw = () => {
+        const rows = current();
         const week = Date.now() - 7 * 86400000;
         const active = rows.filter(r => seen(r) > week).length;
-        const acc = rows.filter(r => r.stats && r.stats.tried).map(r => r.stats.right / r.stats.tried);
-        document.getElementById('tSum').textContent = `${tl(`${bn(rows.length)} students · ${bn(active)} active in the last 7 days`,`${bn(rows.length)} জন শিক্ষার্থী · গত ৭ দিনে সক্রিয় ${bn(active)} জন`)}` + (acc.length ? `${tl(` · average correct ${bn(Math.round(acc.reduce((a, b) => a + b, 0) / acc.length * 100))}%`,` · গড় সঠিক ${bn(Math.round(acc.reduce((a, b) => a + b, 0) / acc.length * 100))}%`)}` : '');
+        const ac = rows.filter(r => r.stats && r.stats.tried).map(r => r.stats.right / r.stats.tried);
+        document.getElementById('tSum').textContent = tl(`${bn(rows.length)} students on the app · ${bn(active)} active in the last 7 days`,`অ্যাপে ${bn(rows.length)} জন শিক্ষার্থী · গত ৭ দিনে সক্রিয় ${bn(active)} জন`) + (ac.length ? tl(` · average correct ${bn(Math.round(ac.reduce((a, b) => a + b, 0) / ac.length * 100))}%`,` · গড় সঠিক ${bn(Math.round(ac.reduce((a, b) => a + b, 0) / ac.length * 100))}%`) : '');
         const box = document.getElementById('tList');
         box.innerHTML = rows.length ? rows.map(r => {
           const s = r.stats || {}, pct = s.tried ? Math.round(s.right / s.tried * 100) : 0;
           return `<button class="st" data-id="${esc(r.id)}">
-            <div class="top"><b>${esc(r.name || '' + tl(`(no name)`,`(নাম নেই)`) + '')}</b><span class="msg">${esc(when(seen(r)))}</span></div>
+            <div class="top"><b>${esc(r.name || tl(`(no name)`,`(নাম নেই)`))}</b><span class="msg">${esc(when(seen(r)))}</span></div>
             <div class="msg">${esc([r.batch, r.phone].filter(Boolean).join(' · ') || r.email || '')}</div>
             <div class="nums"><span><b>${bn(s.tried || 0)}</b>/${bn(s.total || 0)} ${tl(`questions`,`প্রশ্ন`)}</span><span><b>${bn(pct)}%</b> ${tl(`correct`,`সঠিক`)}</span><span><b>${bn(s.days || 0)}</b>/${bn(30)} ${tl(`days`,`দিন`)}</span></div>
+            <span class="meter" style="display:block"><i style="width:${pct}%"></i></span>
           </button>`; }).join('') : '<div class="empty card"><div class="muted">' + tl(`No students found.`,`কোনো শিক্ষার্থী পাওয়া যায়নি।`) + '</div></div>';
         box.querySelectorAll('[data-id]').forEach(b => b.onclick = () => go('student', b.dataset.id));
       };
-      document.getElementById('tFind').oninput = draw; sel.onchange = draw; draw();
+      document.getElementById('tCsv').onclick = () => { if(window.KM_EXAMS) KM_EXAMS.csv('App students', [['Name', 'Batch', 'Phone', 'Email', 'Questions tried', 'Total questions', 'Correct %', 'Routine days', 'Last active']]
+        .concat(current().map(r => { const s = r.stats || {}; return [r.name || '', r.batch || '', r.phone || '', r.email || '', s.tried || 0, s.total || 0, s.tried ? Math.round(s.right / s.tried * 100) : '', s.days || 0, seen(r) ? new Date(seen(r)).toISOString().slice(0, 10) : '']; }))); };
+      document.getElementById('tFind').oninput = draw; sel.onchange = draw; document.getElementById('tSort').onchange = draw; draw();
     };
 
     VIEWS.student = function(id){
@@ -466,8 +493,19 @@
       </section>
       <section class="card" style="display:flex;flex-direction:column;gap:4px">${group('phy', 1)}${group('phy', 2)}${group('chem', 1)}${group('chem', 2)}</section>
       <section class="card" style="display:flex;flex-direction:column;gap:4px"><h3>${tl(`Recent practice and tests`,`সাম্প্রতিক অনুশীলন ও পরীক্ষা`)}</h3>${exams || '<div class="muted">' + tl(`Nothing yet.`,`এখনো কিছু নেই।`) + '</div>'}</section>
-      <div id="stuExams"></div>`;
-      if(window.KM_EXAMS) KM_EXAMS.studentSection(id, document.getElementById('stuExams'));
+      <div id="stuExams" style="display:flex;flex-direction:column;gap:16px"></div>
+      <section class="card xform"><h3>🗑️ ${tl('Remove from the app', 'অ্যাপ থেকে সরাও')}</h3>
+        <div class="msg">${tl('Deletes this student\'s app profile and practice progress. Offline exam results stay. If they log in again they start fresh.', 'এই শিক্ষার্থীর অ্যাপ প্রোফাইল ও অনুশীলনের অগ্রগতি মুছে যাবে। অফলাইন পরীক্ষার ফলাফল থাকবে। আবার লগইন করলে নতুন করে শুরু হবে।')}</div>
+        <div><button class="btn danger" id="stuDel">${tl('Remove student', 'শিক্ষার্থী সরাও')}</button></div><div class="msg" id="stuDelMsg" role="status"></div></section>`;
+      if(window.KM_EXAMS) KM_EXAMS.studentSection(id, document.getElementById('stuExams'), {name: r.name || '', batch: r.batch || ''});
+      document.getElementById('stuDel').onclick = async e => {
+        const b = e.currentTarget, m = document.getElementById('stuDelMsg');
+        if(!b.dataset.sure){ b.dataset.sure = '1'; b.textContent = tl(`Sure? Remove ${r.name || ''}. Tap again`, `নিশ্চিত? ${r.name || ''}-কে সরাতে আবার চাপো`); return; }
+        b.disabled = true;
+        try{ await db.collection('students').doc(id).delete(); try{ await db.collection('progress').doc(id).delete(); }catch(x){}
+          teacherRows = teacherRows.filter(x => x.id !== id); stack.pop(); go('teacher', undefined, false); }
+        catch(err){ b.disabled = false; m.textContent = tl('Could not remove. Check the internet.', 'সরানো যায়নি। ইন্টারনেট দেখো।'); m.classList.add('err'); }
+      };
     };
   }
 

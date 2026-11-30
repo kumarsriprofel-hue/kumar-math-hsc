@@ -68,7 +68,7 @@ body.has-nav .kai-fab{display:none!important}
 
   const acctBtn = document.getElementById('acctBtn');
   const TAB = {home: 'home', classes: 'classes', level: 'classes', course: 'classes', subject: 'classes', chapter: 'classes', routine: 'classes',
-               tools: 'tools', tool: 'tools', profile: 'me', results: 'me', teacher: 'me', examAdmin: 'me', roster: 'me', student: 'me'};
+               tools: 'tools', tool: 'tools', solver: 'tools', profile: 'me', results: 'me', teacher: 'me', examAdmin: 'me', examEdit: 'me', roster: 'me', student: 'me', notices: 'me'};
   const NO_NAV = ['login', 'setup', 'quiz'];
 
   nav.querySelector('[data-tab="home"]').onclick = () => go('home');
