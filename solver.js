@@ -36,7 +36,7 @@ Reply ONLY with JSON: {"question":"the question exactly as you understood it (wr
 
   // Compare two final answers: same values in any order, numbers to 4 decimals.
   const canon = k => String(k || '').toLowerCase().replace(/\s|\$|\\/g, '').replace(/[−–]/g, '-').replace(/[×·]/g, '*').replace(/÷/g, '/')
-    .replace(/\+c$/, '').replace(/^[a-z]+=/, '').split(/,|;|\band\b|\bor\b|এবং|অথবা/).map(p => p.replace(/^[a-z]\w*=/, ''))
+    .replace(/\+c$/, '').split(/,|;|\band\b|\bor\b|এবং|অথবা/).map(p => { const m = p.match(/^([^=]*)=(.*)$/); if(m && !/^[a-z]$/.test(m[1])) p = m[2]; return p.replace(/(\d)\*(?=[a-z(])/g, '$1'); })
     .filter(Boolean).map(p => { const n = Number(p); return Number.isFinite(n) ? String(Math.round(n * 1e4) / 1e4) : p; }).sort().join(',');
   async function sameAnswer(q, a, b){
     if(canon(a.key) === canon(b.key)) return true;
