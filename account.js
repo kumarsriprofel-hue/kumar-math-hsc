@@ -208,7 +208,7 @@
     if(!box.isConnected) return true;
     box.innerHTML = '';
     google.accounts.id.renderButton(box, {type: 'standard', theme: 'outline', size: 'large', text: 'signin_with',
-      shape: 'pill', logo_alignment: 'left', locale: 'bn', width: Math.min(320, Math.max(200, box.clientWidth || 300))});
+      shape: 'pill', logo_alignment: 'left', locale: KM_LANG === 'bn' ? 'bn' : 'en', width: Math.min(320, Math.max(200, box.clientWidth || 300))});
     return true;
   }
 
