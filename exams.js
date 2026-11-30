@@ -318,7 +318,7 @@
           <tr data-id="${esc(r.id)}"><td><b>${esc(r.name)}</b>${r.batch ? `<div class="msg">${esc(r.batch)}</div>` : ''}</td>
           <td><span class="pin">${esc(pins[r.id] || '——')}</span></td>
           <td>${r.uid ? `<span class="linkpill">✓ ${tl('linked','যুক্ত')}${regName[r.uid] ? ': ' + esc(regName[r.uid]) : ''}</span>` : `<span class="waitpill">${tl(`not linked`,`যুক্ত হয়নি`)}</span><div><select class="lnk" aria-label="${tl(`Link to an account`,`অ্যাকাউন্টে যুক্ত করো`)}"><option value="">${tl(`Link manually…`,`নিজে যুক্ত করো…`)}</option>${reg.filter(s => !linkedUids.has(s.uid)).map(s => `<option value="${esc(s.uid)}">${esc(s.name)}</option>`).join('')}</select></div>`}</td>
-          <td style="white-space:nowrap">${r.uid ? '<button class="btn alt" data-unlink style="min-height:36px;padding:4px 10px">' + tl(`Unlink`,`যুক্তি বাতিল`) + '</button>' : ''} <button class="btn alt" data-del style="min-height:36px;padding:4px 10px" aria-label="' + tl(`Delete`,`মুছে ফেলো`) + '">✕</button></td></tr>`).join('')}</tbody></table></div>`
+          <td style="white-space:nowrap">${r.uid ? '<button class="btn alt" data-unlink style="min-height:36px;padding:4px 10px">' + tl(`Unlink`,`সংযোগ বাতিল`) + '</button>' : ''} <button class="btn alt" data-del style="min-height:36px;padding:4px 10px" aria-label="${tl(`Delete`,`মুছে ফেলো`)}">✕</button></td></tr>`).join('')}</tbody></table></div>`
           : '<div class="muted">' + tl(`No one yet. Add names above.`,`এখনো কেউ নেই। উপরে নাম লিখে যোগ করো।`) + '</div>';
         box.querySelectorAll('tr[data-id]').forEach(tr => {
           const id = tr.dataset.id;
