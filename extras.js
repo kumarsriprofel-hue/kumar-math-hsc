@@ -21,7 +21,7 @@
 /* 3D hero illustration */
 .hub-hero{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
 .hub-hero .art{display:none}
-.hv{position:relative;perspective:1000px;margin:2px 0 22px;min-height:170px}
+.hv{position:relative;perspective:1000px;margin:22px 0 34px;min-height:170px}
 .hv-stage{position:relative;background:#fff;border-radius:22px;padding:10px;transform:rotateY(-10deg) rotateX(7deg) rotateZ(-1deg);transform-style:preserve-3d;
   box-shadow:0 2px 0 rgba(255,255,255,.6) inset,18px 28px 50px rgba(8,6,60,.45),4px 6px 0 rgba(0,0,0,.06)}
 .hv-stage::after{content:"";position:absolute;inset:0;border-radius:22px;background:linear-gradient(115deg,rgba(255,255,255,.45),rgba(255,255,255,0) 40%);pointer-events:none}
@@ -30,7 +30,7 @@
   box-shadow:0 14px 28px rgba(8,6,60,.32),0 2px 0 #fff inset;transform:translateZ(60px)}
 .hv-chip i{font-style:normal;width:32px;height:32px;border-radius:11px;display:grid;place-items:center;font-size:17px;background:linear-gradient(135deg,#FFE3C9,#FFC48F);box-shadow:inset 0 -3px 0 rgba(0,0,0,.08)}
 .hv-chip b{display:block;font-size:13px}.hv-chip small{color:#5A5E80}
-.hv-chip.c1{left:-6px;top:12%}.hv-chip.c2{right:-6px;top:42%}.hv-chip.c3{left:8%;bottom:-12px}
+.hv-chip.c1{left:-8px;top:-18px}.hv-chip.c2{right:-8px;top:-12px}.hv-chip.c3{right:6%;bottom:-30px}
 .hv-chip.c2 i{background:linear-gradient(135deg,#DCE7FF,#A9C2FF)}.hv-chip.c3 i{background:linear-gradient(135deg,#D7F7E6,#94E2B9)}
 @media (prefers-reduced-motion:no-preference){
   .hv-stage{animation:hvFloat 6s ease-in-out infinite}
@@ -75,6 +75,8 @@
 .promo li{display:flex;gap:10px;align-items:center;font-size:14.5px}
 .promo li i{font-style:normal;flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--surface);box-shadow:0 6px 14px rgba(20,24,70,.12)}
 .promo .pill{align-self:flex-start}
+.kp-card{border-radius:20px;background:linear-gradient(180deg,#fff,color-mix(in srgb,var(--c) 8%,#fff));padding:14px 10px 6px;box-shadow:0 14px 30px rgba(20,24,70,.12),inset 0 -4px 0 color-mix(in srgb,var(--c) 20%,transparent);overflow:hidden}
+.hv-stage .kp-scene{border-radius:14px;background:linear-gradient(180deg,#FBFCFF,#EEF1FB)}
 @media (min-width:700px){.promo{grid-template-columns:1fr 1fr}}
 /* footer */
 .kf{max-width:880px;margin:0 auto;padding:22px max(16px,env(safe-area-inset-left,0px)) 28px;display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
@@ -212,7 +214,7 @@ body.has-nav main{padding-bottom:28px!important}
     const hero = app.querySelector('.hub-hero');
     if(hero && !hero.querySelector('.hv')){
       const hv = document.createElement('div'); hv.className = 'hv'; hv.setAttribute('aria-hidden', 'true');
-      hv.innerHTML = `<div class="hv-stage"><img src="assets/hero-class.webp" alt="" width="572" height="405"></div>
+      hv.innerHTML = `<div class="hv-stage">${window.KM_PEOPLE ? KM_PEOPLE.scene('hero') : ''}</div>
         <div class="hv-chip c1"><i>🤖</i><span><b>${tl('AI tutor', 'AI শিক্ষক')}</b><small>${tl('talks with you', 'কথা বলে')}</small></span></div>
         <div class="hv-chip c2"><i>📷</i><span><b>${tl('Snap & solve', 'ছবি তুলে সমাধান')}</b><small>${tl('any book sum', 'বইয়ের যেকোনো অঙ্ক')}</small></span></div>
         <div class="hv-chip c3"><i>🏅</i><span><b>${tl('Certificates', 'সার্টিফিকেট')}</b><small>${tl('signed by the founder', 'প্রতিষ্ঠাতার স্বাক্ষরসহ')}</small></span></div>`;
@@ -229,6 +231,12 @@ body.has-nav main{padding-bottom:28px!important}
     const feat = app.querySelector('#featHsc');
     const block = document.createElement('div'); block.className = 'hub';
     block.innerHTML = `
+      <section class="promo" style="--c:#0EA5A4">
+        <div style="display:flex;flex-direction:column;gap:12px"><span class="pill">🤝 ${tl('Learn together', 'একসাথে শেখো')}</span><h2>${tl('Study smarter with friends and Kumar AI', 'বন্ধু আর Kumar AI-এর সাথে স্মার্টভাবে পড়ো')}</h2>
+          <div class="muted" style="font-size:14.5px">${tl('Ask questions, practise together and climb the leaderboard.', 'প্রশ্ন করো, একসাথে অনুশীলন করো, লিডারবোর্ডে উঠে যাও।')}</div>
+          <div class="actions" style="justify-content:flex-start"><button class="btn" id="tgAsk">🤖 ${tl('Ask Kumar AI', 'Kumar AI-কে জিজ্ঞেস করো')}</button><button class="btn alt" id="tgRes">🏆 ${tl('Leaderboard', 'লিডারবোর্ড')}</button></div></div>
+        <div class="kp-card">${window.KM_PEOPLE ? KM_PEOPLE.scene('together') : ''}</div>
+      </section>
       <section class="sec"><div class="rowhead"><h2>🚀 ${tl('Premium courses: pre-order', 'প্রিমিয়াম কোর্স: প্রি-অর্ডার')}</h2></div>
         <div class="muted" style="font-size:14px">${tl('Full video courses are launching soon. Pre-order now for the early-bird price.', 'পূর্ণ ভিডিও কোর্স শিগগিরই আসছে। এখনই প্রি-অর্ডার করলে আর্লি-বার্ড দাম।')}</div>
         <div class="crs-row" id="crsRow"><div class="muted">${tl('Loading…', 'লোড হচ্ছে…')}</div></div></section>
@@ -242,18 +250,31 @@ body.has-nav main{padding-bottom:28px!important}
         <div style="display:flex;flex-direction:column;gap:12px"><span class="pill">🏅 ${tl('Skills & certificates', 'দক্ষতা ও সার্টিফিকেট')}</span><h2>${tl('Complete a skill, earn a certificate', 'দক্ষতা অর্জন করো, সার্টিফিকেট নাও')}</h2>
           <ul><li><i>🎯</i>${tl('Set your exam target and reach it', 'পরীক্ষার লক্ষ্য ঠিক করো, পূরণ করো')}</li><li><i>✍️</i>${tl('Signed by founder Profal Kumar', 'প্রতিষ্ঠাতা প্রফেল কুমারের স্বাক্ষরসহ')}</li><li><i>⬇️</i>${tl('Download in high quality', 'হাই কোয়ালিটিতে ডাউনলোড')}</li></ul>
           <div><button class="btn hot" id="toAch">🏅 ${tl('My skills & certificates', 'আমার দক্ষতা ও সার্টিফিকেট')}</button></div></div>
-        <img src="assets/hero-class.webp" alt="" style="width:100%;border-radius:18px;background:#fff;box-shadow:0 16px 30px rgba(20,24,70,.18)">
+        <div class="kp-card">${window.KM_PEOPLE ? KM_PEOPLE.scene('cert') : ''}</div>
       </section>`;
     if(feat) feat.before(block); else app.appendChild(block);
     document.getElementById('toCard').onclick = () => go('card');
+    document.getElementById('tgAsk').onclick = () => { if(window.KUMAR_AI) KUMAR_AI.open(); };
+    document.getElementById('tgRes').onclick = () => go(VIEWS.results ? 'results' : 'classes', VIEWS.results ? {tab: 'overall'} : undefined);
     document.getElementById('toAch').onclick = () => go('achieve');
     loadCourses().then(list => { const r = document.getElementById('crsRow'); if(!r) return; r.innerHTML = list.map(courseCard).join(''); wireCourses(r, list); });
+    // end of the home page: welcome band with the characters, then the founder
+    const endB = document.createElement('section'); endB.className = 'promo'; endB.style.setProperty('--c', '#F47A2B');
+    endB.innerHTML = `<div class="kp-card">${window.KM_PEOPLE ? KM_PEOPLE.scene('end') : ''}</div>
+      <div style="display:flex;flex-direction:column;gap:12px"><span class="pill">🎒 ${tl('Start today', 'আজই শুরু করো')}</span><h2>${tl('Your teacher and classmates are waiting', 'তোমার শিক্ষক ও সহপাঠীরা অপেক্ষা করছে')}</h2>
+        <div class="muted" style="font-size:14.5px">${tl('Pick your class, take a quiz and earn your first certificate today.', 'ক্লাস বেছে নাও, একটা কুইজ দাও, আজই প্রথম সার্টিফিকেট নাও।')}</div>
+        <div class="actions" style="justify-content:flex-start"><button class="btn hot" id="endCls">${tl('Pick my class', 'আমার ক্লাস বেছে নিই')}</button><button class="btn alt" id="endAch">🏅 ${tl('Certificates', 'সার্টিফিকেট')}</button></div></div>`;
+    app.appendChild(endB);
+    document.getElementById('endCls').onclick = () => go('classes');
+    document.getElementById('endAch').onclick = () => go('achieve');
     // founder at the end of the home page
     const fd = document.createElement('section'); fd.className = 'promo'; fd.style.setProperty('--c', '#7C5CFF');
     fd.innerHTML = `<div style="display:flex;gap:14px;align-items:center"><img src="assets/founder.jpg" alt="" style="width:76px;height:76px;border-radius:50%;object-fit:cover;box-shadow:0 10px 22px rgba(0,0,0,.2)"><div><span class="pill">👨‍🏫 ${tl('Meet the founder', 'প্রতিষ্ঠাতা')}</span><h2 style="margin-top:6px">${tl('Profal Kumar', 'প্রফেল কুমার')}</h2><div class="muted" style="font-size:14px">${tl('Civil Engineering, RUET · teaching HSC students for 5 years', 'সিভিল ইঞ্জিনিয়ারিং, রুয়েট · ৫ বছর ধরে এইচএসসি শিক্ষার্থীদের পড়াচ্ছেন')}</div></div></div>
       <div class="actions" style="justify-content:flex-start"><button class="btn" id="toFounder">${tl('About the founder', 'প্রতিষ্ঠাতা সম্পর্কে')}</button><a class="btn alt" href="${SITE}" target="_blank" rel="noopener">🌐 ${tl('Founder website', 'প্রতিষ্ঠাতার ওয়েবসাইট')}</a></div>`;
     app.appendChild(fd);
     document.getElementById('toFounder').onclick = () => go('founder');
+    const hs = app.querySelector('.hv .kp-scene'); if(hs) hs.classList.add('in');
+    if(window.KM_PEOPLE) KM_PEOPLE.watch(app);
     checkAch(true);
   };
 
@@ -318,7 +339,7 @@ body.has-nav main{padding-bottom:28px!important}
     const created = u.metadata && u.metadata.creationTime ? new Date(u.metadata.creationTime) : new Date();
     const yy = String(created.getFullYear()).slice(2);
     return {name: myName() || 'Student', cls, id: `KM-${yy}-${code(u.uid, 6)}`, since: created.toLocaleDateString(KM_LANG === 'bn' ? 'bn-BD' : 'en-GB', {month: 'short', year: 'numeric'}),
-      photo: u.photoURL || '', init: (myName() || '?').charAt(0).toUpperCase(), streak: window.KM_UI ? KM_UI.streak() : 1, solved: Object.keys(S.last || {}).length, certs: Object.keys(S.ach || {}).length};
+      photo: S.photo || u.photoURL || '', init: (myName() || '?').charAt(0).toUpperCase(), streak: window.KM_UI ? KM_UI.streak() : 1, solved: Object.keys(S.last || {}).length, certs: Object.keys(S.ach || {}).length};
   }
   function cardHTML(sample){
     const d = cardData(sample);
@@ -369,6 +390,27 @@ body.has-nav main{padding-bottom:28px!important}
     gr = g.createLinearGradient(0, 0, W * .5, H * .6); gr.addColorStop(0, 'rgba(255,255,255,.22)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
     return cv;
   }
+  // student's own photo for the ID card: choose / take a photo, crop to a square, keep it small (saved with the progress)
+  function pickPhoto(after){
+    const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+    inp.onchange = () => {
+      const f = inp.files && inp.files[0]; if(!f) return;
+      const url = URL.createObjectURL(f), im = new Image();
+      im.onload = () => {
+        const s = Math.min(im.naturalWidth, im.naturalHeight), size = 320, cv = document.createElement('canvas'); cv.width = cv.height = size;
+        // centre crop, a little higher than centre so faces are not cut
+        const sx = (im.naturalWidth - s) / 2, sy = Math.max(0, (im.naturalHeight - s) * .35);
+        cv.getContext('2d').drawImage(im, sx, sy, s, s, 0, 0, size, size);
+        URL.revokeObjectURL(url);
+        S.photo = cv.toDataURL('image/jpeg', .82); save();
+        toast(tl('Photo added to your card.', 'কার্ডে তোমার ছবি যোগ হয়েছে।'));
+        after && after();
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); toast(tl('Could not open that photo.', 'ছবিটি খোলা গেল না।')); };
+      im.src = url;
+    };
+    inp.click();
+  }
   function downloadCanvas(cv, name){
     const a = document.createElement('a');
     cv.toBlob(b => { a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }, 'image/png');
@@ -395,9 +437,12 @@ body.has-nav main{padding-bottom:28px!important}
     checkAch(false);
     app.innerHTML = `<section class="page-hero" style="--c:#4F46E5"><span class="pic">🪪</span><div><div class="eyebrow">Kumar Math™</div><h1>${tl('My student ID card', 'আমার স্টুডেন্ট আইডি কার্ড')}</h1><p>${tl('Tilt it, download it, share it.', 'নাড়িয়ে দেখো, ডাউনলোড ও শেয়ার করো।')}</p></div></section>
       <div class="idc-wrap">${cardHTML(false)}</div>
+      <div class="actions" style="justify-content:center"><button class="btn" id="cPh">📷 ${S.photo ? tl('Change my photo', 'ছবি বদলাও') : tl('Upload my photo', 'আমার ছবি দাও')}</button>${S.photo ? `<button class="btn alt" id="cPhX">${tl('Remove photo', 'ছবি সরাও')}</button>` : ''}</div>
       <div class="actions" style="justify-content:center"><button class="btn hot" id="cDl">⬇️ ${tl('Download card', 'কার্ড ডাউনলোড')}</button><button class="btn alt" id="cSh">📤 ${tl('Share', 'শেয়ার')}</button><button class="btn alt" id="cAch">🏅 ${tl('My certificates', 'আমার সার্টিফিকেট')}</button></div>
       <div class="msg" style="text-align:center">${tl('Change your name or batch in your profile; the card updates by itself.', 'নাম বা ব্যাচ বদলাতে প্রোফাইলে যাও; কার্ড নিজে থেকেই বদলাবে।')}</div>`;
     tilt(document.getElementById('idCard'));
+    document.getElementById('cPh').onclick = () => pickPhoto(() => VIEWS.card());
+    const px = document.getElementById('cPhX'); if(px) px.onclick = () => { delete S.photo; save(); toast(tl('Photo removed.', 'ছবি সরানো হয়েছে।')); VIEWS.card(); };
     const d = cardData(false);
     document.getElementById('cDl').onclick = async () => downloadCanvas(await drawCard(), `KumarMath-StudentCard-${d.id}.png`);
     document.getElementById('cSh').onclick = async () => shareCanvas(await drawCard(), `KumarMath-StudentCard-${d.id}.png`, tl('My Kumar Math student card', 'আমার Kumar Math স্টুডেন্ট কার্ড') + ' · ' + APP_URL);
@@ -411,10 +456,11 @@ body.has-nav main{padding-bottom:28px!important}
       if(!user()) return;
       const s = document.createElement('section'); s.className = 'card'; s.style.cssText = 'display:flex;flex-direction:column;gap:14px';
       s.innerHTML = `<div class="sec-h"><span class="hi">🪪</span><h2>${tl('My student card', 'আমার স্টুডেন্ট কার্ড')}</h2></div><div class="idc-wrap">${cardHTML(false)}</div>
-        <div class="actions" style="justify-content:flex-start"><button class="btn" id="pCard">${tl('Open & download', 'খোলো ও ডাউনলোড')}</button><button class="btn hot" id="pAch">🏅 ${tl('Skills & certificates', 'দক্ষতা ও সার্টিফিকেট')}</button></div>`;
+        <div class="actions" style="justify-content:flex-start"><button class="btn alt" id="pPhoto">📷 ${S.photo ? tl('Change my photo', 'ছবি বদলাও') : tl('Upload my photo', 'আমার ছবি দাও')}</button><button class="btn" id="pCard">${tl('Open & download', 'খোলো ও ডাউনলোড')}</button><button class="btn hot" id="pAch">🏅 ${tl('Skills & certificates', 'দক্ষতা ও সার্টিফিকেট')}</button></div>`;
       const first = app.querySelector('.who'); if(first) first.after(s); else app.prepend(s);
       tilt(s.querySelector('.idc'));
       document.getElementById('pCard').onclick = () => go('card');
+      document.getElementById('pPhoto').onclick = () => pickPhoto(() => VIEWS.profile());
       document.getElementById('pAch').onclick = () => go('achieve');
     };
   }

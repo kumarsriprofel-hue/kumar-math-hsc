@@ -93,12 +93,58 @@ body.has-nav .kai-fab{display:none!important}
   /* ---------- wrap navigation: tab state + enter animation ---------- */
   const app = document.getElementById('app');
   const goInner = window.go;
+  /* ---------- back: phone back button / gesture, floating back button, swipe from the left edge ---------- */
+  const backBtn = document.getElementById('backBtn');
+  let depth = 0, inBack = false, skipPops = 0;            // depth = history entries we added for in-app screens
+  const ROOT = ['home', 'login', 'setup'];
   window.go = function(view, arg, push){
     const r = goInner.apply(this, arguments);
+    if(!inBack && push !== false){
+      if(!ROOT.includes(view)){ history.pushState({km: ++depth}, ''); }
+      else if(depth > 0){ skipPops = 1; history.go(-depth); depth = 0; }   // home: drop our entries so back closes the app
+    }
     sync();
     app.classList.remove('enter'); void app.offsetWidth; app.classList.add('enter');
     return r;
   };
+  const inTest = () => typeof quiz !== 'undefined' && quiz && quiz.exam && !quiz.done && cur && cur.view === 'quiz';
+  function doBack(){
+    const prev = stack.pop() || {view: 'home'};
+    inBack = true; try{ go(prev.view, prev.arg, false); } finally{ inBack = false; }
+  }
+  addEventListener('popstate', () => {
+    if(skipPops){ skipPops--; return; }
+    depth = Math.max(0, depth - 1);
+    if(!cur || (ROOT.includes(cur.view) && !stack.length)) return;
+    if(inTest() && !confirm(tl('Leave the test? Your answers will not be saved.', 'পরীক্ষা ছেড়ে যাবে? তোমার উত্তর সেভ হবে না।'))){ history.pushState({km: ++depth}, ''); return; }
+    doBack();
+  });
+  backBtn.onclick = () => {
+    if(inTest() && !confirm(tl('Leave the test? Your answers will not be saved.', 'পরীক্ষা ছেড়ে যাবে? তোমার উত্তর সেভ হবে না।'))) return;
+    if(depth > 0){ depth--; skipPops++; history.back(); }   // keep the phone's history in step, without a second back
+    doBack();
+  };
+  // floating back button near the thumb once the header has scrolled away
+  const fb = document.createElement('button'); fb.className = 'kb-fab'; fb.type = 'button'; fb.setAttribute('aria-label', tl('Back', 'ফিরে যাও'));
+  fb.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  fb.onclick = () => backBtn.click();
+  document.body.appendChild(fb);
+  const fabSync = () => fb.classList.toggle('on', !backBtn.hidden && scrollY > 140);
+  addEventListener('scroll', fabSync, {passive: true});
+  // swipe right from the left edge to go back
+  let sx = -1, sy = 0;
+  addEventListener('touchstart', e => { const t = e.touches[0]; sx = t.clientX < 24 ? t.clientX : -1; sy = t.clientY; }, {passive: true});
+  addEventListener('touchend', e => { if(sx < 0) return; const t = e.changedTouches[0]; if(t.clientX - sx > 80 && Math.abs(t.clientY - sy) < 60 && !backBtn.hidden) backBtn.click(); sx = -1; }, {passive: true});
+  const bcss = document.createElement('style');
+  bcss.textContent = `.kb-fab{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:21;width:50px;height:50px;border-radius:50%;border:1px solid var(--line);
+    background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--navy);display:grid;place-items:center;padding:0;
+    box-shadow:0 10px 26px rgba(20,24,70,.22);opacity:0;transform:translateX(-80px);transition:opacity .2s,transform .25s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+  .kb-fab.on{opacity:1;transform:none;pointer-events:auto}
+  body.has-nav .kb-fab{bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+  body.tl-fs .kb-fab{display:none}
+  .back{min-height:44px!important;padding-inline:14px!important;font-size:15px!important}`;
+  document.head.appendChild(bcss);
+  new MutationObserver(fabSync).observe(backBtn, {attributes: true, attributeFilter: ['hidden']});
   // views that redraw themselves without go() (quiz answers, tabs) should not replay the animation
   app.addEventListener('animationend', e => { if(e.target.parentElement === app && !e.target.nextElementSibling) app.classList.remove('enter'); });
   new MutationObserver(sync).observe(app, {childList: true});
