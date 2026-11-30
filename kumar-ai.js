@@ -708,7 +708,7 @@ Options: ${qq.o.map((o, k) => KEYS[k] + ') ' + o).join(', ')}`); return; }
     if(!aiReady()) throw new Error('login');
     if(!navigator.onLine) throw new Error('offline');
     const k = await loadAI();
-    const res = await Promise.race([k.json(opts && opts.temperature, opts && opts.model).generateContent(prompt), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 60000))]);
+    const res = await Promise.race([k.json(opts && opts.temperature, opts && opts.model).generateContent(opts && opts.image ? [prompt, {inlineData: {data: opts.image.data, mimeType: opts.image.mimeType}}] : prompt), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 60000))]);
     const t = res.response.text().replace(/^```(json)?|```$/g, '').trim();
     return JSON.parse(t);
   }
